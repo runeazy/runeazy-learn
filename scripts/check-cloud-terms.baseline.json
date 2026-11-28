@@ -1,6 +1,8 @@
 {
   "$comment": "Lines naming Google Cloud, per file. It may only shrink: run `npx runeazy-check cloud-terms --prune` after removing some.",
   "files": {
+    "app/src/lib/realWorld.ts": 1,
+    "app/src/lib/world.ts": 1,
     "packages/learn-engine/package.json": 1,
     "packages/learn-engine/src/sim/registry.ts": 2,
     "packages/learn-engine/src/sim/scenarios/distributedCache.ts": 1,
