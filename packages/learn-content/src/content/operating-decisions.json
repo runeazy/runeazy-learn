@@ -831,13 +831,13 @@
     "feedback": "Local traffic need not use the uplink. Compare queueing and drops under a representative cross-rack traffic matrix."
   },
   "zone-failure-domains": {
-    "scenario": "Two equal-sized zones each run at 80% capacity. Demand stays constant and adding capacity takes ten minutes. How should the team prepare for a zone loss?",
+    "scenario": "A service runs in three zones and passed a test that turned off one zone's instances. Its only NAT gateway, and its cache cluster, sit in zone A. How should the team judge whether it survives a zone failure?",
     "options": [
-      "Reserve capacity in advance or define which work the survivor will shed.",
-      "Send the full load to the survivor and wait for new capacity to start."
+      "Trace every hop a request takes and fail each zone's dependencies too, not just its instances.",
+      "Rely on the instance test: the load balancer already removes unhealthy zones."
     ],
     "answer": 0,
-    "feedback": "Failover would demand 160% of one zone’s capacity. At most 62.5% of that demand fits immediately. During a zone drain, measure admitted work, queue growth and latency through the scale-out window."
+    "feedback": "A zone failure takes everything in the zone, including dependencies other zones use. Here losing zone A would fail every request. Put dependencies in each zone, and repeat the test with whole zones, including a gray failure that health checks pass."
   },
   "hypervisors": {
     "scenario": "A host has 128 GiB physical RAM. Guests request 128 GiB and the host itself needs memory. What belongs in admission control?",
@@ -1067,22 +1067,22 @@
     "feedback": "Waiting for a batch can dominate user latency. Replay realistic arrivals and compare percentile latency while meeting capacity needs."
   },
   "continuous-batching": {
-    "scenario": "A long generation occupies a slot after shorter requests have finished. Which policy can admit new work earlier?",
+    "scenario": "After a release, users report replies that pause for a moment mid-sentence whenever traffic with long prompts arrives. Throughput is unchanged. What should the team change first?",
     "options": [
-      "Rebuild the batch at decoding boundaries as sequences finish.",
-      "Wait for every sequence in the original fixed batch to finish."
+      "Prefill long prompts in chunks under a per-step token budget, sized to the inter-token latency target.",
+      "Switch to static batching so running replies are never interrupted."
     ],
     "answer": 0,
-    "feedback": "Continuous batching reuses freed slots. Measure throughput and waiting time for short and long requests under the same arrival trace."
+    "feedback": "The pauses are prefill steps landing between decode steps. A token budget keeps every step short at a small cost in first-token time; static batching would remove the pauses but leave slots idle and multiply queueing. Measure inter-token latency percentiles before and after."
   },
   "kv-cache": {
-    "scenario": "A server accepts many long prompts and exhausts GPU memory although model weights fit. Which state grows with active sequence length?",
+    "scenario": "A serving engine reserves cache for the maximum context of 8,192 tokens per request, but requests average about 700 tokens. GPUs show free compute while requests queue. What should the team change?",
     "options": [
-      "Only the immutable model weights.",
-      "The per-layer key/value cache for active tokens and sequences."
+      "Allocate the KV cache in small blocks as tokens arrive, and keep the context limit.",
+      "Lower the context limit to 2,048 tokens for everyone."
     ],
-    "answer": 1,
-    "feedback": "Inspect cache allocation and admission against the active token budget. Test concurrent long generations including their output growth."
+    "answer": 0,
+    "feedback": "Reserved but unwritten cache is what limits the batch. Paged allocation admits by real length, so the limit only costs requests that use it. Watch preemptions after the change, since admitted requests can still grow into a full cache."
   },
   "quantisation": {
     "scenario": "A lower-precision model fits in half the parameter memory but accuracy falls on rare classes. What decides whether it is acceptable?",

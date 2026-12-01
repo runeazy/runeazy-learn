@@ -4,7 +4,9 @@ import { COLORS, SPEED, p } from '../types'
 import { computingScenario } from './computing'
 import { cycledScenario, type Cycled } from './cycled'
 import { attentionConfig, attentionCycle, attentionStats } from './attention'
-import { servingConfig, servingCycle, servingStats } from './serving'
+import { batchingStats, servingConfig, servingCycle, servingStats } from './serving'
+import { kvConfig, kvCycle, kvStats } from './kvcache'
+import { zoneConfig, zoneCycle, zoneStats } from './zones'
 import { microvmConfig, microvmCycle, microvmStats } from './microvm'
 import { regionConfig, regionCycle, regionStats } from './regions'
 
@@ -379,6 +381,9 @@ export const CLOUD_AI_REBUILT: Partial<Record<CloudAITopic, Rebuilt>> = {
   'model-serving': { cycle: servingCycle, stats: servingStats, config: servingConfig },
   'microvms': { cycle: microvmCycle, stats: microvmStats, config: microvmConfig },
   'regions-availability-zones': { cycle: regionCycle, stats: regionStats, config: regionConfig },
+  'zone-failure-domains': { cycle: zoneCycle, stats: zoneStats, config: zoneConfig },
+  'continuous-batching': { cycle: servingCycle, stats: batchingStats, config: servingConfig },
+  'kv-cache': { cycle: kvCycle, stats: kvStats, config: kvConfig },
 }
 
 const rebuiltScenario = cycledScenario

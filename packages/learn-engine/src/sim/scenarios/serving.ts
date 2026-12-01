@@ -18,25 +18,37 @@ export const OUTPUT_TOKENS = 128
 /** KV cache blocks hold BLOCK_TOKENS tokens; a request reserves blocks for its prompt plus its whole output. */
 export const BLOCK_TOKENS = 16
 
-export type Scheduling = 'continuous' | 'static'
-export interface ServingSetup { scheduling: Scheduling; rate: number; prompt: number; maxBatch: number; kvBlocks: number }
-export interface ServedRequest { id: number; arrival: number; admitted: number; firstToken: number; finished: number; tokenTimes: number[] }
-export interface ServingStep { start: number; ms: number; admitted: number[]; prefillTokens: number; decoding: number; finished: number[]; queue: number; blocksUsed: number }
+/** Mixed output lengths, cycled over the requests: the same 128-token mean, from 16 to 240 tokens. */
+export const MIXED_OUTPUTS = [16, 240, 48, 208, 80, 176, 112, 144]
 
-export const blocksFor = (prompt: number) => Math.ceil((prompt + OUTPUT_TOKENS) / BLOCK_TOKENS)
+export type Scheduling = 'continuous' | 'static'
+export type Lengths = 'same' | 'mixed'
+/**
+ * `chunk` is a token budget per step for chunked prefill (0: prefill each prompt whole in one step). Decodes are
+ * scheduled first, one token each, and prompt chunks fill the rest of the budget. `lengths` mixes output lengths.
+ */
+export interface ServingSetup { scheduling: Scheduling; rate: number; prompt: number; maxBatch: number; kvBlocks: number; chunk?: number; lengths?: Lengths }
+export interface ServedRequest { id: number; arrival: number; admitted: number; firstToken: number; finished: number; tokenTimes: number[]; output: number; prefillLeft: number }
+export interface ServingStep { start: number; ms: number; admitted: number[]; prefillTokens: number; decoding: number; finished: number[]; queue: number; blocksUsed: number; firsts: number[]; running: number }
+
+export const outputOf = (id: number, lengths: Lengths = 'same') => (lengths === 'mixed' ? MIXED_OUTPUTS[id % MIXED_OUTPUTS.length] : OUTPUT_TOKENS)
+/** The engine cannot know an output's length in advance, so it reserves for the longest output it allows. */
+export const maxOutput = (lengths: Lengths = 'same') => (lengths === 'mixed' ? Math.max(...MIXED_OUTPUTS) : OUTPUT_TOKENS)
+export const blocksFor = (prompt: number, lengths: Lengths = 'same') => Math.ceil((prompt + maxOutput(lengths)) / BLOCK_TOKENS)
 export const stepMs = (prefillTokens: number, decoding: number) => STEP_MS + PREFILL_MS_PER_TOKEN * prefillTokens + DECODE_MS_PER_SEQ * decoding
 
 /** Run the whole workload, step by step. Deterministic: the same setup always gives the same timeline. */
 export function serve(setup: ServingSetup) {
   const { scheduling, rate, prompt, maxBatch, kvBlocks } = setup
-  const need = blocksFor(prompt)
-  const requests: ServedRequest[] = Array.from({ length: REQUESTS }, (_, id) => ({ id, arrival: (id * 1000) / rate, admitted: -1, firstToken: -1, finished: -1, tokenTimes: [] }))
+  const chunk = setup.chunk ?? 0, lengths = setup.lengths ?? 'same'
+  const need = blocksFor(prompt, lengths)
+  const requests: ServedRequest[] = Array.from({ length: REQUESTS }, (_, id) => ({ id, arrival: (id * 1000) / rate, admitted: -1, firstToken: -1, finished: -1, tokenTimes: [], output: outputOf(id, lengths), prefillLeft: prompt }))
   const steps: ServingStep[] = []
   const running: ServedRequest[] = []
   let next = 0, now = 0, blocksUsed = 0
   const fits = () => running.length < maxBatch && blocksUsed + need <= kvBlocks
   // A prompt that cannot fit even in an empty cache is refused outright, as an engine refuses an over-long request.
-  if (need > kvBlocks) return { requests, steps, need, ttftMean: 0, ttftWorst: 0, itlMean: 0, itlWorst: 0, tokensPerSecond: 0, largestBatch: 0, peakQueue: 0, fitInCache: 0, rejected: REQUESTS }
+  if (need > kvBlocks) return { requests, steps, need, ttftMean: 0, ttftWorst: 0, itlMean: 0, itlWorst: 0, tokensPerSecond: 0, largestBatch: 0, peakQueue: 0, fitInCache: 0, rejected: REQUESTS, slotUse: 0, longestStep: 0 }
   while (requests.some((r) => r.finished < 0)) {
     if (!running.length && next < REQUESTS && requests[next].arrival > now) now = requests[next].arrival
     const admitted: ServedRequest[] = []
@@ -51,20 +63,32 @@ export function serve(setup: ServingSetup) {
       }
     }
     if (!running.length) continue
-    const decoding = running.filter((r) => !admitted.includes(r))
-    const ms = stepMs(admitted.length * prompt, decoding.length)
+    // Decodes first, one token each; then prompt tokens, whole or in chunks that fill the rest of the budget.
+    const decoding = running.filter((r) => r.prefillLeft === 0)
+    let budget = chunk > 0 ? Math.max(0, chunk - decoding.length) : Infinity
+    let prefillTokens = 0
+    const firsts: ServedRequest[] = []
+    for (const r of running) {
+      if (r.prefillLeft === 0 || budget <= 0) continue
+      const take = Math.min(r.prefillLeft, budget)
+      r.prefillLeft -= take
+      budget -= take
+      prefillTokens += take
+      if (r.prefillLeft === 0) firsts.push(r)
+    }
+    const ms = stepMs(prefillTokens, decoding.length)
     const start = now
     now += ms
-    for (const r of running) r.tokenTimes.push(now)
-    for (const r of admitted) r.firstToken = now
-    const done = running.filter((r) => r.tokenTimes.length === OUTPUT_TOKENS)
+    for (const r of [...decoding, ...firsts]) r.tokenTimes.push(now)
+    for (const r of firsts) r.firstToken = now
+    const done = running.filter((r) => r.tokenTimes.length === r.output)
     for (const r of done) {
       r.finished = now
       running.splice(running.indexOf(r), 1)
       blocksUsed -= need
     }
     const queue = requests.filter((r) => r.arrival <= now && r.admitted < 0).length
-    steps.push({ start, ms, admitted: admitted.map((r) => r.id), prefillTokens: admitted.length * prompt, decoding: decoding.length, finished: done.map((r) => r.id), queue, blocksUsed: blocksUsed + done.length * need })
+    steps.push({ start, ms, admitted: admitted.map((r) => r.id), prefillTokens, decoding: decoding.length, finished: done.map((r) => r.id), queue, blocksUsed: blocksUsed + done.length * need, firsts: firsts.map((r) => r.id), running: running.length + done.length })
   }
   const ttft = requests.map((r) => r.firstToken - r.arrival)
   const gaps = requests.flatMap((r) => r.tokenTimes.slice(1).map((t, i) => t - r.tokenTimes[i]))
@@ -76,11 +100,14 @@ export function serve(setup: ServingSetup) {
     ttftWorst: round1(Math.max(...ttft)),
     itlMean: round1(gaps.reduce((a, b) => a + b, 0) / gaps.length),
     itlWorst: round1(Math.max(...gaps)),
-    tokensPerSecond: Math.round((REQUESTS * OUTPUT_TOKENS * 1000) / (last - first)),
-    largestBatch: Math.max(...steps.map((s) => s.admitted.length + s.decoding)),
+    tokensPerSecond: Math.round((requests.reduce((a, r) => a + r.output, 0) * 1000) / (last - first)),
+    largestBatch: Math.max(...steps.map((s) => s.running)),
     peakQueue: Math.max(...steps.map((s) => s.queue)),
     fitInCache: Math.floor(kvBlocks / need),
     rejected: 0,
+    /** Share of batch slots holding a request, averaged over the run's time. */
+    slotUse: Math.round((steps.reduce((a, s) => a + s.running * s.ms, 0) / (maxBatch * (last - first))) * 100),
+    longestStep: round1(Math.max(...steps.map((s) => s.ms))),
   }
 }
 
@@ -91,6 +118,8 @@ export function servingSetup(params: Params): ServingSetup {
     prompt: Number(p(params, 'prompt', 512)),
     maxBatch: Number(p(params, 'batch', 8)),
     kvBlocks: Number(p(params, 'kv', 512)),
+    chunk: Number(p(params, 'chunk', 0)),
+    lengths: p(params, 'lengths', 'same') as Lengths,
   }
 }
 
@@ -118,12 +147,13 @@ export function servingCycle(round: number, ctx: SimContext) {
     ctx.emit({ hops: ['clients', 'queue', 'scheduler'], color: COLORS.request, tag: `req ${id + 1}` })
     ctx.emit({ hops: ['scheduler', 'kv'], color: COLORS.write, tag: `${result.need} blocks`, delay: 0.6 })
   }
-  if (step.prefillTokens) ctx.emit({ hops: ['scheduler', 'gpu'], color: COLORS.miss, tag: `prefill ${step.prefillTokens} tok`, delay: 0.9 })
+  const chunked = (setup.chunk ?? 0) > 0
+  if (step.prefillTokens) ctx.emit({ hops: ['scheduler', 'gpu'], color: COLORS.miss, tag: `${chunked ? 'chunk' : 'prefill'} ${step.prefillTokens} tok`, delay: 0.9 })
   if (step.decoding) ctx.emit({ hops: ['scheduler', 'gpu'], color: COLORS.hit, tag: `decode x${step.decoding}`, delay: 0.9 })
   ctx.emit({ hops: ['gpu', 'kv'], color: COLORS.sync, tag: 'read/write K, V', delay: 1.6, back: true, backColor: COLORS.sync })
-  ctx.emit({ hops: ['gpu', 'scheduler', 'clients'], color: COLORS.hit, tag: `${step.admitted.length + step.decoding} tokens`, reply: true, delay: 2.4 })
+  ctx.emit({ hops: ['gpu', 'scheduler', 'clients'], color: COLORS.hit, tag: `${step.firsts.length + step.decoding} tokens`, reply: true, delay: 2.4 })
   for (const id of step.finished) ctx.emit({ hops: ['scheduler', 'kv'], color: COLORS.sync, tag: `free req ${id + 1}`, delay: 2.6 })
-  ctx.log('gpu', `[${t(step.start)}] step ${step.ms.toFixed(1)} ms: prefill ${step.prefillTokens} tokens (${step.admitted.length} new), decode ${step.decoding} sequences`, step.prefillTokens ? 'warn' : 'ok')
+  ctx.log('gpu', `[${t(step.start)}] step ${step.ms.toFixed(1)} ms: prefill ${step.prefillTokens} tokens (${step.firsts.length} first token${step.firsts.length === 1 ? '' : 's'}), decode ${step.decoding} sequences`, step.prefillTokens ? 'warn' : 'ok')
   if (step.admitted.length) ctx.log('scheduler', `[${t(step.start)}] admit ${step.admitted.map((id) => `req ${id + 1}`).join(', ')}; queue ${step.queue}`, 'info')
   if (step.finished.length) ctx.log('clients', `[${t(step.start + step.ms)}] done: ${step.finished.map((id) => `req ${id + 1}`).join(', ')}`, 'ok')
   ctx.log('kv', `blocks in use ${step.blocksUsed} of ${setup.kvBlocks}`, step.blocksUsed + result.need > setup.kvBlocks ? 'warn' : 'info')
@@ -148,8 +178,23 @@ export function servingStats(ctx: SimContext): Stat[] {
 export function servingConfig(ctx: SimContext): ConfigFile[] {
   const r = run(ctx.params), s = servingSetup(ctx.params)
   return [
-    { node: 'scheduler', path: 'workload and engine (teaching model)', text: `requests: ${REQUESTS}, one every ${(1000 / s.rate).toFixed(0)} ms (${s.rate}/s)\nprompt: ${s.prompt} tokens, output: ${OUTPUT_TOKENS} tokens\nscheduling: ${s.scheduling}, max batch: ${s.maxBatch}\nstep ms = ${STEP_MS} + ${PREFILL_MS_PER_TOKEN} x prompt tokens + ${DECODE_MS_PER_SEQ} x decoding sequences` },
+    { node: 'scheduler', path: 'workload and engine (teaching model)', text: `requests: ${REQUESTS}, one every ${(1000 / s.rate).toFixed(0)} ms (${s.rate}/s)\nprompt: ${s.prompt} tokens, output: ${s.lengths === 'mixed' ? `${MIXED_OUTPUTS.join(', ')} tokens, cycled (mean ${OUTPUT_TOKENS})` : `${OUTPUT_TOKENS} tokens`}\nscheduling: ${s.scheduling}, max batch: ${s.maxBatch}${s.chunk ? `, token budget per step: ${s.chunk} (chunked prefill)` : ''}\nstep ms = ${STEP_MS} + ${PREFILL_MS_PER_TOKEN} x prompt tokens + ${DECODE_MS_PER_SEQ} x decoding sequences` },
     { node: 'gpu', path: 'first steps', text: r.steps.slice(0, 12).map((st) => `${st.start.toFixed(0).padStart(6)} ms  ${st.ms.toFixed(1).padStart(6)} ms  prefill ${String(st.prefillTokens).padStart(5)}  decode ${String(st.decoding).padStart(2)}  queue ${st.queue}`).join('\n') },
-    { node: 'kv', path: 'KV cache', text: `block = ${BLOCK_TOKENS} tokens\none request reserves ceil((${s.prompt} + ${OUTPUT_TOKENS}) / ${BLOCK_TOKENS}) = ${r.need} blocks\n${s.kvBlocks} blocks hold ${r.fitInCache} requests` },
+    { node: 'kv', path: 'KV cache', text: `block = ${BLOCK_TOKENS} tokens\none request reserves ceil((${s.prompt} + ${maxOutput(s.lengths)}) / ${BLOCK_TOKENS}) = ${r.need} blocks\n${s.kvBlocks} blocks hold ${r.fitInCache} requests` },
+  ]
+}
+
+/** The batching lesson reads the same engine through the numbers batching changes: slot use, stalls and waits. */
+export function batchingStats(ctx: SimContext): Stat[] {
+  const r = run(ctx.params)
+  return [
+    { node: 'clients', label: 'TTFT mean', value: `${r.ttftMean} ms`, num: r.ttftMean },
+    { node: 'clients', label: 'TTFT worst', value: `${r.ttftWorst} ms`, num: r.ttftWorst },
+    { node: 'gpu', label: 'ITL mean', value: `${r.itlMean} ms`, num: r.itlMean },
+    { node: 'gpu', label: 'ITL worst', value: `${r.itlWorst} ms`, num: r.itlWorst, tone: r.itlWorst > 30 ? 'bad' : 'good' },
+    { node: 'gpu', label: 'Longest step', value: `${r.longestStep} ms`, num: r.longestStep },
+    { node: 'gpu', label: 'Output tokens / s', value: String(r.tokensPerSecond), num: r.tokensPerSecond },
+    { node: 'scheduler', label: 'Slots in use', value: `${r.slotUse}%`, num: r.slotUse },
+    { node: 'queue', label: 'Peak queue', value: String(r.peakQueue), num: r.peakQueue, tone: r.peakQueue > 4 ? 'bad' : 'good' },
   ]
 }
