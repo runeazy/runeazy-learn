@@ -33,14 +33,14 @@ import { grunOutcome } from '@runeazy/learn-engine/sim/scenarios/gcpCloudRun'
 import { gfnOutcome, gfnSchedule } from '@runeazy/learn-engine/sim/scenarios/gcpFunctions'
 import { gcsOutcome } from '@runeazy/learn-engine/sim/scenarios/gcpStorage'
 import { gpdOutcome } from '@runeazy/learn-engine/sim/scenarios/gcpDisk'
-import { gsqlOutcome, gsqlDefaultMaxConnections, gsqlPoolers } from '@runeazy/learn-engine/sim/scenarios/gcpCloudSql'
+import { gsqlOutcome, gsqlDefaultMaxConnections, gsqlPoolers } from '@runeazy/learn-engine/sim/scenarios/gcpSqlPool'
 import { gspanOutcome } from '@runeazy/learn-engine/sim/scenarios/gcpSpanner'
 import { gfireOutcome } from '@runeazy/learn-engine/sim/scenarios/gcpFirestore'
 import { gmemOutcome } from '@runeazy/learn-engine/sim/scenarios/gcpMemorystore'
 import { glbOutcome } from '@runeazy/learn-engine/sim/scenarios/gcpLoadBalancing'
 import { gdnsOutcome } from '@runeazy/learn-engine/sim/scenarios/gcpDns'
 import { gcdnOutcome } from '@runeazy/learn-engine/sim/scenarios/gcpCdn'
-import { gpubsubOutcome } from '@runeazy/learn-engine/sim/scenarios/gcpPubSub'
+import { gtopicOutcome } from '@runeazy/learn-engine/sim/scenarios/gcpTopics'
 import { gbqOutcome } from '@runeazy/learn-engine/sim/scenarios/gcpBigQuery'
 import { gmonOutcome } from '@runeazy/learn-engine/sim/scenarios/gcpMonitoring'
 import { controlDefaults } from '@runeazy/learn-engine/sceneData'
@@ -454,7 +454,7 @@ describe('cloud provider topics', () => {
     expect(gpdOutcome({ type: 'pd-ssd', size: 4000, machine: 'n2-standard-64' })).toMatchObject({ diskIops: 100000, iops: 100000, heldBy: 'type maximum' })
   })
 
-  it('sets the connection limit from memory and shares server connections per pooler (Cloud SQL flags and Managed Connection Pooling docs)', () => {
+  it('sets the connection limit from memory and shares server connections per pooler (database flags and Managed Connection Pooling docs)', () => {
     expect([0.6, 1.7, 3.75, 6, 7.5, 16, 32, 64, 128].map(gsqlDefaultMaxConnections)).toEqual([25, 50, 100, 200, 400, 500, 600, 800, 1000])
     expect([2, 4, 8, 16, 64].map(gsqlPoolers)).toEqual([1, 1, 2, 4, 16])
     expect(gsqlOutcome({ machine: 'N-2', instances: 70, pooled: false })).toMatchObject({ limit: 500, clients: 700, server: 500, refused: 200, idle: 430, state: 'errors' })
@@ -525,14 +525,14 @@ describe('cloud provider topics', () => {
   })
 
   it('copies every message to each subscription, shares one subscription among its subscribers, and holds an ordered key behind a stuck message (Pub/Sub docs)', () => {
-    expect(gpubsubOutcome({ subs: 1, workers: 1, mode: 'off' })).toMatchObject({ copies: 900, perSubscriber: 900, growth: 600, held: 0, oldest: 'growing' })
-    expect(gpubsubOutcome({ subs: 2, workers: 1, mode: 'off' })).toMatchObject({ copies: 1800, growth: 600 })
-    expect(gpubsubOutcome({ subs: 2, workers: 3, mode: 'off' })).toMatchObject({ copies: 1800, perSubscriber: 300, growth: 0, oldest: 'steady' })
-    expect(gpubsubOutcome({ subs: 3, workers: 2, mode: 'offstuck' })).toMatchObject({ growth: 300, held: 0, ordered: false })
-    expect(gpubsubOutcome({ subs: 1, workers: 3, mode: 'offstuck' })).toMatchObject({ growth: 0, held: 0, oldest: 'growing' })
-    expect(gpubsubOutcome({ subs: 1, workers: 3, mode: 'on' })).toMatchObject({ ordered: true, growth: 0, held: 0, oldest: 'steady' })
-    expect(gpubsubOutcome({ subs: 2, workers: 3, mode: 'onstuck' })).toMatchObject({ perKey: 15, held: 15, flowing: 885, perSubscriber: 295, growth: 15, oldest: 'growing' })
-    expect(gpubsubOutcome({ subs: 1, workers: 1, mode: 'onstuck' })).toMatchObject({ held: 15, processed: 300, growth: 600 })
+    expect(gtopicOutcome({ subs: 1, workers: 1, mode: 'off' })).toMatchObject({ copies: 900, perSubscriber: 900, growth: 600, held: 0, oldest: 'growing' })
+    expect(gtopicOutcome({ subs: 2, workers: 1, mode: 'off' })).toMatchObject({ copies: 1800, growth: 600 })
+    expect(gtopicOutcome({ subs: 2, workers: 3, mode: 'off' })).toMatchObject({ copies: 1800, perSubscriber: 300, growth: 0, oldest: 'steady' })
+    expect(gtopicOutcome({ subs: 3, workers: 2, mode: 'offstuck' })).toMatchObject({ growth: 300, held: 0, ordered: false })
+    expect(gtopicOutcome({ subs: 1, workers: 3, mode: 'offstuck' })).toMatchObject({ growth: 0, held: 0, oldest: 'growing' })
+    expect(gtopicOutcome({ subs: 1, workers: 3, mode: 'on' })).toMatchObject({ ordered: true, growth: 0, held: 0, oldest: 'steady' })
+    expect(gtopicOutcome({ subs: 2, workers: 3, mode: 'onstuck' })).toMatchObject({ perKey: 15, held: 15, flowing: 885, perSubscriber: 295, growth: 15, oldest: 'growing' })
+    expect(gtopicOutcome({ subs: 1, workers: 1, mode: 'onstuck' })).toMatchObject({ held: 15, processed: 300, growth: 600 })
   })
 
   it('bills the selected columns in the scanned partitions, whatever the LIMIT (BigQuery cost docs)', () => {

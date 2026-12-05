@@ -131,14 +131,14 @@ import { grunCycle, grunStats, grunConfig } from './scenarios/gcpCloudRun'
 import { gfnCycle, gfnStats, gfnConfig } from './scenarios/gcpFunctions'
 import { gcsCycle, gcsStats, gcsConfig } from './scenarios/gcpStorage'
 import { gpdCycle, gpdStats, gpdConfig } from './scenarios/gcpDisk'
-import { gsqlCycle, gsqlStats, gsqlConfig } from './scenarios/gcpCloudSql'
+import { gsqlCycle, gsqlStats, gsqlConfig } from './scenarios/gcpSqlPool'
 import { gspanCycle, gspanStats, gspanConfig } from './scenarios/gcpSpanner'
 import { gfireCycle, gfireStats, gfireConfig } from './scenarios/gcpFirestore'
 import { gmemCycle, gmemStats, gmemConfig } from './scenarios/gcpMemorystore'
 import { glbCycle, glbStats, glbConfig } from './scenarios/gcpLoadBalancing'
 import { gdnsCycle, gdnsStats, gdnsConfig } from './scenarios/gcpDns'
 import { gcdnCycle, gcdnStats, gcdnConfig } from './scenarios/gcpCdn'
-import { gpubsubCycle, gpubsubStats, gpubsubConfig } from './scenarios/gcpPubSub'
+import { gtopicCycle, gtopicStats, gtopicConfig } from './scenarios/gcpTopics'
 import { gbqCycle, gbqStats, gbqConfig } from './scenarios/gcpBigQuery'
 import { gmonCycle, gmonStats, gmonConfig } from './scenarios/gcpMonitoring'
 
@@ -303,7 +303,7 @@ const SCENARIOS: Record<string, Scenario<any>> = {
   "gcp-cloud-load-balancing": cycledScenario({ cycle: glbCycle, stats: glbStats, config: glbConfig }),
   "gcp-cloud-dns": cycledScenario({ cycle: gdnsCycle, stats: gdnsStats, config: gdnsConfig }),
   "gcp-cloud-cdn": cycledScenario({ cycle: gcdnCycle, stats: gcdnStats, config: gcdnConfig }),
-  "gcp-pub-sub": cycledScenario({ cycle: gpubsubCycle, stats: gpubsubStats, config: gpubsubConfig }),
+  "gcp-pub-sub": cycledScenario({ cycle: gtopicCycle, stats: gtopicStats, config: gtopicConfig }),
   "gcp-bigquery": cycledScenario({ cycle: gbqCycle, stats: gbqStats, config: gbqConfig }),
   "gcp-cloud-monitoring-and-logging": cycledScenario({ cycle: gmonCycle, stats: gmonStats, config: gmonConfig }),
   "azure-subscriptions-and-resource-groups": providerScenario("azure-subscriptions-and-resource-groups"),
