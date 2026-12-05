@@ -26888,7 +26888,7 @@
         }
       ],
       "changes": [
-        "Simulation: generic two-number template replaced by gcpCloudSql.ts (machine type, Cloud Run instances, Managed Connection Pooling)",
+        "Simulation: generic two-number template replaced by gcpSqlPool.ts (machine type, Cloud Run instances, Managed Connection Pooling)",
         "Ideas, examples, inside views, explainers, quiz, hook, Try it and real system rewritten from the Cloud SQL for PostgreSQL documentation on connection limits and Managed Connection Pooling"
       ],
       "limitations": [
@@ -26898,7 +26898,7 @@
         "Memory used per connection is described but not modelled; Google publishes no per-connection figure",
         "High availability failover, backups and maintenance are mentioned only briefly; the lesson is about connections"
       ],
-      "note": "Rebuilt 2026-12-05: the detection-plus-recovery arithmetic template replaced by gcpCloudSql.ts: default max_connections from instance memory (500, 600, 800 for 16, 32, 64 GB), Cloud Run instances times a client pool of 10 against that limit with the excess refused, and Managed Connection Pooling with 1 pooler per 4 vCPUs and 50 server connections per pooler, where extra transactions wait."
+      "note": "Rebuilt 2026-12-05: the detection-plus-recovery arithmetic template replaced by gcpSqlPool.ts: default max_connections from instance memory (500, 600, 800 for 16, 32, 64 GB), Cloud Run instances times a client pool of 10 against that limit with the excess refused, and Managed Connection Pooling with 1 pooler per 4 vCPUs and 50 server connections per pooler, where extra transactions wait."
     },
     "gcp-spanner": {
       "title": "Spanner",
@@ -28074,7 +28074,7 @@
         }
       ],
       "changes": [
-        "Simulation: generic two-number template replaced by gcpPubSub.ts (subscriptions, subscribers per subscription, message ordering with or without a stuck message)",
+        "Simulation: generic two-number template replaced by gcpTopics.ts (subscriptions, subscribers per subscription, message ordering with or without a stuck message)",
         "Ideas, examples, inside views, explainers, quiz, hook, Try it and real system rewritten from the Pub/Sub documentation"
       ],
       "limitations": [
@@ -28083,7 +28083,7 @@
         "The stuck message is modelled as never acknowledged on every subscription; redelivery timing, lease extension by client libraries, retries with backoff and dead-letter forwarding are described but not modelled",
         "Only the stuck message's own key is held; the docs note that unacknowledged ordered messages can also delay other keys during server restarts or traffic changes"
       ],
-      "note": "Rebuilt 2026-12-05: the messages-times-subscriptions template replaced by gcpPubSub.ts: a copy of every message for each subscription, load sharing among the subscribers of one subscription, and message ordering in which one unacknowledged message holds back its ordering key, with the 7-day default retention of unacknowledged messages."
+      "note": "Rebuilt 2026-12-05: the messages-times-subscriptions template replaced by gcpTopics.ts: a copy of every message for each subscription, load sharing among the subscribers of one subscription, and message ordering in which one unacknowledged message holds back its ordering key, with the 7-day default retention of unacknowledged messages."
     },
     "gcp-bigquery": {
       "title": "BigQuery",
