@@ -12,11 +12,11 @@ import { COLORS, p } from '../types'
 // in database 0 even when the user may not use it.
 // Valkey source, 9.0 branch: src/acl.c ACLSelectorCheckCmd checks key patterns only when doesCommandHaveKeys(cmd), and
 // channel patterns only for commands with publish or subscribe channel specs. src/commands/scan.json, keys.json,
-// dbsize.json and pubsub-channels.json declare no key or channel specs, so SCAN 0 MATCH * returns every key name in the
+// dbsize.json and the channel-listing command's file declare no key or channel specs, so SCAN 0 MATCH * returns every key name in the
 // selected database to a user restricted to ~kite:*. server.c setImplicitACLCategories adds @admin and @dangerous to
 // every ADMIN command (CLIENT LIST) and @read to READONLY ones: SCAN is @keyspace @read @slow, not @dangerous.
 // Pub/Sub docs: Pub/Sub has no relation to the key space or to database numbers. valkey.conf (9.0): databases 16,
-// cluster-databases 1 in cluster mode, acl-pubsub-default resetchannels.
+// cluster-databases 1 in cluster mode, and new users start with no channel access (resetchannels).
 // Amazon ElastiCache User Guide, Role-Based Access Control: users with access strings in user groups let clients of
 // one cache be kept apart; at most 100 users per user group, 1000 users and 100 user groups; db= is accepted from
 // Valkey 9.1. Valkey parameters: databases defaults to 16 (1 to 10000, after a restart).
@@ -27,7 +27,7 @@ import { COLORS, p } from '../types'
 // (with db=), and how many tenants there are.
 // Simplifications, all this example's: every tenant holds 500 keys; one user group per cache, so a cache holds at
 // most 100 tenants (16 with a database each, the default `databases`); SCAN is followed to the end of its cursor;
-// in database mode the probe for Lark's key is SELECT of Lark's database; INFO, DBSIZE and PUBSUB CHANNELS go the same
+// in database mode the probe for Lark's key is SELECT of Lark's database; INFO, DBSIZE and channel listing go the same
 // way as CLIENT LIST and SCAN but are not separate probes; memory, CPU and the cost of a cache are not modelled.
 
 export type VktenantAcl = 'all' | 'prefix' | 'tight'
@@ -209,7 +209,6 @@ export function vktenantConfig(ctx: SimContext): ConfigFile[] {
       path: 'valkey.conf',
       text: [
         `databases ${VKTENANT_DATABASES}            # the default`,
-        'acl-pubsub-default resetchannels   # the default',
         'aclfile /etc/valkey/users.acl',
         s.dbs ? '# each tenant in its own database: SELECT <n> after AUTH' : '# every tenant in database 0, keys prefixed <tenant>:',
       ].join('\n'),
