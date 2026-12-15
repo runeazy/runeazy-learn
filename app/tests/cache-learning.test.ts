@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vkcmdOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiCommands'
 import { vkioOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiIoThreads'
 import { vkaeOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiEventLoop'
 import { vkrespOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiResp'
@@ -425,6 +426,23 @@ describe('Redis and Valkey learning examples', () => {
     // 4 vCPUs, one left to the kernel: 4 busy threads on 3 share 75% each; io-threads 3 fits
     expect(vkioOutcome({ ...base, threads: 9, vcpus: 4 })).toMatchObject({ throughput: 882000, share: 75, running: 4, bottleneck: 'CPU cores shared' })
     expect(vkioOutcome({ ...base, threads: 3, vcpus: 4 })).toMatchObject({ throughput: 1000000, share: 100 })
+  })
+  it('checks arity first, then refuses denyoom commands over maxmemory and write commands on a replica (Valkey 9.2.2 server.c, commands/*.json)', () => {
+    const base = { command: 'set', args: 2, node: 'primary' } as const
+    // SET page:1 <html>: arity -3 fits, 5 of 5 checks pass, setCommand runs
+    expect(vkcmdOutcome(base)).toMatchObject({ arityOk: true, keys: 1, rejection: null, passed: 5, okPerSec: 1000, flags: 'write denyoom' })
+    // over maxmemory with noeviction: SET is denyoom, refused with -OOM after lookup, arity and ACL
+    expect(vkcmdOutcome({ ...base, node: 'full' })).toMatchObject({ rejection: 'oom', passed: 3, okPerSec: 0, rejectedPerSec: 1000 })
+    // DEL is write but not denyoom: it runs on the full primary; its key spec runs to the last argument
+    expect(vkcmdOutcome({ ...base, node: 'full', command: 'del' })).toMatchObject({ rejection: null, keys: 2, okPerSec: 1000, changedPerSec: 2000 })
+    expect(vkcmdOutcome({ ...base, node: 'full', command: 'del', args: 3 })).toMatchObject({ keys: 3, okPerSec: 1000 })
+    // a read-only replica refuses the write flag, and never answers OOM; GET runs there
+    expect(vkcmdOutcome({ ...base, node: 'replica', command: 'del' })).toMatchObject({ rejection: 'readonly', passed: 4, okPerSec: 0 })
+    expect(vkcmdOutcome({ ...base, node: 'replica' }).rejection).toBe('readonly')
+    expect(vkcmdOutcome({ command: 'get', args: 1, node: 'replica' })).toMatchObject({ rejection: null, okPerSec: 1000 })
+    // arity is checked before anything that looks at memory or role
+    expect(vkcmdOutcome({ command: 'get', args: 2, node: 'full' })).toMatchObject({ rejection: 'arity', passed: 1, keys: 0 })
+    expect(vkcmdOutcome({ ...base, args: 1, node: 'replica' })).toMatchObject({ rejection: 'arity', error: "-ERR wrong number of arguments for 'set' command" })
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!

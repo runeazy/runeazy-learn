@@ -6431,24 +6431,30 @@
     "hint": "io-threads 5 is 4 I/O threads. Which is slower here: 4 threads at 12 µs a request, or the main thread at 0.85 µs?"
   },
   "redis-inside-the-command-table": {
-    "prompt": "Predict the reading for “Dispatched commands” at these settings.",
+    "prompt": "Predict the reading for “Commands OK/s” at these settings.",
     "inputs": [
       [
-        "Parsed command",
-        "GET"
+        "Command",
+        "DEL"
       ],
       [
-        "Arguments after the command name",
-        "2"
+        "Arguments after the name",
+        "3"
+      ],
+      [
+        "Node",
+        "Primary at maxmemory"
       ]
     ],
-    "format": "Enter the numerical reading.",
-    "answer": "0",
-    "explain": "The default setup reads 1. With the change to Parsed command and Arguments after the command name, the modeled reading is 0. Lookup resolves a normalized command name and metadata such as arity and flags.",
+    "format": "Enter the number of commands per second.",
+    "answer": "1000",
+    "explain": "DEL page:1 page:2 page:3 is 4 words, and DEL's arity of -2 needs at least 2, so it fits. The node is over maxmemory with noeviction, so the OOM check refuses commands flagged denyoom, but DEL's entry has only the write flag. All 1000 DELs a second run, each removing 3 keys.",
     "setup": {
-      "command": "GET",
-      "args": 2
-    }
+      "command": "del",
+      "args": 3,
+      "node": "full"
+    },
+    "hint": "Does DEL's table entry carry the flag that the OOM check looks for?"
   },
   "redis-inside-the-dict-and-incremental-rehashing": {
     "prompt": "Predict the reading for “Keys in old table” at these settings.",
