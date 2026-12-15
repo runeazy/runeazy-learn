@@ -49815,24 +49815,192 @@
       "title": "The dict and incremental rehashing",
       "folder": "303-redis-inside-the-dict-and-incremental-rehashing",
       "catalogue": "Tools / Valkey inside",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific, source pinned to Valkey 8.0.0",
-        "template wording in content.md"
-      ],
+      "flags": [],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "claims": [
+        {
+          "route": "/learn/topic/redis-inside-the-dict-and-incremental-rehashing/ideas/list",
+          "location": "old content.md > Dual-table lookup; new idea Every command moves one bucket",
+          "claim": "Old claim: while old and new tables coexist, a lookup checks both; moving every bucket at once would pause, so migration is spread across operations. Kept: findBucket searches table 0 then table 1 and first runs one rehash step",
+          "source": {
+            "title": "src/hashtable.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/hashtable.c",
+            "section": "findBucket, rehashStepOnReadIfNeeded, rehashStep"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/hashtable.c, src/server.c, src/kvstore.c, src/config.c, valkey.conf) and valkey.io docs and blog, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-the-dict-and-incremental-rehashing/ideas/list",
+          "location": "old content.md > Worked example and Operational decisions",
+          "claim": "Old claim: the lesson describes the Valkey 8.0.0 dict.c source, with a toy numeric hash and 2 keys per bucket. Corrected: since Valkey 8.1 the keyspace uses hashtable.c (dict.c is gone at 9.2.2), keys are hashed with seeded SipHash, and a 64-byte bucket holds 7 entries",
+          "source": {
+            "title": "A new hash table (Valkey blog)",
+            "url": "https://valkey.io/blog/new-hash-table/",
+            "section": "The dict; Design"
+          },
+          "sourceDate": "2025-03-28",
+          "implementationVersion": "Valkey 9.2.2 source (src/hashtable.c, src/server.c, src/kvstore.c, src/config.c, valkey.conf) and valkey.io docs and blog, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "corrected",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-the-dict-and-incremental-rehashing/ideas/list",
+          "location": "content.md > A full table doubles its buckets; experiment 0",
+          "claim": "Buckets are 64 bytes with 7 entries on 64-bit systems and child bucket chains; expand when used + 1 exceeds 100% of the slots (500% under the AVOID policy); new size ceil(n * 5 / 32) buckets rounded up to a power of two; the new table is allocated at once",
+          "source": {
+            "title": "src/hashtable.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/hashtable.c",
+            "section": "Fill factor; Hash table layout; nextBucketExp; resize; hashtableExpandIfNeeded"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/hashtable.c, src/server.c, src/kvstore.c, src/config.c, valkey.conf) and valkey.io docs and blog, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-the-dict-and-incremental-rehashing/ideas/list",
+          "location": "content.md > Every command moves one bucket",
+          "claim": "Under HASHTABLE_RESIZE_ALLOW every lookup, insert and delete does one rehash step of one bucket chain; under AVOID only inserts and deletes do",
+          "source": {
+            "title": "src/hashtable.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/hashtable.c",
+            "section": "rehashStepOnReadIfNeeded, rehashStepOnWriteIfNeeded, hashtableFindPositionForInsert"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/hashtable.c, src/server.c, src/kvstore.c, src/config.c, valkey.conf) and valkey.io docs and blog, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "One command touches the key table once; the 0.25 us per bucket step and the 262.1 ms all-at-once figure are this example's",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-the-dict-and-incremental-rehashing/ideas/list",
+          "location": "content.md > The cron rehashes for 1 ms; experiments 1 and 2",
+          "claim": "activerehashing yes (default, modifiable at run time) uses 1% of the CPU time: up to 1 ms every 100 ms at hz 10, 100 us every 10 ms at hz 100; databasesCron uses 1000000 / hz / 100 us per call and only when no child process is active; with it off an idle server may never complete the rehash",
+          "source": {
+            "title": "valkey.conf and src/server.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/valkey.conf",
+            "section": "activerehashing, hz; databasesCron; config.c activerehashing MODIFIABLE_CONFIG"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/hashtable.c, src/server.c, src/kvstore.c, src/config.c, valkey.conf) and valkey.io docs and blog, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The cron's 1 ms moves 4000 buckets in this example",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-the-dict-and-incremental-rehashing/ideas/list",
+          "location": "content.md > Both tables stay until the end; inside watch",
+          "claim": "The old table is freed when rehashing completes; INFO mem_overhead_db_hashtable_rehashing and MEMORY STATS overhead.db.hashtable.rehashing count the old table's bucket bytes from start to end (added in Valkey 8.0); in cluster mode each hash slot has its own table",
+          "source": {
+            "title": "src/kvstore.c (Valkey 9.2.2) and INFO / MEMORY STATS (Valkey docs)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/kvstore.c",
+            "section": "kvstoreHashtableRehashingStarted / Completed; INFO memory; MEMORY STATS"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/hashtable.c, src/server.c, src/kvstore.c, src/config.c, valkey.conf) and valkey.io docs and blog, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-the-dict-and-incremental-rehashing/ideas/list",
+          "location": "content.md > Both tables stay until the end; walkthrough changed-setting",
+          "claim": "An expand that would take used memory over maxmemory is refused unless the fill is already at the 500% hard limit; added in Redis 6.2 by pull request 7954 and kept in Valkey as hashtableResizeAllowed",
+          "source": {
+            "title": "Limit the main db and expires dictionaries to expand (Redis pull request 7954)",
+            "url": "https://github.com/redis/redis/pull/7954",
+            "section": "Description; server.c hashtableResizeAllowed at 9.2.2"
+          },
+          "sourceDate": "merged 2020-12-06",
+          "implementationVersion": "Valkey 9.2.2 source (src/hashtable.c, src/server.c, src/kvstore.c, src/config.c, valkey.conf) and valkey.io docs and blog, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-the-dict-and-incremental-rehashing/ideas/list",
+          "location": "content.md > A fork pauses most rehashing; experiment 3; walkthrough comparison",
+          "claim": "updateDictResizePolicy sets AVOID while a child process runs and FORBID inside the child; under AVOID reads do no step, hashtableRehashMicroseconds and the cron do nothing, and expansion waits for 500% fill; default save points 3600 1 300 100 60 10000",
+          "source": {
+            "title": "src/server.c and src/hashtable.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/server.c",
+            "section": "updateDictResizePolicy; databasesCron; hashtableSetResizePolicy comment; valkey.conf SNAPSHOTTING"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/hashtable.c, src/server.c, src/kvstore.c, src/config.c, valkey.conf) and valkey.io docs and blog, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The 60 s save starting right after the resize and the 20% write share are this example's",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-the-dict-and-incremental-rehashing/ideas/list",
+          "location": "content.md > The new hashtable replaced the dict; real system",
+          "claim": "The dict used two tables and needed four memory reads to reach a value; the 8.1 hashtable needs two, with 7 pointers and a one-byte secondary hash per bucket; about 20 bytes less per key, 30 with a TTL; fork copy-on-write overhead reduced by up to 47% in 8.1",
+          "source": {
+            "title": "A new hash table and Valkey 8.1 GA (Valkey blog)",
+            "url": "https://valkey.io/blog/valkey-8-1-0-ga/",
+            "section": "The New Hashtable; Replication Improvements"
+          },
+          "sourceDate": "2025",
+          "implementationVersion": "Valkey 9.2.2 source (src/hashtable.c, src/server.c, src/kvstore.c, src/config.c, valkey.conf) and valkey.io docs and blog, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-the-dict-and-incremental-rehashing/ideas/list",
+          "location": "realworld.json",
+          "claim": "Percona's benchmark: 7.2.14, 8.0.10, 8.1.9, 9.0.5, 9.1.1 built with jemalloc 5.3.0, standalone, maxmemory 0, no persistence; valkey-benchmark -t set -n 1000000 -r 1000000 -d 16, about 632000 unique keys; 102.48, 94.49, 71.98, 71.99 and 64.02 bytes per key",
+          "source": {
+            "title": "Valkey Memory Optimization, Version by Version and Encoding (Percona blog)",
+            "url": "https://www.percona.com/blog/valkey-memory-optimization/",
+            "section": "Test Setup; Results"
+          },
+          "sourceDate": "2026-09-29",
+          "implementationVersion": "Valkey 9.2.2 source (src/hashtable.c, src/server.c, src/kvstore.c, src/config.c, valkey.conf) and valkey.io docs and blog, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The 131072 buckets (8 MiB, about 13 bytes a key) of the 8.1 run are worked out from the hashtable.c resize rule, not measured by Percona",
+          "verdict": "supported",
+          "confidence": "high"
+        }
+      ],
+      "changes": [
+        "Simulation: the shared 8-key, 4-bucket toy replaced by vkiRehash.ts (traffic busy/quiet/idle, activerehashing, BGSAVE child running) with readouts Rehash finishes after, Rehashing overhead, Longest rehash pause, Steps from commands, Cron steps per second, Buckets moved in the save, One-shot resize would take",
+        "Ideas, examples, inside views (a valkey-cli session and a hashtable.c sketch), explainers, quiz, hook, four Try it steps and walkthroughs rewritten from the Valkey 9.2.2 source (hashtable.c, server.c, kvstore.c, valkey.conf) and the Valkey blog; template sections removed",
+        "Version corrected: the lesson described dict.c in Valkey 8.0.0; the keyspace uses hashtable.c since Valkey 8.1, and the dict is shown as the predecessor",
+        "Real system: the made-up teaching page replaced by Percona's benchmark of bytes per key across Valkey 7.2 to 9.1"
+      ],
+      "limitations": [
+        "Every command touches the key table once and moves one bucket chain; 20% of commands are writes; one bucket step costs 0.25 us, so the cron's 1 ms moves 4000 buckets: all this example's",
+        "Child buckets, the expires table, the madvise page release during rehashing and the shrink path are left out; the BGSAVE starts right after the resize and lasts exactly 60 s",
+        "Copy-on-write memory is described, not computed; the maxmemory guard and the 500% fill limit during a fork are described, not modelled"
+      ],
+      "note": "Rebuilt 2026-12-15: the toy bucket migration replaced by vkiRehash.ts on the Valkey 9.2.2 hashtable: 7340032 keys fill 2^20 buckets of 7, one SET allocates 2^21 buckets (128 MiB), each command moves one bucket chain and the cron 1 ms every 100 ms (17.5 s busy, 26.1 s quiet), activerehashing no on a quiet server keeps the 64 MiB old table for 5242.9 s, and a 60 s BGSAVE limits rehashing to writes (73.5 s). Real system is Percona's bytes-per-key benchmark of Valkey 7.2 to 9.1."
     },
     "redis-inside-listpack-and-intset": {
       "title": "listpack and intset",

@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vkdictOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiRehash'
 import { vkcmdOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiCommands'
 import { vkioOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiIoThreads'
 import { vkaeOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiEventLoop'
@@ -443,6 +444,19 @@ describe('Redis and Valkey learning examples', () => {
     // arity is checked before anything that looks at memory or role
     expect(vkcmdOutcome({ command: 'get', args: 2, node: 'full' })).toMatchObject({ rejection: 'arity', passed: 1, keys: 0 })
     expect(vkcmdOutcome({ ...base, args: 1, node: 'replica' })).toMatchObject({ rejection: 'arity', error: "-ERR wrong number of arguments for 'set' command" })
+  })
+  it('moves one bucket per command plus 1 ms per cron run, keeps both tables until the end and holds back while a fork child runs (Valkey 9.2.2 hashtable.c, server.c)', () => {
+    const base = { traffic: 'busy', active: true, save: false } as const
+    // 7340032 keys fill 2^20 buckets of 7: one SET allocates 2^21 buckets, 128 MiB, and 64 MiB stays until the end
+    expect(vkdictOutcome(base)).toMatchObject({ oldBuckets: 1048576, newBuckets: 2097152, oldMiB: 64, newMiB: 128, overheadBytes: 67108864, fillAfter: 50, commandSteps: 20000, cronSteps: 40000, seconds: 17.5, pauseUs: 1000, oneShotMs: 262.1 })
+    // quiet: the cron does almost all of it; off: only commands, and an idle server never finishes
+    expect(vkdictOutcome({ ...base, traffic: 'quiet' }).seconds).toBe(26.1)
+    expect(vkdictOutcome({ ...base, traffic: 'quiet', active: false })).toMatchObject({ seconds: 5242.9, pauseUs: 0.25, cronSteps: 0 })
+    expect(vkdictOutcome({ ...base, active: false }).seconds).toBe(52.4)
+    expect(vkdictOutcome({ ...base, traffic: 'idle', active: false })).toMatchObject({ seconds: null, finish: 'never' })
+    // a 60 s BGSAVE: policy AVOID, only writes step and the cron skips; the rest moves afterwards
+    expect(vkdictOutcome({ ...base, save: true })).toMatchObject({ commandSteps: 4000, cronSteps: 0, movedInSave: 240000, seconds: 73.5 })
+    expect(vkdictOutcome({ ...base, traffic: 'quiet', save: true })).toMatchObject({ movedInSave: 2400, seconds: 86 })
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!

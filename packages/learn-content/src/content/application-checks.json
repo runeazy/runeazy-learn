@@ -6457,19 +6457,30 @@
     "hint": "Does DEL's table entry carry the flag that the OOM check looks for?"
   },
   "redis-inside-the-dict-and-incremental-rehashing": {
-    "prompt": "Predict the reading for “Keys in old table” at these settings.",
+    "prompt": "Predict the reading for “Rehash finishes after” at these settings.",
     "inputs": [
       [
-        "Old buckets migrated",
-        "0"
+        "Traffic",
+        "Busy: 20000 commands/s"
+      ],
+      [
+        "activerehashing",
+        "Off"
+      ],
+      [
+        "BGSAVE child running",
+        "Off"
       ]
     ],
-    "format": "Enter the numerical reading.",
-    "answer": "8",
-    "explain": "The default setup reads 6. With the change to Old buckets migrated, the modeled reading is 8. During the modeled transition, migrated keys live in the larger table and unmigrated keys remain in the old table.",
+    "format": "Enter the number of seconds.",
+    "answer": "52.4",
+    "explain": "With activerehashing off the cron moves no buckets, so only the commands do: one bucket chain each, 20000 a second. 1048576 buckets at 20000 a second take 52.4 s, three times the 17.5 s with the cron's help.",
     "setup": {
-      "moved": 0
-    }
+      "traffic": "busy",
+      "active": false,
+      "save": false
+    },
+    "hint": "Who still moves buckets when the cron does not, and how many buckets does that make per second?"
   },
   "redis-inside-listpack-and-intset": {
     "prompt": "Predict the reading for “Listpack example bytes” at these settings.",
