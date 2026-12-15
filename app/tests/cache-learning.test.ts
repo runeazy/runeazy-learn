@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vksentinOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiSentinel'
 import { vkbacklogOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiBacklog'
 import { vkmaofOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiManifest'
 import { vkaofOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiAof'
@@ -641,6 +642,27 @@ describe('Redis and Valkey learning examples', () => {
     expect(vkbacklogOutcome({ cut: 120, backlog: 128, dual: false })).toMatchObject({ type: 'full', soft: 128, primaryPeak: 220, backInSync: 235 })
     expect(vkbacklogOutcome({ ...base, cut: 5 })).toMatchObject({ type: 'partial', sent: 10 })
     expect(vkbacklogOutcome({ ...base, cut: 6 }).type).toBe('looping')
+  })
+  it('needs the quorum for ODOWN, a majority of every known Sentinel for a leader, and makes voters wait 2 x failover-timeout (Valkey 9.2.2 sentinel.c)', () => {
+    const base = { lost: 'none', quorum: 2, timeout: 180 } as const
+    // five Sentinels see the crash: SDOWN and ODOWN at 30 s, 5 votes of 3 needed, replica 1 promoted at 31 s
+    expect(vksentinOutcome(base)).toMatchObject({ odown: true, odownAt: 30, needed: 3, votes: 5, promotedAt: 31, failovers: 1, chosen: 'replica 1' })
+    // three lost: 2 agree meets quorum 2, but 2 votes are not a majority of the 5 known; aborted at 40 s, next try 390 s
+    expect(vksentinOutcome({ ...base, lost: 'three' })).toMatchObject({ odown: true, votes: 2, promotedAt: null, abortAt: 40, nextTry: 390, failovers: 0 })
+    // two lost: 3 is a majority, but quorum 4 is never reached, so nobody asks for votes
+    expect(vksentinOutcome({ ...base, lost: 'two', quorum: 4 })).toMatchObject({ agreeing: 3, odown: false, votes: 0, promotedAt: null })
+    expect(vksentinOutcome({ ...base, lost: 'two', quorum: 3 })).toMatchObject({ needed: 3, promotedAt: 31 })
+    // a quorum above the majority raises the votes needed; quorum 5 stops at one lost Sentinel
+    expect(vksentinOutcome({ ...base, lost: 'one', quorum: 4 })).toMatchObject({ needed: 4, votes: 4, promotedAt: 31 })
+    expect(vksentinOutcome({ ...base, lost: 'one', quorum: 5 })).toMatchObject({ odown: false, promotedAt: null })
+    // the leader crashes after its election: the four voters wait 2 x failover-timeout
+    expect(vksentinOutcome({ ...base, lost: 'leader' })).toMatchObject({ nextTry: 390, promotedAt: 391, votes: 4, reachableEnd: 4 })
+    expect(vksentinOutcome({ ...base, lost: 'leader', timeout: 60 })).toMatchObject({ promotedAt: 151 })
+    expect(vksentinOutcome({ ...base, lost: 'leader', timeout: 30 })).toMatchObject({ promotedAt: 91 })
+    expect(vksentinOutcome({ ...base, lost: 'leader', quorum: 5 })).toMatchObject({ promotedAt: null })
+    // the election timeout is the smaller of 10 s and failover-timeout
+    expect(vksentinOutcome({ ...base, timeout: 10 }).electionTimeout).toBe(10)
+    expect(vksentinOutcome({ ...base, lost: 'three', timeout: 10 })).toMatchObject({ abortAt: 40, nextTry: 50 })
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!

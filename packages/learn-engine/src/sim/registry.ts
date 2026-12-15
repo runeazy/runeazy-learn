@@ -185,6 +185,7 @@ import { vknoisyCycle, vknoisyStats, vknoisyConfig } from './scenarios/vkcNoisy'
 import { vkfailCycle, vkfailStats, vkfailConfig } from './scenarios/vkcFailover'
 import { vksettingsCycle, vksettingsStats, vksettingsConfig } from './scenarios/vkcSettings'
 import { vkreshardCycle, vkreshardStats, vkreshardConfig } from './scenarios/vkcReshard'
+import { vksentinCycle, vksentinStats, vksentinConfig } from './scenarios/vkiSentinel'
 import { vkbacklogCycle, vkbacklogStats, vkbacklogConfig } from './scenarios/vkiBacklog'
 import { vkmaofCycle, vkmaofStats, vkmaofConfig } from './scenarios/vkiManifest'
 import { vkaofCycle, vkaofStats, vkaofConfig } from './scenarios/vkiAof'
@@ -277,6 +278,7 @@ const SCENARIOS: Record<string, Scenario<any>> = {
   'redis-cloud-memory-limits-that-hold': cycledScenario({ cycle: vkmemoryCycle, stats: vkmemoryStats, config: vkmemoryConfig }),
   'redis-cloud-backups-and-restore': cycledScenario({ cycle: vkbackupCycle, stats: vkbackupStats, config: vkbackupConfig }),
   'redis-cloud-labs-on-demand': cycledScenario({ cycle: vklabCycle, stats: vklabStats, config: vklabConfig }),
+  'redis-inside-how-sentinel-fails-over': cycledScenario({ cycle: vksentinCycle, stats: vksentinStats, config: vksentinConfig }),
   'redis-inside-replication-and-the-backlog': cycledScenario({ cycle: vkbacklogCycle, stats: vkbacklogStats, config: vkbacklogConfig }),
   'redis-inside-multi-part-aof': cycledScenario({ cycle: vkmaofCycle, stats: vkmaofStats, config: vkmaofConfig }),
   'redis-inside-aof-and-rewrite': cycledScenario({ cycle: vkaofCycle, stats: vkaofStats, config: vkaofConfig }),

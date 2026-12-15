@@ -6769,24 +6769,30 @@
     "hint": "How many MB did the replica miss, and does the backlog still hold all of them?"
   },
   "redis-inside-how-sentinel-fails-over": {
-    "prompt": "Predict the reading for “Promoted replicas” at these settings.",
+    "prompt": "Predict the reading for “New primary at” at these settings.",
     "inputs": [
       [
-        "Sentinels agreeing and reachable",
-        "4"
+        "Sentinels lost",
+        "The leader, after its election"
       ],
       [
-        "An eligible replica is available",
-        "Off"
+        "quorum",
+        "2"
+      ],
+      [
+        "failover-timeout",
+        "30 s"
       ]
     ],
-    "format": "Enter the numerical reading.",
-    "answer": "0",
-    "explain": "The default setup reads 1. With the change to Sentinels agreeing and reachable and An eligible replica is available, the modeled reading is 0. A monitor can mark subjective down from its own observations, while objective-down state uses the configured quorum.",
+    "format": "Enter the number of seconds.",
+    "answer": "91",
+    "explain": "All five Sentinels mark the primary SDOWN at 30 s and Sentinel 1 is elected, then crashes before it promotes a replica. The four others voted for it, so none may start a failover for 2 x failover-timeout, 60 s. At 90 s Sentinel 2 is elected for epoch 2 with 4 votes, 3 needed, and replica 1 is primary at 91 s.",
     "setup": {
-      "votes": 4,
-      "eligible": false
-    }
+      "lost": "leader",
+      "quorum": 2,
+      "timeout": 30
+    },
+    "hint": "How long does a Sentinel that voted for another wait before it tries itself?"
   },
   "redis-inside-cluster-16-384-hash-slots": {
     "prompt": "A Redis Cluster client needs cart:{u9}:items and cart:{u9}:total in one atomic multi-key operation. Do these two keys map to the same slot under the standard hash-tag rule?",

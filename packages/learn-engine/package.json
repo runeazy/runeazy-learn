@@ -399,6 +399,7 @@
     "./sim/scenarios/vkiResp": "./src/sim/scenarios/vkiResp.ts",
     "./sim/scenarios/vkiSampling": "./src/sim/scenarios/vkiSampling.ts",
     "./sim/scenarios/vkiSds": "./src/sim/scenarios/vkiSds.ts",
+    "./sim/scenarios/vkiSentinel": "./src/sim/scenarios/vkiSentinel.ts",
     "./sim/scenarios/vkiSkiplist": "./src/sim/scenarios/vkiSkiplist.ts",
     "./sim/scenarios/vkuAcl": "./src/sim/scenarios/vkuAcl.ts",
     "./sim/scenarios/vkuBigKeys": "./src/sim/scenarios/vkuBigKeys.ts",

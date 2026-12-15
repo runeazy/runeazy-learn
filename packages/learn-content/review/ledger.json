@@ -52478,24 +52478,257 @@
       "title": "How Sentinel fails over",
       "folder": "315-redis-inside-how-sentinel-fails-over",
       "catalogue": "Tools / Valkey inside",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific, source pinned to Valkey 8.0.0",
-        "template wording in content.md"
-      ],
+      "flags": [],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "claims": [
+        {
+          "route": "/learn/topic/redis-inside-how-sentinel-fails-over/ideas/list",
+          "location": "old content.md > Detection and election; Worked example",
+          "claim": "Audit of the old lesson: SDOWN is local, ODOWN uses the quorum, a failover needs a majority; with five Sentinels and quorum 2, two can agree the primary is down without electing a leader and three are needed",
+          "source": {
+            "title": "High availability with Valkey Sentinel",
+            "url": "https://valkey.io/topics/sentinel/",
+            "section": "Configuring Sentinel; Quorum"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (sentinel.conf, valkey.conf, src/sentinel.c), Bitnami Valkey chart 4.0.3, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Kept and expanded with the 9.2.2 source",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-how-sentinel-fails-over/ideas/list",
+          "location": "old content.md > Detection and election",
+          "claim": "Audit of the old lesson: replica eligibility treated as an on/off input instead of the documented ranking",
+          "source": {
+            "title": "High availability with Valkey Sentinel",
+            "url": "https://valkey.io/topics/sentinel/",
+            "section": "Replica selection and priority"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (sentinel.conf, valkey.conf, src/sentinel.c), Bitnami Valkey chart 4.0.3, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Replaced by the documented filters and sort",
+          "verdict": "partly: the real rule filters and sorts by priority, offset and run ID",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-how-sentinel-fails-over/ideas/list",
+          "location": "old content.md > Operational decisions",
+          "claim": "Audit of the old lesson: Sentinel uses asynchronous replication and cannot guarantee acknowledged writes survive a promotion",
+          "source": {
+            "title": "High availability with Valkey Sentinel",
+            "url": "https://valkey.io/topics/sentinel/",
+            "section": "Consistency under partitions"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (sentinel.conf, valkey.conf, src/sentinel.c), Bitnami Valkey chart 4.0.3, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Left to lesson 296, which teaches the client side",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-how-sentinel-fails-over/ideas/list",
+          "location": "old Version scope; old realworld.json; old Try it",
+          "claim": "Audit of the old lesson: sources pinned to Valkey 8.0.0; the real-system page ('Valkey', 'Bounded teaching example') named no system; 3 Try it steps on a Promoted replicas toy",
+          "source": {
+            "title": "High availability with Valkey Sentinel",
+            "url": "https://valkey.io/topics/sentinel/",
+            "section": "(no matching section)"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (sentinel.conf, valkey.conf, src/sentinel.c), Bitnami Valkey chart 4.0.3, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Replaced by the 9.2.2 source, Bitnami's chart and a new model",
+          "verdict": "unsupported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-how-sentinel-fails-over/ideas/list",
+          "location": "content.md > Each Sentinel decides alone first; experiment 1",
+          "claim": "SDOWN when no acceptable PING reply (PONG, -LOADING, -MASTERDOWN) arrives for the whole down-after-milliseconds; SDOWN alone does not trigger a failover",
+          "source": {
+            "title": "High availability with Valkey Sentinel",
+            "url": "https://valkey.io/topics/sentinel/",
+            "section": "SDOWN and ODOWN failure state"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (sentinel.conf, valkey.conf, src/sentinel.c), Bitnami Valkey chart 4.0.3, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-how-sentinel-fails-over/ideas/list",
+          "location": "content.md > The quorum turns SDOWN into ODOWN; experiment 3",
+          "claim": "ODOWN when at least quorum Sentinels report the primary down through SENTINEL IS-PRIMARY-DOWN-BY-ADDR (sent under the deprecated name IS-MASTER-DOWN-BY-ADDR); a weak quorum, gossip; replies older than 5 x the 1 s ask period expire; +odown logs #quorum n/q",
+          "source": {
+            "title": "src/sentinel.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/sentinel.c",
+            "section": "sentinelCheckObjectivelyDown; sentinelAskPrimaryStateToOtherSentinels"
+          },
+          "sourceDate": "tag 9.2.2",
+          "implementationVersion": "Valkey 9.2.2 docs and source (sentinel.conf, valkey.conf, src/sentinel.c), Bitnami Valkey chart 4.0.3, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-how-sentinel-fails-over/ideas/list",
+          "location": "content.md > A majority must elect a leader; Lost Sentinels still count as voters; experiments 1 and 2",
+          "claim": "A leader needs votes from voters / 2 + 1 Sentinels, where voters are every known Sentinel plus itself, and at least the quorum; each Sentinel votes once per epoch; an unelected candidate aborts after min(10000 ms, failover-timeout) with -failover-abort-not-elected; Sentinels never forget Sentinels already seen",
+          "source": {
+            "title": "src/sentinel.c (Valkey 9.2.2) and High availability with Valkey Sentinel",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/sentinel.c",
+            "section": "sentinelGetLeader; sentinelVoteLeader; sentinelFailoverWaitStart; sentinel_election_timeout; docs: Quorum, Adding or removing Sentinels"
+          },
+          "sourceDate": "tag 9.2.2",
+          "implementationVersion": "Valkey 9.2.2 docs and source (sentinel.conf, valkey.conf, src/sentinel.c), Bitnami Valkey chart 4.0.3, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-how-sentinel-fails-over/ideas/list",
+          "location": "content.md > A voter waits twice the failover timeout; experiment 4; hook",
+          "claim": "A Sentinel that voted for another will not try to fail over the same primary for 2 x failover-timeout (sentinelVoteLeader sets failover_start_time, sentinelStartFailoverIfNeeded checks failover_timeout * 2); SENTINEL SIMULATE-FAILURE crash-after-election exists",
+          "source": {
+            "title": "High availability with Valkey Sentinel",
+            "url": "https://valkey.io/topics/sentinel/",
+            "section": "Configuration epochs; Sentinel commands"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (sentinel.conf, valkey.conf, src/sentinel.c), Bitnami Valkey chart 4.0.3, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-how-sentinel-fails-over/ideas/list",
+          "location": "content.md > The leader picks the best replica; inside replica",
+          "claim": "Replica selection skips SDOWN/ODOWN, disconnected, no reply for 5 ping periods, priority 0, or cut off longer than (down-after-milliseconds * 10) + time in SDOWN; sorts by lower replica-priority, larger offset, smaller run ID",
+          "source": {
+            "title": "src/sentinel.c (Valkey 9.2.2) and High availability with Valkey Sentinel",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/sentinel.c",
+            "section": "sentinelSelectReplica; compareReplicasForPromotion; docs: Replica selection and priority"
+          },
+          "sourceDate": "tag 9.2.2",
+          "implementationVersion": "Valkey 9.2.2 docs and source (sentinel.conf, valkey.conf, src/sentinel.c), Bitnami Valkey chart 4.0.3, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-how-sentinel-fails-over/ideas/list",
+          "location": "content.md; scenario config",
+          "claim": "Defaults: sentinel monitor mymaster 127.0.0.1 6379 2, down-after-milliseconds 30000, parallel-syncs 1, failover-timeout 180000 and its uses (restart after 2x, cancel an unacknowledged promotion, reconfiguration pacing); replica-priority 100",
+          "source": {
+            "title": "sentinel.conf and valkey.conf (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/sentinel.conf",
+            "section": "sentinel monitor, down-after-milliseconds, parallel-syncs, failover-timeout; valkey.conf replica-priority"
+          },
+          "sourceDate": "tag 9.2.2",
+          "implementationVersion": "Valkey 9.2.2 docs and source (sentinel.conf, valkey.conf, src/sentinel.c), Bitnami Valkey chart 4.0.3, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-how-sentinel-fails-over/ideas/list",
+          "location": "inside cli; walkthrough changed-setting",
+          "claim": "SENTINEL CKQUORUM replies OK n usable Sentinels. Quorum and failover authorization can be reached, or -NOQUORUM with the quorum and/or majority reason; SENTINEL SET accepts quorum and failover-timeout; SENTINEL PRIMARY field order as in the docs",
+          "source": {
+            "title": "src/sentinel.c (Valkey 9.2.2) and High availability with Valkey Sentinel",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/sentinel.c",
+            "section": "sentinelIsQuorumReachable; sentinelSetCommand; docs: Asking Sentinel about the state of a primary"
+          },
+          "sourceDate": "tag 9.2.2",
+          "implementationVersion": "Valkey 9.2.2 docs and source (sentinel.conf, valkey.conf, src/sentinel.c), Bitnami Valkey chart 4.0.3, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-how-sentinel-fails-over/ideas/list",
+          "location": "realworld.json",
+          "claim": "Bitnami's Valkey chart in Sentinel mode: one StatefulSet, replica.replicaCount 3, a sentinel container in each pod, sentinel.quorum 2, downAfterMilliseconds 60000, failoverTimeout 180000, parallelSyncs 1, port 6379 reads and 26379 Sentinel, writers ask SENTINEL get-primary-addr-by-name; on graceful primary stop prestop-valkey.sh runs CLIENT PAUSE WRITE and SENTINEL failover and waits up to terminationGracePeriodSeconds - 10 (30 default); automateClusterRecovery (off, needs downAfterMilliseconds <= 2000) forces SENTINEL failover every 11 tries",
+          "source": {
+            "title": "Bitnami Valkey Helm chart README, values.yaml, configmap.yaml, scripts-configmap.yaml (bitnami/charts, chart 4.0.3)",
+            "url": "https://github.com/bitnami/charts/blob/main/bitnami/valkey/README.md",
+            "section": "Primary-Replicas with Sentinel; Valkey Sentinel configuration parameters"
+          },
+          "sourceDate": "main branch, chart 4.0.3, appVersion 8.1.3",
+          "implementationVersion": "Valkey 9.2.2 docs and source (sentinel.conf, valkey.conf, src/sentinel.c), Bitnami Valkey chart 4.0.3, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-how-sentinel-fails-over/ideas/list",
+          "location": "realworld.json > A crash: the election",
+          "claim": "With the Sentinel in the primary's pod, a crashed primary pod leaves 2 of 3 known Sentinels, a majority; a second lost pod leaves 1 and no failover",
+          "source": {
+            "title": "High availability with Valkey Sentinel",
+            "url": "https://valkey.io/topics/sentinel/",
+            "section": "Quorum; Configuring Sentinel"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (sentinel.conf, valkey.conf, src/sentinel.c), Bitnami Valkey chart 4.0.3, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Derived from the documented rules applied to the chart's layout, not stated by Bitnami",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-how-sentinel-fails-over/ideas/list",
+          "location": "scenario vkiSentinel.ts; all readouts",
+          "claim": "SDOWN and ODOWN exactly at 30 s on every reachable Sentinel, no split votes, 1 s for vote plus promotion, voters retry exactly 2 x failover-timeout after 30 s; replica offsets 918273 and 918000 are this example's",
+          "source": {
+            "title": "this example (vkiSentinel.ts)",
+            "url": "https://valkey.io/topics/sentinel/",
+            "section": "SDOWN and ODOWN failure state; Configuration epochs"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (sentinel.conf, valkey.conf, src/sentinel.c), Bitnami Valkey chart 4.0.3, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Timings are this example's simplifications, labelled as such",
+          "verdict": "supported",
+          "confidence": "high"
+        }
+      ],
+      "changes": [
+        "Simulation: the shared Sentinel votes toy replaced by vkiSentinel.ts (Sentinels lost: none, 1, 2, 3 or the leader after its election; quorum 1 to 5; failover-timeout 10 to 180 s) with readouts New primary at, Votes for the leader, Votes needed, Sentinels agreeing, ODOWN at, Next try at, Failovers completed, Chosen replica",
+        "Ideas, explainers, inside views (valkey-cli CKQUORUM, sentinelGetLeader/sentinelVoteLeader/sentinelStartFailoverIfNeeded, sentinelSelectReplica/compareReplicasForPromotion), quiz, hook, four Try it steps and walkthroughs rewritten from the Valkey Sentinel docs and the 9.2.2 source",
+        "Real-system page replaced: Bitnami's Valkey Helm chart in Sentinel mode",
+        "Template sections (Model boundaries, Model limits, Inspect the operation, Version scope) removed; source pinned to 9.2.2 instead of 8.0.0"
+      ],
+      "limitations": [
+        "Every reachable Sentinel marks SDOWN and ODOWN exactly at down-after-milliseconds (30000, fixed); the 1 s ping and ask periods are ignored",
+        "Every reachable Sentinel votes for the first candidate, so split votes and random start delays (rand() % 1000 ms) are not modelled; the vote plus REPLICAOF NO ONE takes 1 s",
+        "After a leader crash the voters retry exactly 2 x failover-timeout after 30 s; lost Sentinels stay down for the whole run; the primary never returns",
+        "Replica choice is fixed (both priority 100, replica 1 has the larger offset); TILT mode, coordinated failover, client reconfiguration and lost writes are described or left to lesson 296, not modelled"
+      ],
+      "note": "Rebuilt 2026-12-15: the Sentinel votes toy replaced by vkiSentinel.ts. Five Sentinels watch a crashed primary: at the defaults SDOWN and ODOWN at 30 s, Sentinel 1 elected with 5 votes of 3 needed, replica 1 primary at 31 s; with Sentinels 3 to 5 down ODOWN still comes but 2 votes are not a majority of the 5 known (aborted, next try 390 s); with 2 down and quorum 4 only 3 agree, so no ODOWN; if the leader crashes after its election the voters wait 2 x failover-timeout (new primary at 391 s at 180 s, 151 s at 60 s). Real system is Bitnami's Valkey Helm chart in Sentinel mode."
     },
     "redis-inside-cluster-16-384-hash-slots": {
       "title": "Cluster: 16,384 hash slots",
