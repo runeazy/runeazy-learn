@@ -6483,24 +6483,30 @@
     "hint": "Who still moves buckets when the cron does not, and how many buckets does that make per second?"
   },
   "redis-inside-listpack-and-intset": {
-    "prompt": "Predict the reading for “Listpack example bytes” at these settings.",
+    "prompt": "Predict the reading for “Set bytes” at these settings.",
     "inputs": [
       [
-        "Listpack entry example",
-        "One-byte integer"
+        "Members",
+        "Job numbers 1 to N"
       ],
       [
-        "Entries",
-        "5"
+        "Members in the set",
+        "500"
+      ],
+      [
+        "SADD one string member",
+        "Off"
       ]
     ],
-    "format": "Enter the numerical reading.",
-    "answer": "17",
-    "explain": "The default setup reads 15. With the change to Entries, the modeled reading is 17. The listpack example counts a six-byte header, a one-byte end marker and entry encodings with their back-length fields.",
+    "format": "Enter the bytes, a whole number.",
+    "answer": "1024",
+    "explain": "500 job numbers are all integers and no more than set-max-intset-entries 512, so the set is still an intset. Every value fits in int16, 2 bytes, after the 8-byte header: 8 + 1000 = 1008 bytes, which jemalloc serves from its 1024-byte size class.",
     "setup": {
-      "encoding": "small",
-      "count": 5
-    }
+      "kind": "ints",
+      "count": 500,
+      "word": false
+    },
+    "hint": "Is the set still an intset at 500 members? Then count the header, the element width and the size class."
   },
   "redis-inside-quicklist": {
     "prompt": "Predict the reading for “Quicklist nodes” at these settings.",

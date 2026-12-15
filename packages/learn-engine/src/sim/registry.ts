@@ -185,6 +185,7 @@ import { vknoisyCycle, vknoisyStats, vknoisyConfig } from './scenarios/vkcNoisy'
 import { vkfailCycle, vkfailStats, vkfailConfig } from './scenarios/vkcFailover'
 import { vksettingsCycle, vksettingsStats, vksettingsConfig } from './scenarios/vkcSettings'
 import { vkreshardCycle, vkreshardStats, vkreshardConfig } from './scenarios/vkcReshard'
+import { vkpackCycle, vkpackStats, vkpackConfig } from './scenarios/vkiPacked'
 import { vkdictCycle, vkdictStats, vkdictConfig } from './scenarios/vkiRehash'
 import { vkcmdCycle, vkcmdStats, vkcmdConfig } from './scenarios/vkiCommands'
 import { vkioCycle, vkioStats, vkioConfig } from './scenarios/vkiIoThreads'
@@ -266,6 +267,7 @@ const SCENARIOS: Record<string, Scenario<any>> = {
   'redis-cloud-memory-limits-that-hold': cycledScenario({ cycle: vkmemoryCycle, stats: vkmemoryStats, config: vkmemoryConfig }),
   'redis-cloud-backups-and-restore': cycledScenario({ cycle: vkbackupCycle, stats: vkbackupStats, config: vkbackupConfig }),
   'redis-cloud-labs-on-demand': cycledScenario({ cycle: vklabCycle, stats: vklabStats, config: vklabConfig }),
+  'redis-inside-listpack-and-intset': cycledScenario({ cycle: vkpackCycle, stats: vkpackStats, config: vkpackConfig }),
   'redis-inside-the-dict-and-incremental-rehashing': cycledScenario({ cycle: vkdictCycle, stats: vkdictStats, config: vkdictConfig }),
   'redis-inside-the-command-table': cycledScenario({ cycle: vkcmdCycle, stats: vkcmdStats, config: vkcmdConfig }),
   'redis-inside-i-o-threads': cycledScenario({ cycle: vkioCycle, stats: vkioStats, config: vkioConfig }),

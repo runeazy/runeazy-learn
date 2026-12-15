@@ -50006,24 +50006,193 @@
       "title": "listpack and intset",
       "folder": "304-redis-inside-listpack-and-intset",
       "catalogue": "Tools / Valkey inside",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific, source pinned to Valkey 8.0.0",
-        "template wording in content.md"
-      ],
+      "flags": [],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "claims": [
+        {
+          "route": "/learn/topic/redis-inside-listpack-and-intset/ideas/list",
+          "location": "content.md > Three encodings for one set; scene; inside cli",
+          "claim": "set-max-intset-entries 512, set-max-listpack-entries 128, set-max-listpack-value 64; sets of only integers can use intset; all three are modifiable at run time",
+          "source": {
+            "title": "valkey.conf and src/config.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/valkey.conf",
+            "section": "ADVANCED CONFIG; createSizeTConfig set-max-*"
+          },
+          "sourceDate": "tag 9.2.2",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/config.c, src/t_set.c, src/intset.c, src/listpack.c, src/hashtable.c, src/sds.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-listpack-and-intset/ideas/list",
+          "location": "content.md > Three encodings for one set",
+          "claim": "Small aggregate types are encoded using up to 10 times less memory, 5 times on average; overflowing a limit converts to the normal encoding",
+          "source": {
+            "title": "Memory optimization (Valkey documentation)",
+            "url": "https://valkey.io/topics/memory-optimization/",
+            "section": "Special encoding of small aggregate data types"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/config.c, src/t_set.c, src/intset.c, src/listpack.c, src/hashtable.c, src/sds.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-listpack-and-intset/ideas/list",
+          "location": "content.md > Three encodings for one set; Conversions never go back",
+          "claim": "Listpack encoding for sets came with Redis 7.2 (PR 11290, merged 2022-11-09); conversions intset to listpack, listpack to hashtable, intset to hashtable; no conversion when elements are deleted",
+          "source": {
+            "title": "Listpack encoding for sets (redis/redis pull request 11290) and Redis 7.2 release notes",
+            "url": "https://github.com/redis/redis/pull/11290",
+            "section": "PR description; 7.2 RC1 performance improvements"
+          },
+          "sourceDate": "2022-11-09",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/config.c, src/t_set.c, src/intset.c, src/listpack.c, src/hashtable.c, src/sds.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Redis source cited for behaviour Valkey inherited from 7.2.4; the Valkey 9.2.2 t_set.c shows the same rules",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-listpack-and-intset/ideas/list",
+          "location": "content.md > An intset is a sorted array of integers; One wide value widens every element; inside upgrade",
+          "claim": "intset header is uint32 encoding + uint32 length, contents sorted; width int16/int32/int64 chosen by _intsetValueEncoding; intsetUpgradeAndAdd widens every element; intsetSearch is a binary search; intsetMoveTail shifts the tail on insert",
+          "source": {
+            "title": "src/intset.c and src/intset.h (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/intset.c",
+            "section": "struct intset; _intsetValueEncoding; intsetUpgradeAndAdd; intsetSearch; intsetMoveTail"
+          },
+          "sourceDate": "tag 9.2.2",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/config.c, src/t_set.c, src/intset.c, src/listpack.c, src/hashtable.c, src/sds.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Lookup counted as floor(log2 n) + 1 compares, the end checks left out",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-listpack-and-intset/ideas/list",
+          "location": "content.md > A listpack is one block of entries; explain grid",
+          "claim": "LP_HDR_SIZE 6 and a 1-byte end; integer encodings of 1, 2, 3, 4, 5 or 9 bytes; strings under 64 bytes take 1 + length; back length 1 byte up to 127; strings that parse as integers are stored as integers; lookups walk entries",
+          "source": {
+            "title": "src/listpack.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/listpack.c",
+            "section": "LP_HDR_SIZE; lpEncodeIntegerGetType; lpEncodeGetType; lpEncodeBacklen; lpFind"
+          },
+          "sourceDate": "tag 9.2.2",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/config.c, src/t_set.c, src/intset.c, src/listpack.c, src/hashtable.c, src/sds.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-listpack-and-intset/ideas/list",
+          "location": "content.md > Crossing a limit converts to a hashtable; walkthrough changed-setting; inside convert",
+          "claim": "A non-integer converts an intset to a listpack only if intsetLen < set_max_listpack_entries and lengths <= set_max_listpack_value, else to a hashtable presized for len + 1; maybeConvertIntset converts past set-max-intset-entries; a full listpack converts to a hashtable",
+          "source": {
+            "title": "src/t_set.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/t_set.c",
+            "section": "setTypeCreate; setTypeAddAux; maybeConvertIntset; setTypeConvertAndExpand"
+          },
+          "sourceDate": "tag 9.2.2",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/config.c, src/t_set.c, src/intset.c, src/listpack.c, src/hashtable.c, src/sds.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-listpack-and-intset/ideas/list",
+          "location": "content.md > Crossing a limit converts to a hashtable",
+          "claim": "Hashtable buckets of 7 entries on 64-bit, 64 bytes; buckets = next power of two of ceil(n * 5 / 32); expand when an insert would pass 100% fill; sds strings under 32 bytes have a 1-byte header",
+          "source": {
+            "title": "src/hashtable.c and src/sds.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/hashtable.c",
+            "section": "ENTRIES_PER_BUCKET, BUCKET_FACTOR, BUCKET_DIVISOR, nextBucketExp, hashtableExpandIfNeeded; sdsReqType"
+          },
+          "sourceDate": "tag 9.2.2",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/config.c, src/t_set.c, src/intset.c, src/listpack.c, src/hashtable.c, src/sds.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Hashtable header, child buckets and rehashing left out",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-listpack-and-intset/ideas/list",
+          "location": "content.md > An intset is a sorted array of integers; all byte counts",
+          "claim": "jemalloc size classes: 8, 16 to 128 in steps of 16, then four classes per doubling",
+          "source": {
+            "title": "jemalloc(3) manual",
+            "url": "https://jemalloc.net/jemalloc.3.html",
+            "section": "Size classes, Table 1"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/config.c, src/t_set.c, src/intset.c, src/listpack.c, src/hashtable.c, src/sds.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-listpack-and-intset/ideas/list",
+          "location": "content.md > Conversions never go back; realworld.json",
+          "claim": "Salesforce Activity Platform moved the set of finished child deletion jobs from MongoDB to Redis; measured HASH (value 1) against SET with 24-character random strings; 14403 against 32920 bytes at 1000 entries with hash-max-ziplist-entries 512, about 56% saving; one hash over the limit does not affect others",
+          "source": {
+            "title": "Using Redis HASH instead of SET to reduce cache size and operating costs (Salesforce Engineering)",
+            "url": "https://engineering.salesforce.com/using-redis-hash-instead-of-set-to-reduce-cache-size-and-operating-costs-2a1f7b847ded/",
+            "section": "whole post"
+          },
+          "sourceDate": "2021-12-09",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/config.c, src/t_set.c, src/intset.c, src/listpack.c, src/hashtable.c, src/sds.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-listpack-and-intset/ideas/list",
+          "location": "old content.md > Compact entry encoding; Worked example (audit)",
+          "claim": "Old lesson: listpack 6-byte header and 1-byte end; integer entry plus back length 2 bytes, 32-bit integer 6, ten-byte string 12; four entries 15, 31 or 55 bytes; intset stores width and count before the array",
+          "source": {
+            "title": "src/listpack.c and src/intset.h (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/listpack.c",
+            "section": "lpEncodeIntegerGetType; lpEncodeBacklen"
+          },
+          "sourceDate": "tag 9.2.2",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/config.c, src/t_set.c, src/intset.c, src/listpack.c, src/hashtable.c, src/sds.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The old figures are correct; the old lesson had no thresholds, conversions or lookup costs, and its real-system page was invented",
+          "verdict": "supported",
+          "confidence": "high"
+        }
+      ],
+      "changes": [
+        "Simulation: the shared cacheLearning byte-count toy replaced by vkiPacked.ts (members: job numbers, job numbers and one 64-bit id, or 24-letter strings; members in the set 50 to 1000; SADD one string member) with readouts Encoding, Set bytes, Bytes per member, Conversions, SISMEMBER worst case, Intset element width, Listpack entries, Hashtable buckets",
+        "Ideas, examples, Try it (now 4 steps), inside views (valkey-cli, t_set.c setTypeAddAux, intset.c intsetUpgradeAndAdd), explainers, quiz, hook and walkthroughs rewritten from valkey.conf, t_set.c, intset.c, listpack.c and hashtable.c at 9.2.2 and Redis PR 11290",
+        "Audit: the old listpack byte counts (15, 31, 55 bytes) were correct and are kept in spirit in the entry table; template wording, the made-up operation trace and the Valkey 8.0.0 pin removed",
+        "Real system: the made-up teaching page replaced by Salesforce Activity Platform's deletion pipeline, from Salesforce Engineering's post on Redis HASH against SET"
+      ],
+      "limitations": [
+        "Set bytes counts only the set's data structure rounded to jemalloc size classes: the key, the 16-byte object header, the hashtable header, child buckets and rehashing are left out, so MEMORY USAGE reads more",
+        "SISMEMBER is shown as its worst case: floor(log2 n) + 1 compares for an intset, every entry for a listpack, one bucket for a hashtable",
+        "One SADD per member; the key name, the 64-bit id 1700000000000000001 and the 24-letter strings are this example's; the value-length limit set-max-listpack-value is described, not varied",
+        "Salesforce's figures are from Redis before 7.2 and its own test data; the model does not reproduce them"
+      ],
+      "note": "Rebuilt 2026-12-15: the byte-count toy replaced by vkiPacked.ts: 100 job numbers are a 224-byte int16 intset searched in 7 compares; one 64-bit id widens it to int64, 896 bytes; one string makes it a 256-byte listpack walked over 101 entries; with 300 job numbers the string sends it straight to a 6528-byte hashtable, and SREM never converts back. Real system is Salesforce Activity Platform's deletion pipeline (Salesforce Engineering, 2021)."
     },
     "redis-inside-quicklist": {
       "title": "quicklist",

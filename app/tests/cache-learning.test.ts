@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vkpackOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiPacked'
 import { vkdictOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiRehash'
 import { vkcmdOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiCommands'
 import { vkioOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiIoThreads'
@@ -457,6 +458,24 @@ describe('Redis and Valkey learning examples', () => {
     // a 60 s BGSAVE: policy AVOID, only writes step and the cron skips; the rest moves afterwards
     expect(vkdictOutcome({ ...base, save: true })).toMatchObject({ commandSteps: 4000, cronSteps: 0, movedInSave: 240000, seconds: 73.5 })
     expect(vkdictOutcome({ ...base, traffic: 'quiet', save: true })).toMatchObject({ movedInSave: 2400, seconds: 86 })
+  })
+  it('keeps small sets as intsets or listpacks and converts them to hashtables for good past the limits (Valkey 9.2.2 t_set.c, intset.c, listpack.c; Salesforce)', () => {
+    const base = { kind: 'ints', count: 100, word: false } as const
+    // 100 job numbers: an int16 intset, 8 + 200 bytes in jemalloc's 224 class, binary search
+    expect(vkpackOutcome(base)).toMatchObject({ encoding: 'intset', widthBytes: 2, intsetRaw: 208, bytes: 224, compares: 7, conversions: 'none' })
+    // one 64-bit id widens every element to int64
+    expect(vkpackOutcome({ ...base, kind: 'wide' })).toMatchObject({ encoding: 'intset', widthBytes: 8, intsetRaw: 808, bytes: 896, conversions: 'int16 to int64' })
+    // a string into an intset of fewer than 128 members: a listpack walked entry by entry
+    expect(vkpackOutcome({ ...base, word: true })).toMatchObject({ encoding: 'listpack', listpackRaw: 233, bytes: 256, compares: 101, conversions: 'intset to listpack' })
+    // 300 members: the string sends the intset straight to a hashtable presized for 301
+    expect(vkpackOutcome({ ...base, count: 300, word: true })).toMatchObject({ encoding: 'hashtable', buckets: 64, sdsBytes: 2432, bytes: 6528, sremBack: 'stays hashtable' })
+    expect(vkpackOutcome({ ...base, count: 300 })).toMatchObject({ encoding: 'intset', bytes: 640, compares: 9 })
+    // set-max-intset-entries 512: 500 stays, 600 converts
+    expect(vkpackOutcome({ ...base, count: 500 })).toMatchObject({ encoding: 'intset', intsetRaw: 1008, bytes: 1024 })
+    expect(vkpackOutcome({ ...base, count: 600 })).toMatchObject({ encoding: 'hashtable', buckets: 128, bytes: 12992 })
+    // strings: a listpack up to set-max-listpack-entries 128, then a hashtable
+    expect(vkpackOutcome({ ...base, kind: 'text' })).toMatchObject({ encoding: 'listpack', listpackRaw: 2607, bytes: 3072 })
+    expect(vkpackOutcome({ ...base, kind: 'text', count: 150 })).toMatchObject({ encoding: 'hashtable', buckets: 32, bytes: 6848, conversions: 'listpack to hashtable' })
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!

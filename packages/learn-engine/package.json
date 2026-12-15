@@ -387,6 +387,7 @@
     "./sim/scenarios/vkiCommands": "./src/sim/scenarios/vkiCommands.ts",
     "./sim/scenarios/vkiEventLoop": "./src/sim/scenarios/vkiEventLoop.ts",
     "./sim/scenarios/vkiIoThreads": "./src/sim/scenarios/vkiIoThreads.ts",
+    "./sim/scenarios/vkiPacked": "./src/sim/scenarios/vkiPacked.ts",
     "./sim/scenarios/vkiRehash": "./src/sim/scenarios/vkiRehash.ts",
     "./sim/scenarios/vkiResp": "./src/sim/scenarios/vkiResp.ts",
     "./sim/scenarios/vkuAcl": "./src/sim/scenarios/vkuAcl.ts",
