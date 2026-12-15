@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vkqlistOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiQuicklist'
 import { vkexpOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiExpiry'
 import { vkskipOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiSkiplist'
 import { vkpackOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiPacked'
@@ -508,6 +509,22 @@ describe('Redis and Valkey learning examples', () => {
     // a flood: every slow cycle stops at its 25 ms limit, fast cycles join, the share climbs to 40%
     expect(vkexpOutcome({ ...base, rate: 'flood' })).toMatchObject({ stale: 4000000, stalePct: 40, staleMB: 400, checked: 1250000, cpuPct: 62.5, pauseMs: 25, capped: true, fast: true })
     expect(vkexpOutcome({ ...base, rate: 'flood', effort: 10 })).toMatchObject({ stale: 3496503, cpuPct: 71.5, capped: true })
+  })
+  it('builds a list as 8 Kb listpack nodes, compresses the inner ones with LZF and walks nodes to the middle (valkey.conf, quicklist.c 9.2.2)', () => {
+    const base = { fill: -2, depth: 0, length: 100000 } as const
+    // 19-digit IDs, 10 bytes each: a node takes 816 at -2; the listpack becomes a quicklist at push 818
+    expect(vkqlistOutcome(base)).toMatchObject({ encoding: 'quicklist', nodes: 123, capacity: 816, memoryKb: 981.3, walkNodes: 61, walkEntries: 222, decompress: 0, lpushMoves: 8161, convertedAt: 817 })
+    expect(vkqlistOutcome({ ...base, length: 817 })).toMatchObject({ encoding: 'listpack', nodes: 1, memory: 8177 })
+    expect(vkqlistOutcome({ ...base, length: 818 })).toMatchObject({ encoding: 'quicklist', nodes: 2 })
+    // depth 1: head and tail plain, 121 inner nodes LZF-compressed; a read in the middle decompresses one node
+    expect(vkqlistOutcome({ ...base, depth: 1 })).toMatchObject({ compressed: 121, raw: 2, memoryKb: 797.9, lzfPct: 18.8, decompress: 8167 })
+    expect(vkqlistOutcome({ ...base, depth: 3 })).toMatchObject({ compressed: 117, raw: 6 })
+    // 64 Kb nodes: 16 nodes, 7 skipped, but 65517 bytes decompressed and up to 65511 bytes shifted by LPUSH
+    expect(vkqlistOutcome({ ...base, depth: 1, fill: -5 })).toMatchObject({ nodes: 16, capacity: 6551, walkNodes: 7, decompress: 65517, lpushMoves: 65511 })
+    // 16 entries a node: 6250 nodes and their overhead; a positive fill is exact
+    expect(vkqlistOutcome({ ...base, fill: 16 })).toMatchObject({ nodes: 6250, walkNodes: 3124, perEntry: 12.44 })
+    expect(vkqlistOutcome({ fill: 16, depth: 0, length: 20000 }).nodes).toBe(1250)
+    expect(vkqlistOutcome({ ...base, fill: -1 })).toMatchObject({ nodes: 246, capacity: 407 })
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!

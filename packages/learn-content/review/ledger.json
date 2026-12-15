@@ -50198,24 +50198,325 @@
       "title": "quicklist",
       "folder": "305-redis-inside-quicklist",
       "catalogue": "Tools / Valkey inside",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific, source pinned to Valkey 8.0.0",
-        "template wording in content.md"
-      ],
+      "flags": [],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "claims": [
+        {
+          "route": "/learn/topic/redis-inside-quicklist/ideas/list",
+          "location": "old content.md > Overview; Packed nodes",
+          "claim": "Audit of the old lesson: a quicklist represents a list as linked nodes holding packed listpacks, and commands such as LRANGE return logical values whatever the node layout",
+          "source": {
+            "title": "src/quicklist.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/quicklist.c",
+            "section": "file header: a doubly linked list of listpacks; quicklistNode"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/quicklist.c, src/quicklist.h, src/t_list.c, src/listpack.c, src/lzf_c.c, src/debug.c, src/config.c, src/rdb.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-quicklist/ideas/list",
+          "location": "old content.md > Packed nodes; Worked example; old model",
+          "claim": "Audit of the old lesson: ten values at a positive fill of 4 need three nodes, 8 per node two, sixteen at 4 four. Correct as arithmetic for a positive fill, but incomplete: the default is a byte limit (-2, 8 Kb), a positive fill is still capped at 8192 bytes, and a short list is a single listpack, not a quicklist",
+          "source": {
+            "title": "valkey.conf and src/quicklist.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/valkey.conf",
+            "section": "list-max-listpack-size; quicklistNodeExceedsLimit, SIZE_SAFETY_LIMIT"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/quicklist.c, src/quicklist.h, src/t_list.c, src/listpack.c, src/lzf_c.c, src/debug.c, src/config.c, src/rdb.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "partly supported: corrected",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-quicklist/ideas/list",
+          "location": "old content.md > Version scope; Sources",
+          "claim": "Audit of the old lesson: the source was pinned to Valkey 8.0.0. Outdated: the newest stable tag is 9.2.2, and 9.2 changed how reads decompress a node",
+          "source": {
+            "title": "valkey-io/valkey tags (GitHub API)",
+            "url": "https://api.github.com/repos/valkey-io/valkey/tags",
+            "section": "9.2.2 newest"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/quicklist.c, src/quicklist.h, src/t_list.c, src/listpack.c, src/lzf_c.c, src/debug.c, src/config.c, src/rdb.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "corrected: re-pinned from 8.0.0 to 9.2.2",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-quicklist/ideas/list",
+          "location": "old content.md > Model boundaries; old realworld.json",
+          "claim": "Audit of the old lesson: the real-system page was a made-up Valkey page with facts such as Example: Bounded teaching example",
+          "source": {
+            "title": "How Twitter Uses Redis to Scale (High Scalability)",
+            "url": "https://highscalability.com/how-twitter-uses-redis-to-scale-105tb-ram-39mm-qps-10000-ins/",
+            "section": "Hybrid List"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/quicklist.c, src/quicklist.h, src/t_list.c, src/listpack.c, src/lzf_c.c, src/debug.c, src/config.c, src/rdb.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "unsupported: replaced by Twitter's timelines",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-quicklist/ideas/list",
+          "location": "content.md > A list is a chain of listpacks; The node limit is in bytes; Sources",
+          "claim": "Lists are stored as quicklists whose nodes are listpacks; list-max-listpack-size -2 (8 Kb) by default, -1 4 Kb up to -5 64 Kb, -5 not recommended for normal workloads, -4 not recommended, -2 or -1 usually the highest performing, positive values a number of elements; list-compress-depth 0 by default, head and tail always uncompressed",
+          "source": {
+            "title": "valkey.conf (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/valkey.conf",
+            "section": "ADVANCED CONFIG, list settings"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/quicklist.c, src/quicklist.h, src/t_list.c, src/listpack.c, src/lzf_c.c, src/debug.c, src/config.c, src/rdb.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-quicklist/ideas/list",
+          "location": "content.md > The node limit is in bytes; explain grid; experiments 3 and 4",
+          "claim": "optimization_level 4096, 8192, 16384, 32768, 65536; SIZE_SAFETY_LIMIT 8192 for count fills; _quicklistNodeAllowInsert estimates node->sz + sz + SIZE_ESTIMATE_OVERHEAD (8), sz the value's length as a string; so 19-digit IDs give 816 a node at -2, 407 at -1, 6551 at -5",
+          "source": {
+            "title": "src/quicklist.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/quicklist.c",
+            "section": "quicklistNodeNegFillLimit, quicklistNodeExceedsLimit, _quicklistNodeAllowInsert, quicklistPushHead"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/quicklist.c, src/quicklist.h, src/t_list.c, src/listpack.c, src/lzf_c.c, src/debug.c, src/config.c, src/rdb.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Every ID is 19 digits, so the estimate is the same for each push",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-quicklist/ideas/list",
+          "location": "content.md > A list is a chain of listpacks; walkthrough baseline",
+          "claim": "A list starts as one listpack and converts to a quicklist when the listpack plus the new values would pass the node limit; the new quicklist copies the current list-max-listpack-size and list-compress-depth; it converts back only below half the limit",
+          "source": {
+            "title": "src/t_list.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/t_list.c",
+            "section": "listTypeTryConvertListpack, listTypeTryConvertQuicklist"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/quicklist.c, src/quicklist.h, src/t_list.c, src/listpack.c, src/lzf_c.c, src/debug.c, src/config.c, src/rdb.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-quicklist/ideas/list",
+          "location": "content.md > A list is a chain of listpacks; Reads in the middle walk nodes",
+          "claim": "A listpack has a 6-byte header and a 1-byte end; a 64-bit integer entry is 10 bytes (LP_ENCODING_64BIT_INT_ENTRY_SIZE); lpSeek scans from the nearer end; quicklistNode is 32 bytes and quicklist 40",
+          "source": {
+            "title": "src/listpack.c and src/quicklist.h (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/listpack.c",
+            "section": "LP_HDR_SIZE, LP_ENCODING_64BIT_INT_ENTRY_SIZE, lpSeek; quicklist.h struct comments"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/quicklist.c, src/quicklist.h, src/t_list.c, src/listpack.c, src/lzf_c.c, src/debug.c, src/config.c, src/rdb.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-quicklist/ideas/list",
+          "location": "content.md > Reads in the middle walk nodes; inside seek",
+          "claim": "quicklistGetIteratorAtIdx seeks from the other end if that way is shorter, skipping nodes by their counts; LINDEX is O(N) in the elements traversed; LRANGE O(S+N) with S from the nearest end for large lists; LINDEX, LINSERT and LSET usually O(n), head and tail operations O(1)",
+          "source": {
+            "title": "src/quicklist.c (Valkey 9.2.2); Valkey docs: LINDEX, LRANGE, Lists",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/quicklist.c",
+            "section": "quicklistGetIteratorAtIdx; LINDEX Complexity; LRANGE Complexity; Lists > Performance"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/quicklist.c, src/quicklist.h, src/t_list.c, src/listpack.c, src/lzf_c.c, src/debug.c, src/config.c, src/rdb.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-quicklist/ideas/list",
+          "location": "content.md > Compression skips the ends; Try it 2",
+          "claim": "__quicklistCompress compresses the nodes beyond compress depth from each end and nothing when the list is shorter than twice the depth; __quicklistCompressNode skips nodes under 48 bytes (MIN_COMPRESS_BYTES) and keeps the LZF result only if it saves at least 8 bytes (MIN_COMPRESS_IMPROVE)",
+          "source": {
+            "title": "src/quicklist.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/quicklist.c",
+            "section": "__quicklistCompress, __quicklistCompressNode"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/quicklist.c, src/quicklist.h, src/t_list.c, src/listpack.c, src/lzf_c.c, src/debug.c, src/config.c, src/rdb.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-quicklist/ideas/list",
+          "location": "content.md > Compression skips the ends; model",
+          "claim": "The model's LZF port gives the same compressed length as Valkey's lzf_c.c compiled from the 9.2.2 source on 15 test listpacks of 16 to 6551 IDs; the 18.8% saving is for this example's Snowflake-layout IDs",
+          "source": {
+            "title": "src/lzf_c.c and src/lzfP.h (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/lzf_c.c",
+            "section": "lzf_compress, HLOG 16, VERY_FAST"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/quicklist.c, src/quicklist.h, src/t_list.c, src/listpack.c, src/lzf_c.c, src/debug.c, src/config.c, src/rdb.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The hash table starts empty; in C it is uninitialised stack memory, which can change a match rarely",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-quicklist/ideas/list",
+          "location": "content.md > A compressed node is decompressed to be read; walkthrough changed-setting",
+          "claim": "In 9.2 a read decompresses a compressed node into the iterator's buffer (quicklistIterGetNodeEntry) and leaves it compressed; in 9.1 and earlier quicklistNext decompressed the node in place (quicklistDecompressNodeForUse) and recompressed it",
+          "source": {
+            "title": "src/quicklist.c (Valkey 9.2.2 and 9.1.0)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/quicklist.c",
+            "section": "quicklistIterGetNodeEntry, quicklistNext"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/quicklist.c, src/quicklist.h, src/t_list.c, src/listpack.c, src/lzf_c.c, src/debug.c, src/config.c, src/rdb.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-quicklist/ideas/list",
+          "location": "walkthrough changed-setting > Back to -2; inside cli",
+          "claim": "list-max-listpack-size (alias list-max-ziplist-size) and list-compress-depth are modifiable with no apply function, so existing quicklists keep their fill and depth; a list loaded from RDB gets the current settings; compressed nodes are saved to RDB as LZF blobs",
+          "source": {
+            "title": "src/config.c and src/rdb.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/config.c",
+            "section": "createIntConfig list-max-listpack-size, list-compress-depth; rdbLoadObject, rdbSaveObject"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/quicklist.c, src/quicklist.h, src/t_list.c, src/listpack.c, src/lzf_c.c, src/debug.c, src/config.c, src/rdb.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-quicklist/ideas/list",
+          "location": "inside cli",
+          "claim": "DEBUG OBJECT prints ql_nodes, ql_avg_node, ql_listpack_max, ql_compressed and ql_uncompressed_size for a quicklist; enable-debug-command is no by default; MEMORY USAGE SAMPLES 0 samples every nested value; OBJECT ENCODING lists listpack and quicklist",
+          "source": {
+            "title": "src/debug.c (Valkey 9.2.2); Valkey docs: MEMORY USAGE, OBJECT ENCODING",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/debug.c",
+            "section": "debugCommand object; valkey.conf enable-debug-command"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/quicklist.c, src/quicklist.h, src/t_list.c, src/listpack.c, src/lzf_c.c, src/debug.c, src/config.c, src/rdb.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-quicklist/ideas/list",
+          "location": "realworld.json; walkthrough comparison > Short lists",
+          "claim": "Twitter's home timelines were Redis lists of at most 800 entries in RAM, filled by fanout through Flock, pipelined 4k destinations at a time, each tweet on 3 machines; entries hold tweet ID, user ID and 4 bytes of flags; 300K timeline reads a second against 6000 writes (Raffi Krikorian, QCon San Francisco 2012)",
+          "source": {
+            "title": "The Architecture Twitter Uses to Deal with 150M Active Users (High Scalability); Timelines at Scale (InfoQ)",
+            "url": "https://highscalability.com/the-architecture-twitter-uses-to-deal-with-150m-active-users/",
+            "section": "Timeline write path; Read path"
+          },
+          "sourceDate": "2013-07-08",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/quicklist.c, src/quicklist.h, src/t_list.c, src/listpack.c, src/lzf_c.c, src/debug.c, src/config.c, src/rdb.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-quicklist/ideas/list",
+          "location": "realworld.json",
+          "claim": "Twitter used ziplists exclusively for timelines with the threshold at the largest timeline, found large ziplists slow to change (memmove, realloc) and hard to place in a full heap, and built Hybrid List, a linked list of ziplists capped in bytes; one datacenter's Timeline Service: about 40 TB of heap, 30M QPS, over 6000 instances (Yao Yue's talk Scaling Redis at Twitter)",
+          "source": {
+            "title": "How Twitter Uses Redis to Scale (High Scalability)",
+            "url": "https://highscalability.com/how-twitter-uses-redis-to-scale-105tb-ram-39mm-qps-10000-ins/",
+            "section": "Hybrid List; introduction"
+          },
+          "sourceDate": "2014-09-08",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/quicklist.c, src/quicklist.h, src/t_list.c, src/listpack.c, src/lzf_c.c, src/debug.c, src/config.c, src/rdb.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-quicklist/ideas/list",
+          "location": "realworld.json",
+          "claim": "Matt Stancliff wrote the quicklist as his re-imagining of the linked list of ziplists Twitter used for timelines, which Twitter had not contributed back",
+          "source": {
+            "title": "Redis Quicklist (Matt Stancliff)",
+            "url": "https://matt.sh/redis-quicklist",
+            "section": "Adventures in Encodings"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/quicklist.c, src/quicklist.h, src/t_list.c, src/listpack.c, src/lzf_c.c, src/debug.c, src/config.c, src/rdb.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-quicklist/ideas/list",
+          "location": "content.md > Overview; model",
+          "claim": "Snowflake IDs are 41 bits of milliseconds since a custom epoch, a 10-bit machine id and a 12-bit sequence; the epoch is 1288834974657",
+          "source": {
+            "title": "Snowflake README and IdWorker.scala (Twitter, 2010)",
+            "url": "https://github.com/twitter-archive/snowflake/tree/snowflake-2010",
+            "section": "Solution; twepoch"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/quicklist.c, src/quicklist.h, src/t_list.c, src/listpack.c, src/lzf_c.c, src/debug.c, src/config.c, src/rdb.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        }
+      ],
+      "changes": [
+        "Simulation: the shared cacheLearning toy (list entries, positive fill, Quicklist nodes) replaced by vkiQuicklist.ts (list-max-listpack-size -1, -2, -5 or 16 entries; list-compress-depth 0 to 3; list length 100 to 200000) which builds the nodes push by push with quicklist.c's rules and runs a port of lzf_c.c over each compressed node's listpack bytes; readouts Encoding, Nodes, IDs per node, List memory, Bytes per ID, LPUSH shifts up to, Compressed nodes, LZF saved, LINDEX nodes walked, LINDEX decompresses",
+        "Ideas, examples, Try it (now 4 steps), explainers, hook, quiz, inside views (valkey-cli, quicklistGetIteratorAtIdx, __quicklistCompressNode) and walkthroughs rewritten from valkey.conf and the 9.2.2 source; template sections (Model boundaries, Model limits, Inspect the operation, Version scope) removed",
+        "Old positive-fill-only model corrected: the default limit is 8 Kb in bytes, a positive fill is still capped at 8192 bytes, and a short list is a single listpack",
+        "Source re-pinned from Valkey 8.0.0 to 9.2.2, with the 9.2 change to how reads decompress a node",
+        "Real system: the made-up Valkey page replaced by Twitter's home timelines in Redis lists and its Hybrid List, from write-ups of talks by Raffi Krikorian (2012) and Yao Yue (2014) and Matt Stancliff's quicklist post",
+        "Shared: LZF added to KEEP and quicklist to NAMES in packages/learn-engine/src/lib/text.ts so the part labels show as written"
+      ],
+      "limitations": [
+        "The post IDs, their spacing (0 to 120 s apart) and the single LPUSH-only workload are this example's; LZF's saving depends on the data",
+        "Memory counts the quicklist and node structs, listpacks and LZF blocks, not the key, the object header or jemalloc size classes; the LZF hash table starts empty",
+        "LPUSH's cost is the bytes memmove shifts in the head listpack; realloc copies, LINSERT splits and merges, plain nodes for large values and LTRIM are described or left out, not modelled",
+        "One LINDEX at the middle stands for any read deep in the list; CPU time is not modelled, only nodes skipped, entries scanned and bytes decompressed",
+        "Twitter's figures come from write-ups of its engineers' talks in 2012 and 2014, not from Twitter's own pages; how Hybrid List was tuned is not public"
+      ],
+      "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/quicklist.c, src/quicklist.h, src/t_list.c, src/listpack.c, src/lzf_c.c, src/debug.c, src/config.c, src/rdb.c), as read 2026-12-15",
+      "note": "Rebuilt 2026-12-15: the shared positive-fill toy replaced by vkiQuicklist.ts: 100000 Snowflake-layout IDs (10 bytes each) LPUSHed into a list; at -2 a node takes 816 IDs, the 818th push converts the listpack, 123 nodes, 981.3 KB, LINDEX 50000 skips 61 nodes; depth 1 compresses 121 nodes to 797.9 KB (LZF port matching lzf_c.c) but each deep read decompresses 8167 bytes; -5 cuts to 16 nodes but decompresses 65517 bytes and LPUSH shifts up to 65511; 16 entries gives 6250 nodes, 3124 skipped, 12.44 bytes per ID. Real system: Twitter's home timelines and Hybrid List."
     },
     "redis-inside-skiplists-for-sorted-sets": {
       "title": "Skiplists for sorted sets",

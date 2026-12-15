@@ -6509,24 +6509,30 @@
     "hint": "Is the set still an intset at 500 members? Then count the header, the element width and the size class."
   },
   "redis-inside-quicklist": {
-    "prompt": "Predict the reading for “Quicklist nodes” at these settings.",
+    "prompt": "Predict the reading for “Nodes” at these settings.",
     "inputs": [
       [
-        "List entries",
-        "8"
+        "list-max-listpack-size",
+        "16 entries"
       ],
       [
-        "Positive entry-count fill per node",
-        "4"
+        "list-compress-depth",
+        "0"
+      ],
+      [
+        "List length",
+        "20000 IDs"
       ]
     ],
-    "format": "Enter the numerical reading.",
-    "answer": "2",
-    "explain": "The default setup reads 3. With the change to List entries, the modeled reading is 2. The example chunks values into listpacks with a positive entry-count fill bound and links those packs as nodes.",
+    "format": "Enter the number of nodes.",
+    "answer": "1250",
+    "explain": "A positive list-max-listpack-size counts entries: every node holds exactly 16 IDs, and 16 IDs of 10 bytes stay far below the 8 Kb safety limit. The list starts as one listpack and becomes a quicklist at the 17th push; from then on a new head node starts every 16 pushes. 20000 / 16 = 1250 nodes. Compression does not change the count.",
     "setup": {
-      "count": 8,
-      "fill": 4
-    }
+      "fill": "16",
+      "depth": 0,
+      "length": 20000
+    },
+    "hint": "How many IDs does one node hold when the setting is a positive number, and how many nodes do 20000 IDs need?"
   },
   "redis-inside-skiplists-for-sorted-sets": {
     "prompt": "Predict the reading for “Nodes visited” at these settings.",
