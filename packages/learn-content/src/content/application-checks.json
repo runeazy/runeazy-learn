@@ -6191,24 +6191,30 @@
     "hint": "When does Valkey start answering others, and when does the 8 s loop end?"
   },
   "redis-use-big-keys-and-slow-commands": {
-    "prompt": "Predict the reading for “Queued command wait ms” at these settings.",
+    "prompt": "Predict the reading for “Main thread blocked” at these settings.",
     "inputs": [
       [
-        "Elements visited by the command",
-        "12"
+        "Command",
+        "DEL big:hash"
       ],
       [
-        "Illustrative visit cost",
-        "2 ms"
+        "Fields in big:hash",
+        "2500 k"
+      ],
+      [
+        "lazyfree-lazy-user-del",
+        "Off"
       ]
     ],
-    "format": "Enter the numerical reading.",
-    "answer": "24",
-    "explain": "The default setup reads 20. With the change to Elements visited by the command, the modeled reading is 24. Commands that visit many elements can hold the execution path longer than small constant-time operations.",
+    "format": "Enter the time in milliseconds.",
+    "answer": "2500",
+    "explain": "With lazyfree-lazy-user-del off, DEL takes the synchronous path and frees every field on the main thread. 2500000 fields at this example's 1 microsecond each is 2500 ms, and no other client's command runs meanwhile. UNLINK, or the setting back on, would make it 0.01 ms.",
     "setup": {
-      "operations": 12,
-      "cost": 2
-    }
+      "command": "del",
+      "fields": 2500,
+      "lazy": false
+    },
+    "hint": "Which thread frees the fields when lazy freeing is off, and how long does each one take?"
   },
   "redis-use-maxmemory-and-eviction-policies": {
     "prompt": "Predict the reading for “Admitted new values” at these settings.",

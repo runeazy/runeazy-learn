@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vkbigOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuBigKeys'
 import { vkluaOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuLua'
 import { vkwatchOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuWatch'
 import { vkpipeOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuPipeline'
@@ -252,6 +253,20 @@ describe('Redis and Valkey learning examples', () => {
     expect(vkluaOutcome({ ...base, threshold: 0 })).toMatchObject({ silent: 8, busyErrors: 0 })
     // a rate-limit check ends long before any threshold
     expect(vkluaOutcome({ ...base, script: 'rate', writes: true })).toMatchObject({ end: 'finished', busyErrors: 0, replicaGets: 'MULTI/EXEC at the end' })
+  })
+  it('frees a big hash on the main thread only when DEL is synchronous, and logs slow and large-reply commands (Valkey 9.2.2 db.c, lazyfree.c, valkey.conf)', () => {
+    const base = { command: 'del', fields: 1000, lazy: true } as const
+    // Valkey 8.0+ default lazyfree-lazy-user-del yes: DEL unlinks the key, the lazyfree thread frees 1000000 fields
+    expect(vkbigOutcome(base)).toMatchObject({ lazyPath: true, blockedMs: 0.01, freedMain: 0, freedBg: 1000000, bgMs: 1000, slow: 0, heldGets: 0 })
+    // lazy freeing off: 1 us a field on the main thread, 10000 GETs a second held up, one slow log entry
+    expect(vkbigOutcome({ ...base, lazy: false })).toMatchObject({ lazyPath: false, blockedMs: 1000, execUs: 1000000, freedMain: 1000000, freedBg: 0, slow: 1, heldGets: 10000 })
+    expect(vkbigOutcome({ ...base, lazy: false, fields: 2500 })).toMatchObject({ blockedMs: 2500, heldGets: 25000 })
+    // UNLINK ignores lazyfree-lazy-user-del
+    expect(vkbigOutcome({ ...base, command: 'unlink', lazy: false })).toMatchObject({ lazyPath: true, blockedMs: 0.01, freedBg: 1000000, slow: 0 })
+    // HGETALL frees nothing: 0.5 us a field and a 40 MB reply, slow and large-reply entries, the key stays
+    expect(vkbigOutcome({ ...base, command: 'hgetall' })).toMatchObject({ blockedMs: 500, slow: 1, largeReply: 1, replyMb: 40, freedBg: 0, keyLeft: true })
+    // the slow log threshold is 10000 us: 100 thousand fields with DEL off is 100000 us, logged
+    expect(vkbigOutcome({ ...base, lazy: false, fields: 100 })).toMatchObject({ execUs: 100000, slow: 1 })
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!

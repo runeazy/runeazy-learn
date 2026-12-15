@@ -185,6 +185,7 @@ import { vknoisyCycle, vknoisyStats, vknoisyConfig } from './scenarios/vkcNoisy'
 import { vkfailCycle, vkfailStats, vkfailConfig } from './scenarios/vkcFailover'
 import { vksettingsCycle, vksettingsStats, vksettingsConfig } from './scenarios/vkcSettings'
 import { vkreshardCycle, vkreshardStats, vkreshardConfig } from './scenarios/vkcReshard'
+import { vkbigCycle, vkbigStats, vkbigConfig } from './scenarios/vkuBigKeys'
 import { vkluaCycle, vkluaStats, vkluaConfig } from './scenarios/vkuLua'
 import { vkwatchCycle, vkwatchStats, vkwatchConfig } from './scenarios/vkuWatch'
 import { vkpipeCycle, vkpipeStats, vkpipeConfig } from './scenarios/vkuPipeline'
@@ -254,6 +255,7 @@ const SCENARIOS: Record<string, Scenario<any>> = {
   'redis-cloud-memory-limits-that-hold': cycledScenario({ cycle: vkmemoryCycle, stats: vkmemoryStats, config: vkmemoryConfig }),
   'redis-cloud-backups-and-restore': cycledScenario({ cycle: vkbackupCycle, stats: vkbackupStats, config: vkbackupConfig }),
   'redis-cloud-labs-on-demand': cycledScenario({ cycle: vklabCycle, stats: vklabStats, config: vklabConfig }),
+  'redis-use-big-keys-and-slow-commands': cycledScenario({ cycle: vkbigCycle, stats: vkbigStats, config: vkbigConfig }),
   'redis-use-lua-scripts-and-functions': cycledScenario({ cycle: vkluaCycle, stats: vkluaStats, config: vkluaConfig }),
   'redis-use-multi-exec-and-watch': cycledScenario({ cycle: vkwatchCycle, stats: vkwatchStats, config: vkwatchConfig }),
   'redis-use-pipelining': cycledScenario({ cycle: vkpipeCycle, stats: vkpipeStats, config: vkpipeConfig }),
