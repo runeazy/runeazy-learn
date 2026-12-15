@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vksessOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuSessions'
 import { vkmsgOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuMessaging'
 import { vkcollOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuCollections'
 import { vkstrOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuStrings'
@@ -163,6 +164,22 @@ describe('Redis and Valkey learning examples', () => {
     expect(vkmsgOutcome({ transport: 'list', away: 40, crash: false })).toMatchObject({ lost: 0, waiting: 40000, recovered: 0 })
     expect(vkmsgOutcome({ transport: 'list', away: 40, crash: true })).toMatchObject({ lost: 5, waiting: 40000, recovered: 0 })
     expect(vkmsgOutcome({ transport: 'reliable', away: 40, crash: true })).toMatchObject({ lost: 0, waiting: 40000, recovered: 5, processing: 5 })
+  })
+  it('evicts idle sessions from a shared allkeys-lru instance, refuses writes under noeviction and sizes a sessions instance by logins x TTL (Valkey key eviction docs, GitLab Redis classes)', () => {
+    const base = { placement: 'shared', policy: 'allkeys-lru', ttl: 30 } as const
+    // 500 MB cache + 400 MB burst + 120 MB of sessions in 1000 MB: LRU takes 20 MB of idle sessions
+    expect(vksessOutcome(base)).toMatchObject({ sessMb: 120, over: 20, loggedOut: 5000, refusedMb: 0, live: 25000, lastIdle: 25, cacheUsed: 1000, cacheEvicted: 0 })
+    // every key has a TTL, so volatile-lru picks from the same keys
+    expect(vksessOutcome({ ...base, policy: 'volatile-lru' })).toMatchObject({ loggedOut: 5000 })
+    expect(vksessOutcome({ ...base, ttl: 60 })).toMatchObject({ loggedOut: 35000, live: 25000 })
+    expect(vksessOutcome({ ...base, ttl: 120 }).loggedOut).toBe(95000)
+    expect(vksessOutcome({ ...base, ttl: 20 })).toMatchObject({ over: 0, loggedOut: 0 })
+    // noeviction: nobody logged out, the writes over the limit get OOM
+    expect(vksessOutcome({ ...base, policy: 'noeviction' })).toMatchObject({ loggedOut: 0, refusedMb: 20, live: 30000 })
+    // a 760mb cache instance and a 240mb sessions instance
+    expect(vksessOutcome({ ...base, placement: 'separate', policy: 'noeviction' })).toMatchObject({ loggedOut: 0, refusedMb: 0, cacheEvicted: 140, sessUsed: 120, cacheUsed: 760 })
+    expect(vksessOutcome({ placement: 'separate', policy: 'noeviction', ttl: 120 })).toMatchObject({ sessMb: 480, refusedMb: 240, loginsRefused: 60000, live: 60000 })
+    expect(vksessOutcome({ placement: 'separate', policy: 'allkeys-lru', ttl: 120 })).toMatchObject({ loggedOut: 60000, lastIdle: 60, refusedMb: 0 })
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!

@@ -6035,24 +6035,30 @@
     }
   },
   "redis-use-sessions-in-redis": {
-    "prompt": "Predict the reading for “Usable sessions” at these settings.",
+    "prompt": "Predict the reading for “Users logged out” at these settings.",
     "inputs": [
       [
-        "Lookup time",
-        "20 s"
+        "Where sessions live",
+        "Shared with the cache"
       ],
       [
-        "Identifier passes authentication checks",
-        "Off"
+        "maxmemory-policy",
+        "allkeys-lru"
+      ],
+      [
+        "Session TTL",
+        "60 min"
       ]
     ],
-    "format": "Enter the numerical reading.",
-    "answer": "0",
-    "explain": "The default setup reads 1. With the change to Lookup time and Identifier passes authentication checks, the modeled reading is 0. An authenticated, unpredictable identifier resolves to stored session state with an expiry.",
+    "format": "Enter the number of users.",
+    "answer": "35000",
+    "explain": "1000 logins a minute for 60 minutes keep 60000 sessions alive, 240 MB at 4 KB. With 500 MB of cache and the 400 MB burst the instance needs 1140 MB of its 1000 MB. allkeys-lru evicts the 140 MB of least recently used keys, all of them idle sessions: 140 x 250 = 35000 users logged out.",
     "setup": {
-      "now": 20,
-      "authenticated": false
-    }
+      "placement": "shared",
+      "policy": "allkeys-lru",
+      "ttl": 60
+    },
+    "hint": "How many MB of sessions does a 60 minute TTL keep, and how far over maxmemory does the burst go?"
   },
   "redis-use-distributed-locks": {
     "prompt": "Predict the reading for “Successor leases retained” at these settings.",

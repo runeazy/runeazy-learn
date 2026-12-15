@@ -45628,24 +45628,257 @@
       "title": "Sessions in Redis",
       "folder": "287-redis-use-sessions-in-redis",
       "catalogue": "Tools / Valkey use",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific",
-        "template wording in content.md"
-      ],
+      "flags": [],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "claims": [
+        {
+          "route": "/learn/topic/redis-use-sessions-in-redis/ideas/list",
+          "location": "old content.md > Expiry and authentication",
+          "claim": "(audit of the old lesson) Sliding expiration is an explicit policy, not an effect of GET: a plain GET does not change a key's TTL",
+          "source": {
+            "title": "Valkey docs: EXPIRE; GETEX",
+            "url": "https://valkey.io/commands/expire/",
+            "section": "Refreshing expires; GETEX options"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/server.c, src/evict.c, src/commands/*.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-sessions-in-redis/ideas/list",
+          "location": "old content.md > Expiry and authentication, Worked example",
+          "claim": "(audit of the old lesson) An identifier failing authentication is rejected even when the stored key is live; secure cookie settings and identifier rotation",
+          "source": {
+            "title": "Valkey docs: SET",
+            "url": "https://valkey.io/commands/expire/",
+            "section": "not a Valkey behaviour"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/server.c, src/evict.c, src/commands/*.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Application policy, outside Valkey; taught in lesson 63 Cookies and sessions, so removed here",
+          "verdict": "corrected: application policy, not Valkey behaviour; removed (lesson 63 teaches cookies and identifiers)",
+          "confidence": "medium"
+        },
+        {
+          "route": "/learn/topic/redis-use-sessions-in-redis/ideas/list",
+          "location": "old realworld.json",
+          "claim": "(audit of the old lesson) Real system 'Valkey / Sessions in Redis' with facts 'Bounded teaching example' and 'Linked primary reference'",
+          "source": {
+            "title": "Valkey docs: SET",
+            "url": "https://valkey.io/commands/set/",
+            "section": "whole page"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/server.c, src/evict.c, src/commands/*.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Not a named real system; replaced by GitLab's documented Redis classes",
+          "verdict": "corrected: not a real system; replaced by GitLab from its own documentation",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-sessions-in-redis/ideas/list",
+          "location": "content.md > A session is a key with a sliding TTL; inside key; walkthrough baseline",
+          "claim": "Calling EXPIRE on a key that already has a timeout updates it (refreshing expires, the navigation session pattern); GETEX returns the value and sets EX, PX, EXAT, PXAT or PERSIST, since 6.2.0",
+          "source": {
+            "title": "Valkey docs: EXPIRE; GETEX",
+            "url": "https://valkey.io/commands/expire/",
+            "section": "Refreshing expires; Pattern: Navigation session; GETEX options"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/server.c, src/evict.c, src/commands/*.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-sessions-in-redis/ideas/list",
+          "location": "content.md > Writing the session back clears the TTL; explain sequence; inside key",
+          "claim": "The timeout is cleared only by commands that delete or overwrite the value, including DEL, SET, GETSET and the STORE commands; INCR, LPUSH and HSET leave it; SET has KEEPTTL; TTL answers -1 after a plain SET",
+          "source": {
+            "title": "Valkey docs: EXPIRE; SET",
+            "url": "https://valkey.io/commands/expire/",
+            "section": "description and examples; SET options"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/server.c, src/evict.c, src/commands/*.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-sessions-in-redis/ideas/list",
+          "location": "content.md > LRU evicts the idle sessions first; experiment 1; hook; walkthrough changed-setting",
+          "claim": "allkeys-lru removes the least recently used keys; LRU is approximated by sampling maxmemory-samples 5 keys; volatile-lru only keys with a TTL; evicted_keys counts keys evicted by maxmemory; maxmemory 0 means no limit on 64 bit systems",
+          "source": {
+            "title": "Valkey docs: Key eviction; INFO",
+            "url": "https://valkey.io/topics/lru-cache/",
+            "section": "Maxmemory configuration directive; Eviction policies; Approximated LRU algorithm"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/server.c, src/evict.c, src/commands/*.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The model evicts in exact LRU order and takes every cache entry to have been read in the last 10 minutes",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-sessions-in-redis/ideas/list",
+          "location": "content.md > A volatile policy does not protect sessions; quiz 3",
+          "claim": "Volatile policies behave like noeviction when no key qualifies; volatile-lru and volatile-random are mainly useful for one instance with a cache and persistent keys, but it is usually a better idea to run two Valkey instances",
+          "source": {
+            "title": "Valkey docs: Key eviction",
+            "url": "https://valkey.io/topics/lru-cache/",
+            "section": "Eviction policies"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/server.c, src/evict.c, src/commands/*.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-sessions-in-redis/ideas/list",
+          "location": "content.md > With noeviction the write is refused; experiment 2; inside oom",
+          "claim": "maxmemory-policy noeviction is the default; at the limit the server replies with errors to commands that would use more memory such as SET and keeps serving reads such as GET; processCommand rejects a DENYOOM command with -OOM command not allowed when used memory > 'maxmemory'. when performEvictions returns EVICT_FAIL",
+          "source": {
+            "title": "valkey.conf and src/server.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/server.c",
+            "section": "MEMORY MANAGEMENT; processCommand, shared.oomerr"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/server.c, src/evict.c, src/commands/*.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-sessions-in-redis/ideas/list",
+          "location": "content.md > With noeviction the write is refused; quiz 2",
+          "claim": "SET is flagged WRITE and DENYOOM; GETEX and EXPIRE are WRITE without DENYOOM, so refreshing a session still works over the limit",
+          "source": {
+            "title": "src/commands/set.json, getex.json, expire.json (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/tree/9.2.2/src/commands",
+            "section": "command_flags"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/server.c, src/evict.c, src/commands/*.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-sessions-in-redis/ideas/list",
+          "location": "inside evict",
+          "claim": "performEvictions returns EVICT_OK under the limit and EVICT_FAIL at once under noeviction; samples into an eviction pool of EVPOOL_SIZE 16, deletes the best key with evictSingleKey and loops until mem_tofree is freed",
+          "source": {
+            "title": "src/evict.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/evict.c",
+            "section": "performEvictions; EVPOOL_SIZE"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/server.c, src/evict.c, src/commands/*.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The code view is a shortened sketch",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-sessions-in-redis/ideas/list",
+          "location": "realworld walk 1-2; content.md > Give sessions their own instance",
+          "claim": "GitLab uses Redis for caching, Sidekiq queues, shared state, CI trace chunks, deferred concurrency-limit jobs, ActionCable Pub/Sub, rate limiting and sessions; most environments use one instance, GitLab.com separate ones; the Linux package supports an instance per class (cache, queues, shared_state, actioncable, trace_chunks, concurrency_limit, rate_limiting, sessions, repository_cache)",
+          "source": {
+            "title": "GitLab Docs: Redis development guidelines; Redis replication and failover with the Linux package",
+            "url": "https://docs.gitlab.com/administration/redis/replication_and_failover/",
+            "section": "Redis instances; Running multiple Redis clusters"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/server.c, src/evict.c, src/commands/*.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-sessions-in-redis/ideas/list",
+          "location": "realworld walk 3; content.md > Give sessions their own instance",
+          "claim": "Only the cache, rate-limiting and repository cache instances may be configured as an LRU; queues, shared state and trace chunks never; example maxmemory 32gb, allkeys-lru, maxmemory_samples 5",
+          "source": {
+            "title": "GitLab Docs: Configuring Redis",
+            "url": "https://docs.gitlab.com/omnibus/settings/redis/",
+            "section": "Setting the Redis Cache instance as an LRU"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/server.c, src/evict.c, src/commands/*.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-sessions-in-redis/ideas/list",
+          "location": "realworld walk 4, facts",
+          "claim": "10,000 user reference architecture: Redis Cache x3 and Redis Persistent x3, 4 vCPU and 15 GB each; cache nodes maxmemory 13500mb, allkeys-lru, samples 5; the second cluster hosts all other persistent data; separate instances strongly recommended because Redis is mostly single threaded",
+          "source": {
+            "title": "GitLab Docs: Reference architecture, up to 200 RPS or 10,000 users",
+            "url": "https://docs.gitlab.com/administration/reference_architectures/10k_users/",
+            "section": "Configure Redis; Configure GitLab Rails"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/server.c, src/evict.c, src/commands/*.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-sessions-in-redis/ideas/list",
+          "location": "realworld walk 5; content.md > A volatile policy does not protect sessions",
+          "claim": "Gitlab::Redis::Cache shares Rails.cache's eviction policy, always set a TTL, 8 hours suggested; SharedState has no eviction policy, for data that cannot be regenerated; GitLab.com's cache instance should not reach max memory because eviction costs latency",
+          "source": {
+            "title": "GitLab Docs: Redis development guidelines",
+            "url": "https://docs.gitlab.com/development/redis/",
+            "section": "Caching; Utility classes"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/server.c, src/evict.c, src/commands/*.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        }
+      ],
+      "changes": [
+        "Simulation: the shared cacheLearningReading toy (lookup time, authenticated toggle) replaced by vkuSessions.ts (where sessions live, maxmemory-policy, session TTL) with readouts Users logged out, Live sessions, Writes refused OOM, Session memory needed, Cache instance memory, Cache entries evicted, Sessions instance memory",
+        "Ideas, examples, Try it (now 4 steps), explainers, hook, guesses, quiz, inside views and walkthroughs rewritten from the Valkey eviction, EXPIRE and GETEX docs, valkey.conf, src/server.c and src/evict.c at 9.2.2",
+        "Template sections (Model boundaries, Inspect the operation, Model limits) removed; the authentication and cookie policy material left to lesson 63",
+        "Real system: the made-up 'Valkey / bounded teaching example' page replaced by GitLab's Redis classes and reference architecture, from GitLab's documentation"
+      ],
+      "limitations": [
+        "1000 logins a minute, 4 KB a session, 500 MB of cache, a 400 MB burst, maxmemory 1000mb or 760mb + 240mb are this example's; visits are taken as short next to the TTL, so about 1000 x TTL sessions are alive with idle times spread evenly",
+        "Eviction is exact LRU and every cache entry is taken to have been read in the last 10 minutes; Valkey samples maxmemory-samples keys into a pool, which is close to this order but not exact",
+        "The burst is a snapshot at its peak; writes refused by noeviction are counted in MB, split between cache writes and logins only on the sessions instance; replication and AOF buffers are not counted",
+        "Persistence and replicas for the sessions instance are described, not modelled"
+      ],
+      "note": "Rebuilt 2026-12-15: the shared expiry toy replaced by vkuSessions.ts: sessions are keys refreshed with GETEX ... EX on every request (about logins x TTL alive, 120 MB at 30 min); on one 1000mb allkeys-lru instance a 400 MB cache burst evicts the idle sessions (5000 users logged out at 30 min, 35000 at 60), volatile-lru does the same because every key has a TTL, noeviction logs nobody out but refuses 20 MB of writes with OOM, and a separate 240mb sessions instance is untouched until the TTL reaches 120 min (480 MB needed, 60000 logins refused). Real system is GitLab's Redis classes, from GitLab's documentation."
     },
     "redis-use-distributed-locks": {
       "title": "Distributed locks",
