@@ -50715,24 +50715,292 @@
       "title": "SDS strings",
       "folder": "307-redis-inside-sds-strings",
       "catalogue": "Tools / Valkey inside",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific, source pinned to Valkey 8.0.0",
-        "template wording in content.md"
+      "flags": [],
+      "sources": "2026-12-15: rebuilt from the Valkey 9.2.2 source, the 9.1.0 release notes, the valkey.io command pages, the jemalloc manual and GitLab's job log documentation and source",
+      "claims": [
+        {
+          "route": "/learn/topic/redis-inside-sds-strings/ideas/list",
+          "location": "old content.md > Overview and Length and reserved capacity (audit)",
+          "claim": "An SDS stores length and allocation information with the bytes, so the length is not found by scanning for a zero byte; it reserves space for later growth and stays binary safe with a terminating null byte",
+          "source": {
+            "title": "src/sds.h and src/sds.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/sds.c",
+            "section": "struct sdshdr8/16/32/64 (len, alloc, flags); _sdsnewlen comment on binary safety and the implicit null byte"
+          },
+          "sourceDate": "9.2.2 tag (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 source (src/sds.h, src/sds.c, src/object.c, src/db.c, src/t_string.c, src/networking.c, src/debug.c, valkey.conf), the 9.1.0 release notes and the valkey.io command pages, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-sds-strings/ideas/list",
+          "location": "old content.md > Worked example (audit)",
+          "claim": "A four-byte payload has eight bytes of reserved payload capacity",
+          "source": {
+            "title": "src/sds.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/sds.c",
+            "section": "sdsReqType; _sdsnewlen"
+          },
+          "sourceDate": "9.2.2 tag (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 source (src/sds.h, src/sds.c, src/object.c, src/db.c, src/t_string.c, src/networking.c, src/debug.c, valkey.conf), the 9.1.0 release notes and the valkey.io command pages, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "A new 4-byte sds is an sdshdr5 with no alloc field and no free space; the 8-byte figure was invented. Replaced with Valkey's real arithmetic",
+          "verdict": "unsupported (removed)",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-sds-strings/ideas/list",
+          "location": "old content.md > Operational decisions (audit)",
+          "claim": "The extra capacity after a growth is an implementation policy, so applications should not assume a doubling rule",
+          "source": {
+            "title": "APPEND (Valkey documentation)",
+            "url": "https://valkey.io/commands/append/",
+            "section": "Complexity"
+          },
+          "sourceDate": "9.2.2 tag (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 source (src/sds.h, src/sds.c, src/object.c, src/db.c, src/t_string.c, src/networking.c, src/debug.c, valkey.conf), the 9.1.0 release notes and the valkey.io command pages, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The APPEND page documents the doubling, and sds.c doubles below SDS_MAX_PREALLOC (1 MB) and adds 1 MB above; the lesson now teaches the rule and its bound",
+          "verdict": "corrected",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-sds-strings/ideas/list",
+          "location": "old content.md > Version scope and Sources (audit)",
+          "claim": "The source examples describe Valkey 8.0.0",
+          "source": {
+            "title": "Valkey tags (GitHub)",
+            "url": "https://github.com/valkey-io/valkey/tags",
+            "section": "9.2.2 is the newest stable tag"
+          },
+          "sourceDate": "9.2.2 tag (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 source (src/sds.h, src/sds.c, src/object.c, src/db.c, src/t_string.c, src/networking.c, src/debug.c, valkey.conf), the 9.1.0 release notes and the valkey.io command pages, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Re-pinned to 9.2.2; the embstr rule changed in 9.1.0, so the 8.0.0 pin no longer describes current behaviour",
+          "verdict": "corrected",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-sds-strings/ideas/list",
+          "location": "content.md > A header in front of the bytes; explain grid",
+          "claim": "The sds pointer points at the bytes and s[-1] is the flags byte with the type in its 3 low bits; sdshdr8/16/32/64 hold len and alloc (alloc excludes the header and null byte); sdslen reads the header; strings are binary safe and always null terminated",
+          "source": {
+            "title": "src/sds.h (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/sds.h",
+            "section": "sdshdr structs, sdsType, sdslen; sds.c sdswrite"
+          },
+          "sourceDate": "9.2.2 tag (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 source (src/sds.h, src/sds.c, src/object.c, src/db.c, src/t_string.c, src/networking.c, src/debug.c, valkey.conf), the 9.1.0 release notes and the valkey.io command pages, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-sds-strings/ideas/list",
+          "location": "content.md > The smallest header that fits; explain grid; experiment 4",
+          "claim": "sdsReqType: type 5 below 32 bytes, type 8 up to 252, type 16 up to 65530, type 32 up to 2^32 - 10, else type 64; header sizes 1, 3, 5, 9, 17 bytes; type 5 has no alloc field and is never used for a growing string; _sdsnewlen and adjustTypeIfNeeded keep the allocator's usable size as alloc",
+          "source": {
+            "title": "src/sds.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/sds.c",
+            "section": "sdsReqType, sdsHdrSize, adjustTypeIfNeeded, _sdsnewlen, _sdsMakeRoomFor"
+          },
+          "sourceDate": "9.2.2 tag (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 source (src/sds.h, src/sds.c, src/object.c, src/db.c, src/t_string.c, src/networking.c, src/debug.c, valkey.conf), the 9.1.0 release notes and the valkey.io command pages, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-sds-strings/ideas/list",
+          "location": "content.md > Small strings live inside the object; experiments 1 and 2; walkthrough baseline; inside embed",
+          "claim": "A string value is embedded (embstr) when sizeof(robj) - sizeof(void *) (8), the embedded key's sds plus one header-size byte, per-key metadata (0 by default), an 8-byte expire field and the value as an sdshdr8 add up to at most 128 bytes; otherwise a raw object plus a separate sds",
+          "source": {
+            "title": "src/object.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/object.c",
+            "section": "shouldEmbedStringObject, createEmbeddedStringObjectWithKeyAndExpire, createUnembeddedObjectWithKeyAndExpire; server.c sets metadata only with forkless-infrastructure-enabled (default no)"
+          },
+          "sourceDate": "9.2.2 tag (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 source (src/sds.h, src/sds.c, src/object.c, src/db.c, src/t_string.c, src/networking.c, src/debug.c, valkey.conf), the 9.1.0 release notes and the valkey.io command pages, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-sds-strings/ideas/list",
+          "location": "content.md > Small strings live inside the object; walkthrough comparison",
+          "claim": "Valkey 9.1 raised the embedded string threshold from 64 to 128 bytes (30% GET throughput gain); 8.1.0 and 9.0.0 embedded value and key up to 64 bytes; 7.2.4 and 8.0.0 used OBJ_ENCODING_EMBSTR_SIZE_LIMIT 44",
+          "source": {
+            "title": "00-RELEASENOTES (Valkey 9.1.0) and object.c at 7.2.4, 8.0.0, 8.1.0, 9.0.0",
+            "url": "https://github.com/valkey-io/valkey/blob/9.1.0/00-RELEASENOTES",
+            "section": "Performance improvements; createStringObjectWithKeyAndExpire"
+          },
+          "sourceDate": "9.1.0 release notes (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 source (src/sds.h, src/sds.c, src/object.c, src/db.c, src/t_string.c, src/networking.c, src/debug.c, valkey.conf), the 9.1.0 release notes and the valkey.io command pages, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-sds-strings/ideas/list",
+          "location": "content.md > Small strings live inside the object; walkthrough baseline",
+          "claim": "The OBJECT ENCODING page still says embstr strings are up to OBJ_ENCODING_EMBSTR_SIZE_LIMIT or 44 bytes",
+          "source": {
+            "title": "OBJECT ENCODING (Valkey documentation)",
+            "url": "https://valkey.io/commands/object-encoding/",
+            "section": "Strings can be encoded as"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 source (src/sds.h, src/sds.c, src/object.c, src/db.c, src/t_string.c, src/networking.c, src/debug.c, valkey.conf), the 9.1.0 release notes and the valkey.io command pages, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The page describes Valkey 9.0 and earlier; the lesson gives the 9.1+ rule and names the old one",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-sds-strings/ideas/list",
+          "location": "content.md > APPEND doubles what it needs; experiment 3; walkthrough changed-setting; inside grow",
+          "claim": "APPEND (sdscatlen) and SETRANGE (sdsgrowzero) first unshare an embstr into a raw copy (dbUnshareStringValue), then grow through sdsMakeRoomFor: nothing if avail >= addlen, else twice the new length below SDS_MAX_PREALLOC; same header type reallocs, a new type mallocs and copies; APPEND is amortized O(1) because free space doubles",
+          "source": {
+            "title": "src/sds.c, src/db.c, src/t_string.c (Valkey 9.2.2); APPEND (Valkey documentation)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/sds.c",
+            "section": "_sdsMakeRoomFor; dbUnshareStringValue; appendCommand; setrangeCommand; APPEND Complexity"
+          },
+          "sourceDate": "9.2.2 tag (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 source (src/sds.h, src/sds.c, src/object.c, src/db.c, src/t_string.c, src/networking.c, src/debug.c, valkey.conf), the 9.1.0 release notes and the valkey.io command pages, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-sds-strings/ideas/list",
+          "location": "content.md > Past 1 MB growth adds 1 MB; walkthrough comparison",
+          "claim": "SDS_MAX_PREALLOC is 1024 * 1024; from a new length of 1 MB greedy growth adds it instead of doubling; strings are limited by proto-max-bulk-len, 512mb by default",
+          "source": {
+            "title": "src/sds.h and valkey.conf (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/valkey.conf",
+            "section": "SDS_MAX_PREALLOC; proto-max-bulk-len; t_string.c checkStringLength"
+          },
+          "sourceDate": "9.2.2 tag (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 source (src/sds.h, src/sds.c, src/object.c, src/db.c, src/t_string.c, src/networking.c, src/debug.c, valkey.conf), the 9.1.0 release notes and the valkey.io command pages, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-sds-strings/ideas/list",
+          "location": "content.md > Nothing gives the slack back; experiment 4",
+          "claim": "Valkey lacks a command to trim string objects; trimStringObjectIfNeeded trims a raw value of PROTO_MBULK_BIG_ARG (32 KB) or more with over 10% free when a stored argument is encoded; APPEND does not call it; MEMORY USAGE adds the object's allocation and, for raw, sdsAllocSize",
+          "source": {
+            "title": "APPEND (Valkey documentation) and src/object.c (Valkey 9.2.2)",
+            "url": "https://valkey.io/commands/append/",
+            "section": "Pattern: Time series; object.c trimStringObjectIfNeeded, objectComputeSize; networking.c big argument path"
+          },
+          "sourceDate": "9.2.2 tag (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 source (src/sds.h, src/sds.c, src/object.c, src/db.c, src/t_string.c, src/networking.c, src/debug.c, valkey.conf), the 9.1.0 release notes and the valkey.io command pages, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-sds-strings/ideas/list",
+          "location": "content.md > The smallest header that fits; all MEMORY USAGE figures",
+          "claim": "jemalloc size classes: 8, then 16-byte spacing to 128, then four classes per doubling (160, 192, 224, 256, ... 1 KiB to 1280, 64 KiB to 80 KiB, 128 KiB to 160 KiB); Valkey 9.2.2 bundles jemalloc 5.3.0",
+          "source": {
+            "title": "JEMALLOC manual (jemalloc.net)",
+            "url": "https://jemalloc.net/jemalloc.3.html",
+            "section": "IMPLEMENTATION NOTES, Table 1 Size classes; deps/jemalloc/VERSION 5.3.0-0-g0 at 9.2.2"
+          },
+          "sourceDate": "manual for jemalloc 5.3.0 (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 source (src/sds.h, src/sds.c, src/object.c, src/db.c, src/t_string.c, src/networking.c, src/debug.c, valkey.conf), the 9.1.0 release notes and the valkey.io command pages, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-sds-strings/ideas/list",
+          "location": "inside cli; walkthrough changed-setting",
+          "claim": "DEBUG SDSLEN reports key_sds_len, key_sds_avail, obj_alloc, val_sds_len, val_sds_avail and val_alloc (0 for embedded values); DEBUG needs enable-debug-command yes or local, default no",
+          "source": {
+            "title": "src/debug.c and valkey.conf (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/debug.c",
+            "section": "debugCommand sdslen; enable-debug-command"
+          },
+          "sourceDate": "9.2.2 tag (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 source (src/sds.h, src/sds.c, src/object.c, src/db.c, src/t_string.c, src/networking.c, src/debug.c, valkey.conf), the 9.1.0 release notes and the valkey.io command pages, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-sds-strings/ideas/list",
+          "location": "realworld.json",
+          "claim": "GitLab's incremental logging stores running job logs in Redis (Gitlab::Redis::TraceChunks), flushes a chunk to a persistent store after 128 KB, archives the log to object storage with Sidekiq after the job; Redis Cluster is not supported; runner updates every 60 s, or 3 s when the log is open",
+          "source": {
+            "title": "Job logs (GitLab documentation)",
+            "url": "https://docs.gitlab.com/administration/cicd/job_logs/",
+            "section": "Incremental logging; Job log update intervals"
+          },
+          "sourceDate": "GitLab docs 19.7 (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 source (src/sds.h, src/sds.c, src/object.c, src/db.c, src/t_string.c, src/networking.c, src/debug.c, valkey.conf), the 9.1.0 release notes and the valkey.io command pages, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-sds-strings/ideas/list",
+          "location": "realworld.json",
+          "claim": "Ci::BuildTraceChunk CHUNK_SIZE = 128.kilobytes, default data store redis_trace_chunks, Chunk size overflow above it, flush worker when full, persist to fog if available else database and then delete the Redis data; RedisBase CHUNK_REDIS_TTL = 1.week, key gitlab:ci:trace:<build_id>:chunks:<chunk_index>, LUA_APPEND_CHUNK with SET EX at offset 0 and EXPIRE + SETRANGE at the end",
+          "source": {
+            "title": "app/models/ci/build_trace_chunk.rb and build_trace_chunks/redis_base.rb (GitLab source)",
+            "url": "https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/models/ci/build_trace_chunks/redis_base.rb",
+            "section": "LUA_APPEND_CHUNK, key_raw, CHUNK_SIZE, unsafe_persist_data!"
+          },
+          "sourceDate": "master branch (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 source (src/sds.h, src/sds.c, src/object.c, src/db.c, src/t_string.c, src/networking.c, src/debug.c, valkey.conf), the 9.1.0 release notes and the valkey.io command pages, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        }
       ],
-      "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "changes": [
+        "Replaced the shared cacheLearning toy model (append bytes vs reserved capacity) with vkiSds.ts: one key, value length, SET or APPEND in pieces and a TTL, following sdsReqType, the 128-byte embed rule, greedy sdsMakeRoomFor and jemalloc 5.3.0 size classes, with MEMORY USAGE, encoding, allocations, free space and reallocations as readouts",
+        "content.md: six ideas (header, header types, embstr, doubling, 1 MB step, no trim), four Try it steps; template sections removed; sources re-pinned from 8.0.0 to 9.2.2",
+        "Corrected: the invented 8-byte reserve for a 4-byte string, and the claim that doubling is not a documented rule",
+        "Added the 9.1 change of the embed rule (64 to 128 bytes, key and expire counted) and noted that the OBJECT ENCODING page still says 44 bytes",
+        "Real system: GitLab's CI incremental logging (128 KB trace chunks in Redis, SETRANGE in a Lua script), replacing the made-up page",
+        "New explain, learn, walkthroughs, quiz, guesses, hook, inside (valkey-cli with DEBUG SDSLEN, object.c shouldEmbedStringObject, sds.c _sdsMakeRoomFor), application check and model test"
+      ],
+      "limitations": [
+        "The model counts MEMORY USAGE as Valkey does (object plus raw sds), not the keyspace hashtable's own slot for the key",
+        "A SET of 32 KB or more is modelled as an sds of header + length + 1 rounded to its size class; Valkey may keep the query buffer and trims it only when over 10% is free, which gives the same class for the lengths here",
+        "jemalloc's in-place growth is not modelled: a reallocation is any growth of the buffer, and the bytes copied count every growth",
+        "Per-key metadata (forkless-infrastructure-enabled) is off and the int encoding is left out",
+        "The key name, the value lengths and the 10-byte and 1 KB pieces are this example's; GitLab's documents give no memory figures, so the realworld page's MEMORY USAGE figures are derived from sds.c and jemalloc's size classes and labelled so"
+      ],
+      "note": "Mechanism: SDS headers and growth, the embstr rule and allocator size classes, on Valkey 9.2.2. The newest Valkey changed the embed rule in 9.1.0; the valkey.io OBJECT ENCODING page still gives the old 44-byte limit. Real system: GitLab (already used by other lessons) for its documented APPEND-style log chunks."
     },
     "redis-inside-expiry-lazy-and-active": {
       "title": "Expiry: lazy and active",

@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vksdsOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiSds'
 import { vkqlistOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiQuicklist'
 import { vkexpOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiExpiry'
 import { vkskipOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiSkiplist'
@@ -525,6 +526,24 @@ describe('Redis and Valkey learning examples', () => {
     expect(vkqlistOutcome({ ...base, fill: 16 })).toMatchObject({ nodes: 6250, walkNodes: 3124, perEntry: 12.44 })
     expect(vkqlistOutcome({ fill: 16, depth: 0, length: 20000 }).nodes).toBe(1250)
     expect(vkqlistOutcome({ ...base, fill: -1 })).toMatchObject({ nodes: 246, capacity: 407 })
+  })
+  it('embeds a string value while object, key, expire and value fit in 128 bytes, and grows an appended sds by doubling below 1 MB and by 1 MB above (Valkey 9.2.2 object.c, sds.c)', () => {
+    const base = { len: 100, write: 'set', ttl: false } as const
+    // 8 + 15 (12-byte key) + 104 (sdshdr8 value) = 127: one 128-byte allocation
+    expect(vksdsOutcome(base)).toMatchObject({ encoding: 'embstr', allocations: 1, embedSize: 127, usage: 128 })
+    // the 8-byte expire field makes it 135: a 48-byte object and a 112-byte sds
+    expect(vksdsOutcome({ ...base, ttl: true })).toMatchObject({ encoding: 'raw', allocations: 2, embedSize: 135, objAlloc: 48, sdsAlloc: 112, usage: 160 })
+    // APPEND turns the value raw even when it would fit
+    expect(vksdsOutcome({ ...base, write: 'append' })).toMatchObject({ encoding: 'raw', usage: 144, grows: 2, commands: 10 })
+    // 64 x 1 KB: 5 reallocations; the last one asks for 128 KB and gets the 160 KiB class
+    expect(vksdsOutcome({ len: 65536, write: 'append', ttl: true })).toMatchObject({ grows: 5, headerType: 32, sdsAlloc: 163840, free: 98294, usage: 163888 })
+    expect(vksdsOutcome({ len: 65536, write: 'set', ttl: true })).toMatchObject({ grows: 0, sdsAlloc: 81920, free: 16374, usage: 81968 })
+    // exactly 128 KB: header and null byte push either way into the 160 KiB class
+    expect(vksdsOutcome({ len: 131072, write: 'set', ttl: true }).usage).toBe(163888)
+    expect(vksdsOutcome({ len: 131072, write: 'append', ttl: true }).usage).toBe(163888)
+    // past 1 MB growth adds 1 MB: a 3.5 MiB class, not the 5 MiB doubling would give
+    expect(vksdsOutcome({ len: 2097152, write: 'append', ttl: true })).toMatchObject({ grows: 9, sdsAlloc: 3670016, free: 1572854 })
+    expect(vksdsOutcome({ len: 2097152, write: 'set', ttl: true }).sdsAlloc).toBe(2621440)
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!

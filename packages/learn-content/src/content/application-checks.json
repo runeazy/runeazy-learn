@@ -6561,24 +6561,30 @@
     "hint": "How many levels do 50000000 members need, and does the offset get walked or jumped?"
   },
   "redis-inside-sds-strings": {
-    "prompt": "Predict the reading for “Buffer growth operations” at these settings.",
+    "prompt": "Predict the reading for “MEMORY USAGE” at these settings.",
     "inputs": [
       [
-        "Appended payload bytes",
-        "5"
+        "Value length",
+        "128 KB"
       ],
       [
-        "Reserved payload capacity",
-        "12"
+        "Written with",
+        "One SET"
+      ],
+      [
+        "Key has a TTL",
+        "On"
       ]
     ],
-    "format": "Enter the numerical reading.",
-    "answer": "0",
-    "explain": "The default setup reads 1. With the change to Reserved payload capacity, the modeled reading is 0. Appending compares the required payload length with available capacity.",
+    "format": "Enter the number of bytes.",
+    "answer": "163888",
+    "explain": "One SET allocates the value with a 9-byte sdshdr32 header and a null byte: 131072 + 10 = 131082 bytes. That is 10 bytes over jemalloc's 128 KiB class, so the sds gets the 160 KiB class, 163840 bytes. The object with the 12-byte key and the expire field takes 39 bytes in the 48 class: 163888 in all.",
     "setup": {
-      "append": 5,
-      "capacity": 12
-    }
+      "len": "131072",
+      "write": "set",
+      "ttl": true
+    },
+    "hint": "Add the header and the null byte to 131072 and compare it with jemalloc's 128 KiB size class."
   },
   "redis-inside-expiry-lazy-and-active": {
     "prompt": "Predict the reading for “Expired keys in memory” at these settings.",
