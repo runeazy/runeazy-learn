@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vkcollOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuCollections'
 import { vkstrOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuStrings'
 import { vkstreamOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuStreams'
 import { vkzsetOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuSorted'
@@ -131,6 +132,23 @@ describe('Redis and Valkey learning examples', () => {
     expect(vkstrOutcome({ ...base, crash: true })).toMatchObject({ ttl: -1, leaked: true, allowed2: 0, counter2: 40, invites: 10 })
     // INCREX EX 60 ENX UBOUND 10: one command, the counter stops at the bound
     expect(vkstrOutcome({ ...base, method: 'increx', crash: true })).toMatchObject({ counter: 10, admitted: 10, lost: 0, ttl: 60, leaked: false, allowed2: 10 })
+  })
+  it('stores a million photos as string keys, hashes or listpack buckets, and converts buckets past hash-max-listpack-entries (Valkey 9.2.2 valkey.conf, t_hash.c; Instagram)', () => {
+    const base = { shape: 'strings', fields: 1, limit: 512 } as const
+    // one string key per photo: a 48-byte object plus a keyspace slot, 262144 buckets of 64 bytes
+    expect(vkcollOutcome(base)).toMatchObject({ keys: 1000000, encoding: 'embstr', objectBytes: 48, table: 16.8, memory: 64.8, saved: 0 })
+    // buckets of 100 photos: 10000 listpacks of 100 fields
+    expect(vkcollOutcome({ ...base, shape: 'bucket100' })).toMatchObject({ keys: 10000, perHash: 100, encoding: 'listpack', bodyBytes: 2048, memory: 20.9, saved: 68 })
+    // Instagram's buckets of 1000 pass the default 512 and become hashtables; 1024 keeps them listpacks
+    expect(vkcollOutcome({ ...base, shape: 'bucket1000' })).toMatchObject({ keys: 1000, perHash: 1000, encoding: 'hashtable', converted: true, memory: 48.5, saved: 25 })
+    expect(vkcollOutcome({ ...base, shape: 'bucket1000', limit: 1024 })).toMatchObject({ encoding: 'listpack', bodyBytes: 24576, memory: 24.6, scansNum: 1000 })
+    // a hash for a one-field photo costs more than a string key; with 4 fields it saves half
+    expect(vkcollOutcome({ ...base, shape: 'hash' })).toMatchObject({ keys: 1000000, memory: 80.8, saved: -25 })
+    expect(vkcollOutcome({ ...base, shape: 'hash', fields: 4 })).toMatchObject({ memory: 128.8, saved: 50, stringsMemory: 259.1 })
+    // 6 fields in buckets of 100: 600 fields, converted at 512, listpacks at 1024
+    expect(vkcollOutcome({ ...base, shape: 'bucket100', fields: 6 })).toMatchObject({ perHash: 600, encoding: 'hashtable', memory: 275.3 })
+    expect(vkcollOutcome({ ...base, shape: 'bucket100', fields: 6, limit: 1024 })).toMatchObject({ encoding: 'listpack', memory: 123.3 })
+    expect(vkcollOutcome({ ...base, shape: 'bucket100' })).toMatchObject({ read: 'HMGET, 1 field', expire: 'HEXPIRE, 1 field', whole: 'HGETALL: 100 fields' })
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!

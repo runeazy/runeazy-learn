@@ -5937,11 +5937,30 @@
     "hint": "How many rounds of two do 30 requests make, and how much does each round add to the counter?"
   },
   "redis-use-hashes-lists-and-sets": {
-    "prompt": "A Redis set starts empty. A worker adds A, then B, then retries adding A twice. What is the final set cardinality?",
-    "format": "Enter a count.",
-    "answer": "2",
-    "explain": "There are two distinct members. Repeating the addition of A does not create another member.",
-    "hint": "Write one row for each distinct member after all the adds. Which retries introduce a previously unseen member?"
+    "prompt": "Predict the reading for “Estimated memory” at these settings.",
+    "inputs": [
+      [
+        "Data shape",
+        "Hash buckets of 100 photos"
+      ],
+      [
+        "Fields per photo",
+        "6"
+      ],
+      [
+        "hash-max-listpack-entries",
+        "512"
+      ]
+    ],
+    "format": "Enter the megabytes, to one decimal place.",
+    "answer": "275.3",
+    "explain": "100 photos with 6 fields each make 600 fields a bucket, more than hash-max-listpack-entries 512, so every bucket is converted into a hashtable: a 32-byte entry per field plus the table's 64-byte buckets. The 10,000 buckets take an estimated 275.3 MB, against 123.3 MB as listpacks with the limit at 1024.",
+    "setup": {
+      "shape": "bucket100",
+      "fields": 6,
+      "limit": 512
+    },
+    "hint": "How many fields does one bucket hold, and is that over the limit?"
   },
   "redis-use-sorted-sets": {
     "prompt": "Predict the reading for “Members kept” at these settings.",

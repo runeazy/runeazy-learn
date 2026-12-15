@@ -185,6 +185,7 @@ import { vknoisyCycle, vknoisyStats, vknoisyConfig } from './scenarios/vkcNoisy'
 import { vkfailCycle, vkfailStats, vkfailConfig } from './scenarios/vkcFailover'
 import { vksettingsCycle, vksettingsStats, vksettingsConfig } from './scenarios/vkcSettings'
 import { vkreshardCycle, vkreshardStats, vkreshardConfig } from './scenarios/vkcReshard'
+import { vkcollCycle, vkcollStats, vkcollConfig } from './scenarios/vkuCollections'
 import { vkstrCycle, vkstrStats, vkstrConfig } from './scenarios/vkuStrings'
 import { vkstreamCycle, vkstreamStats, vkstreamConfig } from './scenarios/vkuStreams'
 import { vkzsetCycle, vkzsetStats, vkzsetConfig } from './scenarios/vkuSorted'
@@ -247,6 +248,7 @@ const SCENARIOS: Record<string, Scenario<any>> = {
   'redis-cloud-memory-limits-that-hold': cycledScenario({ cycle: vkmemoryCycle, stats: vkmemoryStats, config: vkmemoryConfig }),
   'redis-cloud-backups-and-restore': cycledScenario({ cycle: vkbackupCycle, stats: vkbackupStats, config: vkbackupConfig }),
   'redis-cloud-labs-on-demand': cycledScenario({ cycle: vklabCycle, stats: vklabStats, config: vklabConfig }),
+  'redis-use-hashes-lists-and-sets': cycledScenario({ cycle: vkcollCycle, stats: vkcollStats, config: vkcollConfig }),
   'redis-use-strings-and-counters': cycledScenario({ cycle: vkstrCycle, stats: vkstrStats, config: vkstrConfig }),
   'redis-use-streams': cycledScenario({ cycle: vkstreamCycle, stats: vkstreamStats, config: vkstreamConfig }),
   'redis-use-sorted-sets': cycledScenario({ cycle: vkzsetCycle, stats: vkzsetStats, config: vkzsetConfig }),

@@ -44951,24 +44951,225 @@
       "title": "Hashes, lists and sets",
       "folder": "283-redis-use-hashes-lists-and-sets",
       "catalogue": "Tools / Valkey use",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific",
-        "template wording in content.md"
-      ],
+      "flags": [],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "claims": [
+        {
+          "route": "/learn/topic/redis-use-hashes-lists-and-sets/ideas/list",
+          "location": "content.md > Each type has its own rules; explain grid (old lesson's a, b, a example kept)",
+          "claim": "HSET on an existing field replaces its value; a list keeps every element in order with duplicates; a set is an unordered collection of unique members; up to 4,294,967,295 field-value pairs a hash; most hash and set commands O(1); list head and tail operations O(1)",
+          "source": {
+            "title": "Valkey docs: Hashes, Sets, Lists",
+            "url": "https://valkey.io/topics/hashes/",
+            "section": "Hashes: Performance, Limits; Sets: Performance; Lists: Lists, Performance"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/t_hash.c, src/hashtable.c, src/object.c, src/entry.c, src/t_list.c, src/t_set.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-hashes-lists-and-sets/ideas/list",
+          "location": "content.md > Small collections stay compact; explain grid; scene controls",
+          "claim": "hash-max-listpack-entries 512, hash-max-listpack-value 64, set-max-intset-entries 512, set-max-listpack-entries 128, set-max-listpack-value 64, zset-max-listpack-entries 128, list-max-listpack-size -2 (8 Kb); larger listpacks can make some updates or lookups more expensive. src/config.c has the same defaults; hash-max-ziplist-entries is an alias",
+          "source": {
+            "title": "valkey.conf (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/valkey.conf",
+            "section": "ADVANCED CONFIG"
+          },
+          "sourceDate": "tag 9.2.2",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/t_hash.c, src/hashtable.c, src/object.c, src/entry.c, src/t_list.c, src/t_set.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "512 is the default in valkey.conf and config.c at tags 8.0.0 to 9.2.2 (and in the redis.conf of tag 7.2.4)",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-hashes-lists-and-sets/ideas/list",
+          "location": "content.md > Small collections stay compact; Buckets put many small values in one hash; walkthrough baseline",
+          "claim": "Small aggregate types use up to 10 times less memory, 5 times on average; use hashes when possible; the bucketing trick (object:1234 as key object:12, field 34, about 100 fields a hash); once converted to a real hash table the saving is lost",
+          "source": {
+            "title": "Valkey docs: Memory optimization",
+            "url": "https://valkey.io/topics/memory-optimization/",
+            "section": "Special encoding of small aggregate data types; Use hashes when possible; Using hashes to abstract a very memory-efficient plain key-value store"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/t_hash.c, src/hashtable.c, src/object.c, src/entry.c, src/t_list.c, src/t_set.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-hashes-lists-and-sets/ideas/list",
+          "location": "content.md > One field too many converts the hash; experiment 2; inside convert; walkthrough changed-setting",
+          "claim": "hashTypeTryConversion converts a listpack hash to OBJ_ENCODING_HASHTABLE if a command adds more than hash_max_listpack_entries fields or an argument is longer than hash_max_listpack_value; hashTypeSet converts when hashTypeLength exceeds the limit; no code converts a hash back to listpack",
+          "source": {
+            "title": "src/t_hash.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/t_hash.c",
+            "section": "hashTypeTryConversion, hashTypeSet, hashTypeConvertListpack"
+          },
+          "sourceDate": "tag 9.2.2",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/t_hash.c, src/hashtable.c, src/object.c, src/entry.c, src/t_list.c, src/t_set.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-hashes-lists-and-sets/ideas/list",
+          "location": "content.md > Small collections stay compact; explain grid",
+          "claim": "A quicklist becomes a listpack again only when it has one node and is below half the size or count limit; sets convert from intset or listpack to hashtable when they pass their limits",
+          "source": {
+            "title": "src/t_list.c and src/t_set.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/t_list.c",
+            "section": "listTypeTryConvertQuicklist; setTypeMaybeConvert, setTypeAddAux"
+          },
+          "sourceDate": "tag 9.2.2",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/t_hash.c, src/hashtable.c, src/object.c, src/entry.c, src/t_list.c, src/t_set.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-hashes-lists-and-sets/ideas/list",
+          "location": "content.md > Every key has a fixed cost; scenario memory estimate",
+          "claim": "Valkey 8.1 hash table: 64-byte buckets of 7 entries, key and value embedded in the object, roughly 20 bytes less per key-value pair and 10 to 20 bytes less per element in hashes, sets and sorted sets",
+          "source": {
+            "title": "A new hash table (Valkey blog)",
+            "url": "https://valkey.io/blog/new-hash-table/",
+            "section": "Design; Results; Hashes, sets and sorted sets"
+          },
+          "sourceDate": "2025-03-28",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/t_hash.c, src/hashtable.c, src/object.c, src/entry.c, src/t_list.c, src/t_set.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-hashes-lists-and-sets/ideas/list",
+          "location": "scenario vkuCollections.ts memory estimate",
+          "claim": "ENTRIES_PER_BUCKET 7, power-of-two bucket count, expansion when used + 1 exceeds 100% fill; embedded string values up to 128 bytes in total; hash entries embed field and value up to EMBED_VALUE_MAX_ALLOC_SIZE 128; listpack header LP_HDR_SIZE 6; sdshdr5 under 32 bytes",
+          "source": {
+            "title": "src/hashtable.c, src/object.c, src/entry.c, src/listpack.c, src/sds.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/hashtable.c",
+            "section": "hashtableExpandIfNeeded, nextBucketExp; shouldEmbedStringObject; entry layout; LP_HDR_SIZE; sdsReqType"
+          },
+          "sourceDate": "tag 9.2.2",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/t_hash.c, src/hashtable.c, src/object.c, src/entry.c, src/t_list.c, src/t_set.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The model's memory is an estimate from these layouts, not a measurement",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-hashes-lists-and-sets/ideas/list",
+          "location": "scenario vkuCollections.ts memory estimate",
+          "claim": "jemalloc size classes: 16-byte spacing up to 128 bytes, then four classes per doubling (160, 192, 224, 256, ...)",
+          "source": {
+            "title": "jemalloc(3) manual",
+            "url": "https://jemalloc.net/jemalloc.3.html",
+            "section": "IMPLEMENTATION NOTES, Table 1. Size classes"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/t_hash.c, src/hashtable.c, src/object.c, src/entry.c, src/t_list.c, src/t_set.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-hashes-lists-and-sets/ideas/list",
+          "location": "content.md > Whole collection reads grow with size; Buckets put many small values in one hash",
+          "claim": "HGETALL O(N); SMEMBERS O(N), use SSCAN; LRANGE O(S+N); LINDEX O(N); SISMEMBER O(1); HMGET O(N) in fields asked; HSCAN O(1) a call; HEXPIRE since 9.0.0, replies an array of codes per field; MEMORY USAGE SAMPLES 0 samples all nested values, default 5; OBJECT ENCODING values embstr, listpack, quicklist, intset, hashtable",
+          "source": {
+            "title": "Valkey command reference: HGETALL, SMEMBERS, LRANGE, LINDEX, SISMEMBER, HMGET, HSCAN, HEXPIRE, MEMORY USAGE, OBJECT ENCODING",
+            "url": "https://valkey.io/commands/",
+            "section": "each command's Complexity, Since and Reply"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/t_hash.c, src/hashtable.c, src/object.c, src/entry.c, src/t_list.c, src/t_set.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-hashes-lists-and-sets/ideas/list",
+          "location": "content.md > Buckets put many small values in one hash; walkthrough comparison",
+          "claim": "Hash field expiration added in Valkey 9.0; HEXPIRE, HPEXPIRE, HSETEX, HTTL; expired fields are deleted by a periodic job and use memory until then",
+          "source": {
+            "title": "Valkey docs: Hashes",
+            "url": "https://valkey.io/topics/hashes/",
+            "section": "Field expiration"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/t_hash.c, src/hashtable.c, src/object.c, src/entry.c, src/t_list.c, src/t_set.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-hashes-lists-and-sets/ideas/list",
+          "location": "realworld.json; content.md > Overview, One field too many converts the hash",
+          "claim": "Instagram mapped about 300 million photo IDs to user IDs to find the shard; about 70 MB per 1,000,000 string keys, 21 GB projected, over the 17 GB instance; buckets of 1000 (ID / 1000) as hashes with hash-zipmap-max-entries about 1000, above which HSET caused noticeable CPU; 16 MB per million, just under 5 GB for 300 million; Memcached about 52 MB a million; master-slave with the slave saving about every minute",
+          "source": {
+            "title": "Instagram Engineering: Storing hundreds of millions of simple key-value pairs in Redis",
+            "url": "https://instagram-engineering.tumblr.com/post/12202313862/storing-hundreds-of-millions-of-simple-key-value",
+            "section": "whole post"
+          },
+          "sourceDate": "2011 (shown as 15 years ago), fetched 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/t_hash.c, src/hashtable.c, src/object.c, src/entry.c, src/t_list.c, src/t_set.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-hashes-lists-and-sets/ideas/list",
+          "location": "old content.md > Operational decisions",
+          "claim": "Lists can support simple queues but a pop alone is not an acknowledgment protocol; sets do not preserve insertion order; a large hash makes some operations expensive",
+          "source": {
+            "title": "Valkey docs: Lists, Sets",
+            "url": "https://valkey.io/topics/lists/",
+            "section": "Common use cases; Performance"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/t_hash.c, src/hashtable.c, src/object.c, src/entry.c, src/t_list.c, src/t_set.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Kept in spirit: ordering and whole-collection costs are in the new ideas; the queue point belongs to the Pub/Sub and simple queues lesson",
+          "verdict": "supported",
+          "confidence": "high"
+        }
+      ],
+      "changes": [
+        "Audit of the old lesson: its duplicate rules (hash fields replace, lists keep duplicates, sets keep unique members, sets have no order) are correct and kept; its claim that a large hash makes some operations expensive is kept and made specific (HGETALL O(N), listpack lookups walk the fields); the template wording, the 3-step Try it and the made-up real-system page were removed",
+        "Simulation: the shared cacheLearning counter replaced by vkuCollections.ts (Data shape: string keys, a hash per photo, buckets of 100 or 1000; Fields per photo; hash-max-listpack-entries) with readouts Estimated memory, Top-level keys, Keyspace table, Encoding, Fields per hash, Lookup scans up to, Whole-key read, Saved vs string keys, Read one photo, Expire one photo",
+        "Ideas, examples, inside views (valkey-cli session, t_hash.c conversion check), explainers, quiz, hook, 4-step Try it and walkthroughs rewritten from valkey.conf 9.2.2, src/t_hash.c, the Valkey memory optimization guide and command reference",
+        "Real system: the made-up teaching model replaced by Instagram's photo ID to user ID map in Redis, from Instagram's 2011 engineering post"
+      ],
+      "limitations": [
+        "Memory is an estimate from the Valkey 9.2.2 data layouts rounded to jemalloc size classes, not a measurement; it leaves out the empty server, client buffers, child buckets, rehashing, fragmentation, and takes the hash table header as 96 bytes",
+        "1,000,000 photos, 5-byte field names, 8-byte string values and the key names are this example's; values are never integers, so integer encodings are not modelled",
+        "The value-length limit hash-max-listpack-value 64, lists, sets and sorted sets are described, not modelled; listpack lookup cost is shown as the number of fields walked, not time",
+        "The Instagram figures are for Redis in 2011 with zipmap encoding and integer values, so they are not comparable byte for byte with this model's estimates"
+      ],
+      "note": "Rebuilt 2026-12-15: the shared toy replaced by vkuCollections.ts. One string key per photo costs a 48-byte object plus a keyspace slot, 64.8 MB for 1,000,000 photos; hash buckets of 100 photos are 10,000 listpacks, 20.9 MB; buckets of 1000 pass the Valkey default hash-max-listpack-entries 512 and become hashtables, 48.5 MB, or 24.6 MB with the limit at 1024, at the cost of listpack lookups walking up to 1000 fields. A hash per one-field photo is worse than strings (80.8 MB). Real system is Instagram's photo ID map from its 2011 post (70 MB vs 16 MB per million). Surprise: Valkey's hash-max-listpack-entries default is 512, in both valkey.conf and config.c."
     },
     "redis-use-sorted-sets": {
       "title": "Sorted sets",
