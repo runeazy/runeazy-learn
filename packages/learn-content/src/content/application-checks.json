@@ -6301,25 +6301,30 @@
     "hint": "Does requiring 2 replicas instead of 1 shorten the 10 s in which Valkey 1 still takes writes?"
   },
   "redis-use-cluster-mode-for-clients": {
-    "prompt": "Predict the reading for “Multi-key slot match” at these settings.",
+    "prompt": "Predict the reading for “MOVED in the first minute” at these settings.",
     "inputs": [
       [
-        "Give both keys the same hash tag",
-        "Off"
+        "On MOVED",
+        "Reload the whole map"
       ],
       [
-        "Client owner map is stale",
-        "On"
+        "Key names",
+        "user:42:cart, no tag"
+      ],
+      [
+        "Primaries now",
+        "4"
       ]
     ],
-    "format": "Enter the numerical reading.",
+    "format": "Enter the number of MOVED replies.",
     "answer": "0",
-    "explain": "The default setup reads 1. With the change to Give both keys the same hash tag and Client owner map is stale, the modeled reading is 0. Each key maps to one of 16384 slots using the documented CRC16 function, with a nonempty brace tag overriding the hashed bytes.",
+    "explain": "user:42:cart and user:42:profile hash to slots 12984 and 9133, so every MGET is refused with CROSSSLOT. The node checks the slots of the keys before it looks up the owner, so it never answers MOVED, the client never reloads, and its 4096 stale entries stay wrong.",
     "setup": {
-      "tagged": false,
-      "stale": true
+      "client": "full",
+      "keys": "plain",
+      "shards": 4
     },
-    "hint": "Separate routing to the owner from putting both keys in one slot. Which requirement can refreshing the slot map fix?"
+    "hint": "Which does the node check first: whether all keys share one slot, or who owns the slot?"
   },
   "redis-use-acls-and-tls": {
     "prompt": "Predict the reading for “Allowed commands” at these settings.",

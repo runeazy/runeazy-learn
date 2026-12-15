@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vkclusOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuCluster'
 import { vksentOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuSentinel'
 import { vkpersistOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuPersistence'
 import { vkevictOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuEviction'
@@ -335,6 +336,23 @@ describe('Redis and Valkey learning examples', () => {
     expect(vksentOutcome({ fault: 'replica', minrep: 2, discover: true })).toMatchObject({ kept: 8000, lost: 0, noreplicas: 10000, promotedAt: null })
     expect(vksentOutcome({ fault: 'replica', minrep: 1, discover: true })).toMatchObject({ kept: 18000, noreplicas: 0 })
     expect(vksentOutcome({ fault: 'none', minrep: 2, discover: false })).toMatchObject({ kept: 18000, lost: 0 })
+  })
+  it('routes by the client slot map: one MOVED and a reload, one MOVED per slot, CROSSSLOT before MOVED and one hot tag (Valkey cluster spec, cluster.c 9.2.2)', () => {
+    const base = { client: 'full', keys: 'tag', shards: 4 } as const
+    // 4096 slots moved to primary D; {user:42} is slot 15880, moved from C to D; one MOVED, one reload
+    expect(vkclusOutcome(base)).toMatchObject({ moved: 4096, movedFirst: 1, reloads: 1, wrong: 0, crossRate: 0, served: 30000, busiest: 'D', busiestLoad: 7521, busiestShare: 25.1, slotsInUse: 7607 })
+    expect(vkclusOutcome(base).example).toMatchObject({ slots: [15880, 15880], owner: 'D', oldOwner: 'C' })
+    // one slot per MOVED: one redirect per moved slot in use, the unused moved slots stay wrong
+    expect(vkclusOutcome({ ...base, client: 'slot' })).toMatchObject({ movedFirst: 1914, movedAfter: 0, wrong: 2182, roundTrips: 1.001 })
+    // no map: everything to primary A first, three in four redirected every second
+    expect(vkclusOutcome({ ...base, client: 'none' })).toMatchObject({ movedAfter: 22503, roundTrips: 1.75, wrong: null })
+    // untagged keys: CROSSSLOT for every request, checked before the owner, so no MOVED and no reload
+    expect(vkclusOutcome({ ...base, keys: 'plain' })).toMatchObject({ crossRate: 30000, served: 0, movedFirst: 0, reloads: 0, wrong: 4096 })
+    expect(vkclusOutcome({ ...base, keys: 'plain' }).example.slots).toEqual([12984, 9133])
+    // one {shop} tag: slot 3808, one primary takes everything at any size
+    expect(vkclusOutcome({ ...base, keys: 'hot', shards: 6 })).toMatchObject({ busiestShare: 100, busiestLoad: 30000, slotsInUse: 1, moved: 8191 })
+    expect(vkclusOutcome({ ...base, shards: 6 })).toMatchObject({ busiestShare: 16.7, busiestLoad: 5022 })
+    expect(vkclusOutcome({ ...base, shards: 3 })).toMatchObject({ moved: 0, movedFirst: 0, busiestShare: 33.4 })
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!

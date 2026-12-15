@@ -48325,24 +48325,226 @@
       "title": "Cluster mode for clients",
       "folder": "297-redis-use-cluster-mode-for-clients",
       "catalogue": "Tools / Valkey use",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific",
-        "template wording in content.md"
-      ],
+      "flags": [],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "claims": [
+        {
+          "route": "/learn/topic/redis-use-cluster-mode-for-clients/ideas/list",
+          "location": "old content.md > Slot routing; new The client keeps a slot map",
+          "claim": "Old lesson: each key maps to one of 16384 slots by CRC16 with a nonempty brace tag overriding the hashed bytes. Kept: HASH_SLOT = CRC16(key) mod 16384, CRC16 XMODEM",
+          "source": {
+            "title": "Valkey Cluster specification",
+            "url": "https://valkey.io/topics/cluster-spec/",
+            "section": "Key distribution model; Hash tags"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/cluster.c, src/cluster_slot_stats.c, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-cluster-mode-for-clients/ideas/list",
+          "location": "old content.md > Slot routing; new MOVED says the map is out of date",
+          "claim": "Old lesson: MOVED reports slot ownership and ASK is a temporary migration redirect. Kept; nodes do not proxy, -MOVED <slot> <endpoint>:<port>, the client must reissue the query to that node; a slot being migrated answers ASK",
+          "source": {
+            "title": "Valkey Cluster specification",
+            "url": "https://valkey.io/topics/cluster-spec/",
+            "section": "Client and Server roles; MOVED Redirection; Live resharding"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/cluster.c, src/cluster_slot_stats.c, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-cluster-mode-for-clients/ideas/list",
+          "location": "old content.md > Worked example",
+          "claim": "Old lesson: foo and bar belong to different slots (12182 and 5061). Correct, but the lesson now uses the workload's own keys: user:42:cart 12984, user:42:profile 9133, {user:42}:* 15880, {shop}:* 3808 (computed with the specification's CRC16, which the repository test checks against 123456789 = 0x31C3 and foo = 12182)",
+          "source": {
+            "title": "Valkey Cluster specification",
+            "url": "https://valkey.io/topics/cluster-spec/",
+            "section": "Key distribution model; Appendix A CRC16"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/cluster.c, src/cluster_slot_stats.c, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-cluster-mode-for-clients/ideas/list",
+          "location": "old content.md > Worked example",
+          "claim": "Old lesson: a stale owner map can require MOVED handling without changing the same-slot requirement. Supported and sharpened: getNodeByQuery returns CLUSTER_REDIR_CROSS_SLOT before getNodeBySlot, so a cross-slot command gets -CROSSSLOT Keys in request don't hash to the same slot and never a MOVED",
+          "source": {
+            "title": "src/cluster.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/cluster.c",
+            "section": "clusterSlotByCommand; getNodeByQuery; clusterRedirectClient"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/cluster.c, src/cluster_slot_stats.c, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-cluster-mode-for-clients/ideas/list",
+          "location": "old content.md > Operational decisions",
+          "claim": "Old lesson: use a client that implements routing, refresh and redirects; avoid hot tags; slot count does not prove balanced traffic. Supported; the old lesson modelled none of the refresh or hot-tag behaviour, it only output a 0 or 1 same-slot reading",
+          "source": {
+            "title": "Valkey Cluster specification",
+            "url": "https://valkey.io/topics/cluster-spec/",
+            "section": "MOVED Redirection; Multi-keys operations"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/cluster.c, src/cluster_slot_stats.c, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported but not modelled",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-cluster-mode-for-clients/ideas/list",
+          "location": "old content.md > Model boundaries; old realworld.json",
+          "claim": "Old real-system page: 'Valkey: Cluster mode for clients', facts 'Bounded teaching example' and 'Linked primary reference': not a real system",
+          "source": {
+            "title": "Building resiliency at scale at Tinder with Amazon ElastiCache",
+            "url": "https://aws.amazon.com/blogs/database/building-resiliency-at-scale-at-tinder-with-amazon-elasticache/",
+            "section": "whole post"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/cluster.c, src/cluster_slot_stats.c, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "unsupported: replaced",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-cluster-mode-for-clients/ideas/list",
+          "location": "content.md > The client keeps a slot map; Reload the whole map on MOVED",
+          "claim": "Clients keep a map of slots to nodes that need not be up to date; they fetch it at startup and when a MOVED arrives; updating only the moved slot is allowed but usually not efficient because many slots change at once; refreshing the whole layout with CLUSTER SHARDS or the deprecated CLUSTER SLOTS is often the best strategy",
+          "source": {
+            "title": "Valkey Cluster specification",
+            "url": "https://valkey.io/topics/cluster-spec/",
+            "section": "MOVED Redirection; Client connections and redirection handling"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/cluster.c, src/cluster_slot_stats.c, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-cluster-mode-for-clients/ideas/list",
+          "location": "content.md > The client keeps a slot map",
+          "claim": "CLUSTER SHARDS is available since 7.0.0 and is meant to be issued on startup and after a -MOVED redirect; CLUSTER SLOTS since 3.0.0",
+          "source": {
+            "title": "Valkey docs: CLUSTER SHARDS, CLUSTER SLOTS",
+            "url": "https://valkey.io/commands/cluster-shards/",
+            "section": "Since; description"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/cluster.c, src/cluster_slot_stats.c, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-cluster-mode-for-clients/ideas/list",
+          "location": "content.md > The client keeps a slot map; walkthrough comparison",
+          "claim": "valkey-cli -c always relies on redirection; its cluster support is very basic; a serious client caches the map and refreshes it only when the configuration changed",
+          "source": {
+            "title": "Valkey Cluster tutorial",
+            "url": "https://valkey.io/topics/cluster-tutorial/",
+            "section": "Interact with the cluster"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/cluster.c, src/cluster_slot_stats.c, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-cluster-mode-for-clients/ideas/list",
+          "location": "content.md > Multi key commands need one slot; Hash tags choose the slot",
+          "claim": "Multi-key commands (and transactions and scripts) need all keys in one hash slot; hash tags hash only the text between the first { and the first } after it when it is not empty; foo{}{bar} hashes the whole key",
+          "source": {
+            "title": "Valkey Cluster specification and tutorial",
+            "url": "https://valkey.io/topics/cluster-spec/",
+            "section": "Hash tags; Multi-keys operations; tutorial Valkey Cluster data sharding"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/cluster.c, src/cluster_slot_stats.c, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-cluster-mode-for-clients/ideas/list",
+          "location": "content.md > One tag for every key makes one hot shard; inside hot",
+          "claim": "CLUSTER SLOT-STATS since 8.0.0 returns key-count, cpu-usec, network-bytes-in and network-bytes-out per slot with SLOTSRANGE or ORDERBY ... LIMIT; only key-count unless cluster-slot-stats-enabled yes; cluster-slot-stats-enabled defaults to no and is MODIFIABLE_CONFIG; ORDERBY cpu-usec requires it",
+          "source": {
+            "title": "Valkey docs: CLUSTER SLOT-STATS; valkey.conf and src/config.c, src/cluster_slot_stats.c (9.2.2)",
+            "url": "https://valkey.io/commands/cluster-slot-stats/",
+            "section": "Options; valkey.conf CLUSTER section"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/cluster.c, src/cluster_slot_stats.c, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-cluster-mode-for-clients/ideas/list",
+          "location": "realworld.json",
+          "claim": "Tinder: Redis cache-aside for 2 billion daily member actions and over 30 billion matches; legacy Redis on EC2 with a fixed client-side topology and static hash partitioning; rebalancing required duplicating a cluster; hot shards; a node failover left services degraded until restart, the largest single source of app downtime; moved to ElastiCache for Redis with cluster mode enabled, new clients need only a primary cluster endpoint; fork-writes for the TTL, validated, slow cutover",
+          "source": {
+            "title": "Building resiliency at scale at Tinder with Amazon ElastiCache (AWS Database Blog)",
+            "url": "https://aws.amazon.com/blogs/database/building-resiliency-at-scale-at-tinder-with-amazon-elasticache/",
+            "section": "whole post"
+          },
+          "sourceDate": "30 January 2020",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/cluster.c, src/cluster_slot_stats.c, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        }
+      ],
+      "changes": [
+        "Simulation: the shared same-slot toy (cacheLearningReading 'cluster') replaced by vkuCluster.ts (On MOVED: no map, update one slot, reload the whole map; key names: untagged, per-user tag, one {shop} tag; primaries now 3 to 6) with readouts CROSSSLOT errors / s, Requests served / s, Round trips per request, MOVED replies first minute, MOVED replies / s after, Map entries still wrong, Map reloads, Busiest shard load/share, Slots moved since map load, Hash slots in use",
+        "Ideas, examples, inside views (valkey-cli session, getNodeByQuery from src/cluster.c 9.2.2, CLUSTER SLOT-STATS), explainers, quiz, hook, guesses, four Try it steps and walkthroughs rewritten from the Valkey cluster specification, tutorial, command pages and the 9.2.2 source",
+        "Template sections (Model boundaries, Inspect the operation, Model limits) removed",
+        "Real system: the made-up Valkey page replaced by Tinder's move from a static client-side Redis shard map on EC2 to ElastiCache cluster mode, from Tinder's engineers' post on the AWS Database Blog"
+      ],
+      "limitations": [
+        "The scale-out is finished before the first request (no slot is migrating, so no ASK or TRYAGAIN); each old primary keeps ceil(16384 / N) slots and gives the top of its range to the new primaries, which is this example's layout, not one valkey-cli necessarily produces",
+        "The reload client counts only the first MOVED, not requests already in flight during CLUSTER SHARDS; in the first minute every slot in use is assumed touched",
+        "The no-map client always asks primary A first; load counts only the command that runs or fails on the slot's owner, not MOVED replies; CROSSSLOT is the server's answer, though some client libraries refuse or split such commands before sending",
+        "The workload (30000 MGETs a second, users 1 to 10000, the key names) is this example's; slots are computed from the real key names with CRC16",
+        "Replica reads (READONLY), Valkey 9.2 CLIENT CAPA redirect and Tinder's later client failover work (in a Medium post that could not be opened) are not modelled or described in detail"
+      ],
+      "note": "Rebuilt 2026-12-15: the same-slot toy replaced by vkuCluster.ts: a client that loaded its slot map at 3 primaries meets a scale-out to 4 (4096 slots moved); reloading the whole map on MOVED costs 1 redirect, updating one slot per MOVED costs 1914 with 2182 entries left wrong, keeping no map redirects 75% of commands (22503 a second); untagged MGET keys (slots 12984 and 9133) fail with CROSSSLOT for all 30000 requests a second and, because the node checks cross-slot before ownership, never trigger a reload; per-user tags spread load (busiest 25.1% at 4, 16.7% at 6) while one {shop} tag puts 100% on one primary at any size. Real system is Tinder's move from a static client-side Redis shard map to ElastiCache cluster mode."
     },
     "redis-use-acls-and-tls": {
       "title": "ACLs and TLS",
