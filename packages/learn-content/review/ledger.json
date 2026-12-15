@@ -52734,24 +52734,273 @@
       "title": "Cluster: 16,384 hash slots",
       "folder": "316-redis-inside-cluster-16-384-hash-slots",
       "catalogue": "Tools / Valkey inside",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific, source pinned to Valkey 8.0.0",
-        "template wording in content.md"
-      ],
+      "flags": [],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "claims": [
+        {
+          "route": "/learn/topic/redis-inside-cluster-16-384-hash-slots/ideas/list",
+          "location": "old content.md > Hash tags and CRC16; new A slot is a bucket of keys",
+          "claim": "Old lesson: CRC16 XMODEM modulo 16384, hashing the contents of the first brace pair if non-empty. Kept: keyHashSlot hashes the whole key unless a { is followed later by a } with at least one character between, and keeps crc16 & 0x3FFF; CLUSTER_SLOTS is 1 << 14",
+          "source": {
+            "title": "Valkey Cluster specification; src/cluster.c and src/cluster.h (9.2.2)",
+            "url": "https://valkey.io/topics/cluster-spec/",
+            "section": "Key distribution model; Hash tags; keyHashSlot"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/cluster.c, src/cluster_legacy.h, src/cluster_migrateslots.c, src/networking.c, src/kvstore.c, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-cluster-16-384-hash-slots/ideas/list",
+          "location": "old content.md > Worked example",
+          "claim": "Old lesson: foo is slot 12182, bar 5061, {foo}:bar 12182. Correct (CRC16 XMODEM recomputed; 123456789 gives 0x31C3 as the spec says); the new lesson uses its workload key {cart:12}:items and cart:12, both slot 624",
+          "source": {
+            "title": "Valkey Cluster specification",
+            "url": "https://valkey.io/topics/cluster-spec/",
+            "section": "Key distribution model; Appendix A"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/cluster.c, src/cluster_legacy.h, src/cluster_migrateslots.c, src/networking.c, src/kvstore.c, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-cluster-16-384-hash-slots/ideas/list",
+          "location": "old content.md > Operational decisions",
+          "claim": "Old lesson: use CLUSTER KEYSLOT to compare with a real server; avoid hot tags; empty or unmatched braces fall back to the whole key. Supported; kept in the inside views (CLUSTER KEYSLOT, the {} rule); hot tags are the subject of lesson 297 and are not repeated",
+          "source": {
+            "title": "Valkey Cluster specification; CLUSTER KEYSLOT",
+            "url": "https://valkey.io/topics/cluster-spec/",
+            "section": "Hash tags"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/cluster.c, src/cluster_legacy.h, src/cluster_migrateslots.c, src/networking.c, src/kvstore.c, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-cluster-16-384-hash-slots/ideas/list",
+          "location": "old content.md > Model boundaries, Version scope, Model limits; old realworld.json",
+          "claim": "Old lesson: template sections, source pinned to Valkey 8.0.0, and a real-system page 'Valkey' with facts 'Bounded teaching example': not a real system and not a mechanism of slot ownership",
+          "source": {
+            "title": "The Houzz Blog: Migration to Redis Cluster",
+            "url": "https://blog.houzz.com/migration-to-redis-cluster/",
+            "section": "whole post"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/cluster.c, src/cluster_legacy.h, src/cluster_migrateslots.c, src/networking.c, src/kvstore.c, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "unsupported: replaced",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-cluster-16-384-hash-slots/ideas/list",
+          "location": "content.md > A slot is a bucket of keys",
+          "claim": "In cluster mode the keyspace is a kvstore of up to 16k hash tables, one per slot, so all keys of a slot can be reached directly",
+          "source": {
+            "title": "src/kvstore.c (9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/kvstore.c",
+            "section": "file header comment; MAX_HASHTABLES_BITS"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/cluster.c, src/cluster_legacy.h, src/cluster_migrateslots.c, src/networking.c, src/kvstore.c, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-cluster-16-384-hash-slots/ideas/list",
+          "location": "content.md > Every heartbeat carries the slot bitmap; explain grid",
+          "claim": "Ping and pong headers carry the sender's configEpoch and a bitmap of the slots it (or its primary) serves; myslots[CLUSTER_SLOTS / 8] is 2048 bytes; rule 1 (unassigned slot) and rule 2 (greater configEpoch rebinds); last failover wins; UPDATE messages correct stale claims; an importing node bumps its configEpoch without agreement, only for the first slot in legacy resharding",
+          "source": {
+            "title": "Valkey Cluster specification; src/cluster_legacy.h (9.2.2)",
+            "url": "https://valkey.io/topics/cluster-spec/",
+            "section": "Heartbeat packet content; Hash slots configuration propagation; UPDATE messages; configEpoch conflicts resolution algorithm"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/cluster.c, src/cluster_legacy.h, src/cluster_migrateslots.c, src/networking.c, src/kvstore.c, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-cluster-16-384-hash-slots/ideas/list",
+          "location": "content.md > Legacy migration moves keys one by one; experiment 4",
+          "claim": "Legacy slot migration: SETSLOT IMPORTING on the target and MIGRATING on the source, GETKEYSINSLOT and MIGRATE until empty, SETSLOT NODE to finish; MIGRATING serves existing keys and ASKs for others; MIGRATE DUMPs, RESTOREs and DELs, atomic and blocking both instances; SETSLOT replicated since 8.0 with a 2 s default wait",
+          "source": {
+            "title": "Valkey Cluster specification; MIGRATE",
+            "url": "https://valkey.io/topics/cluster-spec/",
+            "section": "Live resharding: Legacy slot migration; Replication of CLUSTER SETSLOT; ASK redirection"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/cluster.c, src/cluster_legacy.h, src/cluster_migrateslots.c, src/networking.c, src/kvstore.c, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-cluster-16-384-hash-slots/ideas/list",
+          "location": "content.md > Atomic migration copies slots like a replica; walkthrough baseline; explain sequences",
+          "claim": "CLUSTER MIGRATESLOTS (since 9.0.0) on the source; a replication-like link; CLUSTER SYNCSLOTS ESTABLISH, SNAPSHOT-EOF, REQUEST-PAUSE, PAUSED, REQUEST-FAILOVER, FAILOVER-GRANTED, FINISH; forked snapshot as commands replicated to the target's replicas; tracked mutations sent after; brief write pause; target takes ownership and broadcasts; source deletes its keys; clients then get MOVED",
+          "source": {
+            "title": "Valkey docs: Atomic slot migration; Valkey blog: Resharding, Reimagined",
+            "url": "https://valkey.io/topics/atomic-slot-migration/",
+            "section": "Behind the scenes of atomic slot migration; Under the Hood"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/cluster.c, src/cluster_legacy.h, src/cluster_migrateslots.c, src/networking.c, src/kvstore.c, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-cluster-16-384-hash-slots/ideas/list",
+          "location": "content.md > Atomic migration copies slots like a replica; inside handover",
+          "claim": "performSlotImportJobFailover: clusterBumpConfigEpochWithoutConsensus, then clusterDelSlot / clusterAddSlot for each slot of the job, save and fsync the config and broadcast to all; the snapshot reuses the AOF rewrite per slot (childSnapshotForSyncSlot, rewriteSlotToAppendOnlyFileRio), AOF_REWRITE_ITEMS_PER_CMD 64",
+          "source": {
+            "title": "src/cluster_migrateslots.c, src/aof.c, src/server.h (9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/cluster_migrateslots.c",
+            "section": "performSlotImportJobFailover; childSnapshotForSyncSlot"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/cluster.c, src/cluster_legacy.h, src/cluster_migrateslots.c, src/networking.c, src/kvstore.c, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-cluster-16-384-hash-slots/ideas/list",
+          "location": "content.md > Writes during the snapshot wait in a buffer; experiments 1 to 3; inside obuf",
+          "claim": "Accumulated mutations must fit client-output-buffer-limit for replicas (docs); checkClientOutputBufferLimits limits CLIENT_TYPE_SLOT_EXPORT as a replica and sets hard when used >= the hard limit; the dropped link fails the job with 'Connection lost to target'; valkey.conf default client-output-buffer-limit replica 256mb 64mb 60",
+          "source": {
+            "title": "Valkey docs: Atomic slot migration; src/networking.c, src/cluster_migrateslots.c, valkey.conf (9.2.2)",
+            "url": "https://valkey.io/topics/atomic-slot-migration/",
+            "section": "Configuring atomic slot migration; checkClientOutputBufferLimits; clusterHandleSlotMigrationClientClose"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/cluster.c, src/cluster_legacy.h, src/cluster_migrateslots.c, src/networking.c, src/kvstore.c, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-cluster-16-384-hash-slots/ideas/list",
+          "location": "content.md > A failed import is wiped from staging; walkthrough changed-setting",
+          "claim": "Importing slots are hidden from KEYS, SCAN, DBSIZE and INFO on the target primary and replica; FLUSHDB and FLUSHALL fail the migration; a failed or cancelled import is cleaned (finishSlotMigrationJob, then delKeysNotOwnedByMyself); CANCELSLOTMIGRATIONS cancels jobs this node started as source; legacy failures leave open slots for valkey-cli --cluster fix",
+          "source": {
+            "title": "Valkey docs: Atomic slot migration, CLUSTER CANCELSLOTMIGRATIONS; Valkey blog; src/cluster_migrateslots.c (9.2.2)",
+            "url": "https://valkey.io/topics/atomic-slot-migration/",
+            "section": "Isolation of importing hash slots; Why is this better; finishSlotMigrationJob"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/cluster.c, src/cluster_legacy.h, src/cluster_migrateslots.c, src/networking.c, src/kvstore.c, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-cluster-16-384-hash-slots/ideas/list",
+          "location": "walkthroughs > pause; scenario Write pause",
+          "claim": "The source pauses writes for at most cluster_mf_timeout x CLUSTER_MF_PAUSE_MULT (5000 ms x 2 = 10 s); with slot-migration-max-failover-repl-bytes 0 (default) it pauses only when nothing is left in the output buffer, -1 disables the limit; the failover is denied if the source unpaused first",
+          "source": {
+            "title": "src/cluster_migrateslots.c, src/cluster_legacy.h, src/config.c, valkey.conf (9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/valkey.conf",
+            "section": "slotExportTryDoPause; clusterCommandSyncSlotsRequestFailover; CLUSTER section"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/cluster.c, src/cluster_legacy.h, src/cluster_migrateslots.c, src/networking.c, src/kvstore.c, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-cluster-16-384-hash-slots/ideas/list",
+          "location": "inside cli; walkthroughs",
+          "claim": "CLUSTER GETSLOTMIGRATIONS fields name, operation, slot_ranges, target_node, source_node, times, state (success, failed, cancelled), message, cow_size, remaining_repl_size (9.1); cluster-slot-migration-log-max-len 1000",
+          "source": {
+            "title": "Valkey docs: CLUSTER GETSLOTMIGRATIONS; valkey.conf (9.2.2)",
+            "url": "https://valkey.io/commands/cluster-getslotmigrations/",
+            "section": "whole page"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/cluster.c, src/cluster_legacy.h, src/cluster_migrateslots.c, src/networking.c, src/kvstore.c, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-cluster-16-384-hash-slots/ideas/list",
+          "location": "walkthrough comparison > Undoing a failure",
+          "claim": "valkey-cli --cluster check prints '[WARNING] Node ip:port has slots in migrating state ...', the importing counterpart and 'The following slots are open'",
+          "source": {
+            "title": "src/valkey-cli.c (9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/valkey-cli.c",
+            "section": "clusterManagerCheckCluster"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/cluster.c, src/cluster_legacy.h, src/cluster_migrateslots.c, src/networking.c, src/kvstore.c, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-cluster-16-384-hash-slots/ideas/list",
+          "location": "realworld.json",
+          "claim": "Houzz: Redis for web, mobile API servers and batch jobs; functional shards grown to several dozen behind HAProxy with Sentinel; over 30 minutes to restart or fully sync a large shard; Redis Cluster released 1 April 2015; Predis client extended; live migration by AOF on a replica with rewrite off, bookmark keys, redis-cli --pipe replay and deltas until below a threshold; overcommit, swapping and cascading failovers; 50% more hosts; MOVED from both source and destination during a key's migration; 12 hour resharding; jemalloc fragmentation fixed by rolling restarts; three weeks to recover",
+          "source": {
+            "title": "Migration to Redis Cluster (The Houzz Blog)",
+            "url": "https://blog.houzz.com/migration-to-redis-cluster/",
+            "section": "whole post"
+          },
+          "sourceDate": "14 July 2017",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/cluster.c, src/cluster_legacy.h, src/cluster_migrateslots.c, src/networking.c, src/kvstore.c, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        }
+      ],
+      "changes": [
+        "Simulation: the shared slot-number toy (cacheLearningReading) replaced by vkiSlots.ts (migration method CLUSTER MIGRATESLOTS or SETSLOT + MIGRATE; writes to the moving slots 0 to 40 MB/s; client-output-buffer-limit replica 256mb 64mb 60 or 1gb 512mb 60) with readouts Buffered for D at peak, Migration result, Slots owned by D, Slots kept by A, Ownership changes, Job time, Write pause, Imported keys hidden, Owner of slot 0, Slot bitmap per heartbeat",
+        "Ideas, examples, inside views (valkey-cli session, keyHashSlot from src/cluster.c, the handover and cleanup from cluster_migrateslots.c, the output buffer check from networking.c, all 9.2.2), explainers, quiz, hook, guesses, four Try it steps and walkthroughs rewritten around slot ownership and its migration",
+        "Template sections (Model boundaries, Inspect the operation, Version scope, Model limits) removed; source pinned to 9.2.2 instead of 8.0.0",
+        "Real system: the made-up Valkey page replaced by Houzz's move to Redis Cluster and its 12 hour resharding, from the Houzz engineering blog"
+      ],
+      "limitations": [
+        "Primary A owns slots 0 to 5460 and gives slots 0 to 1364 (4096 MB) to D; configEpochs A 1, B 2, C 3 and D 4; the 256 MB a second snapshot and network rate and the write rates are this example's",
+        "The buffer grows by exactly the write rate during the snapshot and drains at 256 MB a second minus the write rate; only the hard limit is modelled, since the 64 MB soft limit would need 60 s",
+        "The final write pause, the fork's copy-on-write memory, the progress polling and the time a legacy migration takes are not modelled; legacy migration's round trips and big keys are lesson 273's subject",
+        "Ownership changes count SETSLOT NODE per slot for legacy and one claim per job for atomic; client behaviour on MOVED and ASK is lesson 297's subject"
+      ],
+      "note": "Rebuilt 2026-12-15: the slot-number toy replaced by vkiSlots.ts: slots 0 to 1364 move from primary A to a new primary D. Atomic slot migration (Valkey 9.0) snapshots 4096 MB in 16 s and buffers the writes made meanwhile for D: 160 MB at 10 MB/s, then D claims all 1365 slots in one ownership change; at 20 MB/s the buffer reaches the 256 MB replica hard limit at 12.8 s, the link is dropped, D wipes its hidden import and A keeps every slot; with a 1gb limit 320 MB fit and D owns the slots at 17.4 s; legacy SETSLOT + MIGRATE buffers nothing but makes 1365 ownership changes. Real system is Houzz's move to Redis Cluster, from the Houzz engineering blog."
     },
     "redis-inside-the-cluster-bus-and-gossip": {
       "title": "The cluster bus and gossip",

@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vkslotOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiSlots'
 import { vksentinOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiSentinel'
 import { vkbacklogOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiBacklog'
 import { vkmaofOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiManifest'
@@ -663,6 +664,20 @@ describe('Redis and Valkey learning examples', () => {
     // the election timeout is the smaller of 10 s and failover-timeout
     expect(vksentinOutcome({ ...base, timeout: 10 }).electionTimeout).toBe(10)
     expect(vksentinOutcome({ ...base, lost: 'three', timeout: 10 })).toMatchObject({ abortAt: 40, nextTry: 50 })
+  })
+  it('moves slots by snapshot, buffered writes and one claim, fails and rolls back at the replica output buffer limit, and changes owner once per slot with legacy MIGRATE (Valkey cluster spec, atomic slot migration, cluster_migrateslots.c and networking.c 9.2.2)', () => {
+    const base = { method: 'atomic', writes: 10, obuf: '256mb' } as const
+    // 4096 MB at 256 MB/s: a 16 s snapshot; 10 MB/s of writes wait for D, then D claims all 1365 slots at once
+    expect(vkslotOutcome(base)).toMatchObject({ peakMb: 160, failed: false, slotsD: 1365, slotsA: 4096, handovers: 1, jobS: 16.7, owner: 'D, configEpoch 4' })
+    // 20 MB/s would need 320 MB: the link is dropped at the 256 MB hard limit, the import is wiped, A keeps its slots
+    expect(vkslotOutcome({ ...base, writes: 20 })).toMatchObject({ peakMb: 256, failed: true, droppedAt: 12.8, slotsD: 0, slotsA: 5461, handovers: 0, owner: 'A, configEpoch 1' })
+    // the hard limit is reached at >= 256 MB, so 16 MB/s for 16 s already fails; 14 MB/s fits
+    expect(vkslotOutcome({ ...base, writes: 16 })).toMatchObject({ failed: true, droppedAt: 16 })
+    expect(vkslotOutcome({ ...base, writes: 14 })).toMatchObject({ failed: false, peakMb: 224 })
+    // a 1gb hard limit holds the 320 MB, drained in 320 / 236 s after the snapshot
+    expect(vkslotOutcome({ ...base, writes: 20, obuf: '1gb' })).toMatchObject({ peakMb: 320, failed: false, slotsD: 1365, jobS: 17.4 })
+    // legacy MIGRATE buffers nothing but finishes each slot with its own SETSLOT NODE
+    expect(vkslotOutcome({ ...base, writes: 20, method: 'legacy' })).toMatchObject({ peakMb: 0, failed: false, handovers: 1365, slotsD: 1365, jobS: null })
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!

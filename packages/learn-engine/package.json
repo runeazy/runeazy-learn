@@ -401,6 +401,7 @@
     "./sim/scenarios/vkiSds": "./src/sim/scenarios/vkiSds.ts",
     "./sim/scenarios/vkiSentinel": "./src/sim/scenarios/vkiSentinel.ts",
     "./sim/scenarios/vkiSkiplist": "./src/sim/scenarios/vkiSkiplist.ts",
+    "./sim/scenarios/vkiSlots": "./src/sim/scenarios/vkiSlots.ts",
     "./sim/scenarios/vkuAcl": "./src/sim/scenarios/vkuAcl.ts",
     "./sim/scenarios/vkuBigKeys": "./src/sim/scenarios/vkuBigKeys.ts",
     "./sim/scenarios/vkuCluster": "./src/sim/scenarios/vkuCluster.ts",

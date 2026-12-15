@@ -6795,10 +6795,30 @@
     "hint": "How long does a Sentinel that voted for another wait before it tries itself?"
   },
   "redis-inside-cluster-16-384-hash-slots": {
-    "prompt": "A Redis Cluster client needs cart:{u9}:items and cart:{u9}:total in one atomic multi-key operation. Do these two keys map to the same slot under the standard hash-tag rule?",
-    "format": "Enter yes or no.",
-    "answer": "yes",
-    "explain": "Both keys have the same nonempty hash tag u9. Redis hashes the tag when assigning these two keys to slots."
+    "prompt": "Predict the reading for “Buffered for D at peak” at these settings.",
+    "inputs": [
+      [
+        "Migration method",
+        "CLUSTER MIGRATESLOTS"
+      ],
+      [
+        "Writes to the moving slots",
+        "14 MB/s"
+      ],
+      [
+        "client-output-buffer-limit replica",
+        "256mb 64mb 60 (default)"
+      ]
+    ],
+    "format": "Enter the size in MB.",
+    "answer": "224",
+    "explain": "The forked child copies 4096 MB at 256 MB a second, so the snapshot takes 16 s. Every write to the moving slots made meanwhile waits in A's buffer for D: 14 MB a second for 16 s is 224 MB. That is under the 256 MB hard limit for replica-class clients, so the link survives and D takes over.",
+    "setup": {
+      "method": "atomic",
+      "writes": 14,
+      "obuf": "256mb"
+    },
+    "hint": "How long does the snapshot take, and what is written to those slots while it runs?"
   },
   "redis-inside-the-cluster-bus-and-gossip": {
     "prompt": "Predict the reading for “Peers with the update” at these settings.",
