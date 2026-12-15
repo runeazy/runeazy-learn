@@ -6076,25 +6076,30 @@
     "hint": "Write the owner of the lock immediately before release. Did B acquire ownership in this particular setup?"
   },
   "redis-use-pub-sub-and-simple-queues": {
-    "prompt": "Predict the reading for “Messages received later” at these settings.",
+    "prompt": "Predict the reading for “Messages lost” at these settings.",
     "inputs": [
       [
-        "Use a stored list queue",
-        "On"
+        "Transport",
+        "PUBLISH to a channel"
       ],
       [
-        "Subscriber online at publish",
-        "On"
+        "Consumer away",
+        "30 s"
+      ],
+      [
+        "Consumer crashes",
+        "Off"
       ]
     ],
-    "format": "Enter the numerical reading.",
-    "answer": "1",
-    "explain": "The default setup reads 0. With the change to Use a stored list queue and Subscriber online at publish, the modeled reading is 1. An offline Pub/Sub subscriber does not receive a later replay of messages it missed.",
+    "format": "Enter the number of messages.",
+    "answer": "0",
+    "explain": "The subscriber stays connected, so Valkey buffers its messages: 30000 of 1 KiB is 29.3 MB. That passes the 8mb soft limit at 8.2 s but stays above it for less than 60 s, and it never reaches the 32mb hard limit, which comes at 32.8 s. The connection stays open and all 30000 are delivered when the subscriber reads again.",
     "setup": {
-      "queue": true,
-      "online": true
+      "transport": "channel",
+      "away": 30,
+      "crash": false
     },
-    "hint": "Trace where the message is retained before consumption. Account separately for the queue choice and whether the subscriber is online."
+    "hint": "How big is the buffer after 30 s at about 1 MB a second, and which limit would close the connection first?"
   },
   "redis-use-pipelining": {
     "prompt": "Predict the reading for “Batch completion ms” at these settings.",

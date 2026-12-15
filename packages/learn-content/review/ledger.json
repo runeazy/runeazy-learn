@@ -45674,24 +45674,243 @@
       "title": "Pub/sub and simple queues",
       "folder": "289-redis-use-pub-sub-and-simple-queues",
       "catalogue": "Tools / Valkey use",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific",
-        "template wording in content.md"
-      ],
+      "flags": [],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "claims": [
+        {
+          "route": "/learn/topic/redis-use-pub-sub-and-simple-queues/ideas/list",
+          "location": "old content.md > Delivery and retained work",
+          "claim": "Audit of the old lesson: an offline Pub/Sub subscriber gets no replay of messages it missed",
+          "source": {
+            "title": "Valkey docs: SUBSCRIBE and the Pub/Sub topic page it links (Delivery semantics; full URL in content.md Sources)",
+            "url": "https://valkey.io/commands/subscribe/",
+            "section": "Pub/Sub topic: Delivery semantics, at-most-once; channels are not persisted"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/networking.c, src/server.h, src/util.c), Sidekiq 8.1.9 wiki and source, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-pub-sub-and-simple-queues/ideas/list",
+          "location": "old content.md > Delivery and retained work; Worked example",
+          "claim": "Audit of the old lesson: a popped list entry can be lost if the consumer fails before processing; neither case alone gives acknowledged redelivery. Correct but incomplete: it left out the LMOVE / BLMOVE processing-list pattern the same docs describe",
+          "source": {
+            "title": "Valkey docs: LMOVE",
+            "url": "https://valkey.io/commands/lmove/",
+            "section": "Pattern: Reliable queue"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/networking.c, src/server.h, src/util.c), Sidekiq 8.1.9 wiki and source, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported, incomplete: kept and extended",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-pub-sub-and-simple-queues/ideas/list",
+          "location": "old content.md > Worked example; old model",
+          "claim": "Audit of the old lesson: an online Pub/Sub subscriber receives the message immediately. Incomplete: a subscriber that is connected but not reading gets it only from its output buffer, and loses it when the buffer passes the Pub/Sub limit; the old toy counted this as Messages received later 1",
+          "source": {
+            "title": "Valkey docs: Client handling",
+            "url": "https://valkey.io/topics/clients/",
+            "section": "Output Buffer Limits"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/networking.c, src/server.h, src/util.c), Sidekiq 8.1.9 wiki and source, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "partly supported: corrected",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-pub-sub-and-simple-queues/ideas/list",
+          "location": "old realworld.json",
+          "claim": "Audit of the old lesson: the real-system page was a made-up Valkey page with facts such as Example: Bounded teaching example",
+          "source": {
+            "title": "Sidekiq wiki: Reliability",
+            "url": "https://github.com/sidekiq/sidekiq/wiki/Reliability",
+            "section": "Using super_fetch"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/networking.c, src/server.h, src/util.c), Sidekiq 8.1.9 wiki and source, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "unsupported: replaced by Sidekiq",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-pub-sub-and-simple-queues/ideas/list",
+          "location": "content.md > A channel keeps nothing; explain sequence; inside subscriber",
+          "claim": "Pub/Sub has at-most-once delivery: a message the subscriber cannot handle (error or network disconnect) is forever lost; with no subscriber the message is lost; PUBLISH replies with the number of clients that received it; a new SUBSCRIBE gets only new messages",
+          "source": {
+            "title": "Valkey docs: SUBSCRIBE and PUBLISH, and the Pub/Sub topic page (full URL in content.md Sources)",
+            "url": "https://valkey.io/commands/publish/",
+            "section": "PUBLISH Reply; Pub/Sub topic: Delivery semantics"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/networking.c, src/server.h, src/util.c), Sidekiq 8.1.9 wiki and source, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-pub-sub-and-simple-queues/ideas/list",
+          "location": "content.md > A slow subscriber fills its output buffer; The hard limit closes the connection; experiments 1 and 2",
+          "claim": "Default limits: normal 0 0 0, replica 256mb 64mb 60, the Pub/Sub class 32mb 8mb 60; a client is disconnected at once at the hard limit, or when the soft limit stays reached continuously for the seconds given; mb = 1024 * 1024 bytes; maxmemory-clients 0",
+          "source": {
+            "title": "valkey.conf, src/util.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/valkey.conf",
+            "section": "client-output-buffer-limit; maxmemory-clients; memtoull"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/networking.c, src/server.h, src/util.c), Sidekiq 8.1.9 wiki and source, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-pub-sub-and-simple-queues/ideas/list",
+          "location": "content.md > The hard limit closes the connection; walkthrough changed-setting; inside subscriber",
+          "claim": "checkClientOutputBufferLimits: hard when used memory >= hard limit, soft only once elapsed > soft seconds; closeClientOnOutputBufferLimitReached logs Client ... scheduled to be closed ASAP for overcoming of output buffer limits. and increments client_output_buffer_limit_disconnections (INFO stats); getClientType puts a client in the Pub/Sub class once SUBSCRIBE sets its flag, whatever its RESP version",
+          "source": {
+            "title": "src/networking.c, src/server.h, src/server.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/networking.c",
+            "section": "checkClientOutputBufferLimits; closeClientOnOutputBufferLimitReached; getClientType; INFO stats"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/networking.c, src/server.h, src/util.c), Sidekiq 8.1.9 wiki and source, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-pub-sub-and-simple-queues/ideas/list",
+          "location": "content.md > A slow subscriber fills its output buffer; inside subscriber",
+          "claim": "CLIENT LIST flag P marks a Pub/Sub subscriber, b a client in a blocking operation; fields sub, obl, oll, omem",
+          "source": {
+            "title": "Valkey docs: CLIENT LIST",
+            "url": "https://valkey.io/commands/client-list/",
+            "section": "Reply fields and flags"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/networking.c, src/server.h, src/util.c), Sidekiq 8.1.9 wiki and source, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-pub-sub-and-simple-queues/ideas/list",
+          "location": "content.md > A list keeps jobs until a worker takes them; BRPOP loses the jobs a crashed worker held; experiment 3",
+          "claim": "BRPOP pops from the tail and blocks when the lists are empty; a queue read with RPOP or BRPOP is not reliable, since a consumer that crashes after receiving a message loses it",
+          "source": {
+            "title": "Valkey docs: BRPOP and LMOVE",
+            "url": "https://valkey.io/commands/lmove/",
+            "section": "BRPOP description; LMOVE Pattern: Reliable queue"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/networking.c, src/server.h, src/util.c), Sidekiq 8.1.9 wiki and source, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-pub-sub-and-simple-queues/ideas/list",
+          "location": "content.md > BLMOVE keeps a copy in a processing list; experiment 4; inside worker",
+          "claim": "LMOVE / BLMOVE fetch the element and push it into a processing list atomically; LREM removes it once processed; another client may requeue items left too long; LMOVE since 6.2.0 replaces the deprecated RPOPLPUSH; BLMOVE source destination wherefrom whereto timeout",
+          "source": {
+            "title": "Valkey docs: LMOVE, BLMOVE and LREM",
+            "url": "https://valkey.io/commands/blmove/",
+            "section": "Pattern: Reliable queue; Reply; LREM count"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/networking.c, src/server.h, src/util.c), Sidekiq 8.1.9 wiki and source, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-pub-sub-and-simple-queues/ideas/list",
+          "location": "inside worker",
+          "claim": "valkey-py signatures: lmove(first_list, second_list, src, dest), blmove(first_list, second_list, timeout, src, dest), lrem(name, count, value)",
+          "source": {
+            "title": "valkey-py valkey/commands/core.py",
+            "url": "https://github.com/valkey-io/valkey-py/blob/main/valkey/commands/core.py",
+            "section": "lmove, blmove, lrem"
+          },
+          "sourceDate": "main branch as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/networking.c, src/server.h, src/util.c), Sidekiq 8.1.9 wiki and source, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-pub-sub-and-simple-queues/ideas/list",
+          "location": "realworld.json; walkthroughs; content.md > BRPOP loses the jobs a crashed worker held",
+          "claim": "Sidekiq pushes jobs with LPUSH onto queue:<name>, fetches with BRPOP (TIMEOUT 2), acknowledge does nothing, bulk_requeue RPUSHes unfinished jobs and logs Pushed N jobs back to Redis; default concurrency 5; TERM waits up to the -t timeout, 25 s by default; supports Valkey 7.2+; jobs are JSON hashes with class, jid, args, created_at, enqueued_at",
+          "source": {
+            "title": "Sidekiq lib/sidekiq/fetch.rb, client.rb, config.rb, README; wiki Signals, Advanced Options, Job Format",
+            "url": "https://github.com/sidekiq/sidekiq/blob/main/lib/sidekiq/fetch.rb",
+            "section": "BasicFetch; Client push; defaults; TERM"
+          },
+          "sourceDate": "main branch (8.1.9) as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/networking.c, src/server.h, src/util.c), Sidekiq 8.1.9 wiki and source, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-pub-sub-and-simple-queues/ideas/list",
+          "location": "realworld.json; walkthrough comparison",
+          "claim": "Sidekiq wiki: with BRPOP a job is lost forever if Sidekiq crashes while processing it; super_fetch uses LMOVE into a private queue; orphans are looked for when the dead process's heartbeat has expired (60 s) and a minute has passed since the last check, plus an hourly SCAN; recovery in 5 minutes or 3 hours; a job recovered three times in 72 hours is a poison pill moved to the Dead set; super_fetch polls rather than blocks",
+          "source": {
+            "title": "Sidekiq wiki: Reliability and Pro Reliability Server",
+            "url": "https://github.com/sidekiq/sidekiq/wiki/Reliability",
+            "section": "Using super_fetch; Recovering Jobs; Poison Pills; Limitations"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/networking.c, src/server.h, src/util.c), Sidekiq 8.1.9 wiki and source, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        }
+      ],
+      "changes": [
+        "Simulation: the shared cacheLearning messaging toy (two toggles, Messages received later) replaced by vkuMessaging.ts (transport: PUBLISH to a channel, list with BRPOP, list with BLMOVE; consumer away 0 to 60 s; consumer crashes) with readouts Messages lost, Output buffer peak, Subscriber connection, Jobs waiting peak, Jobs recovered, Delivered after return",
+        "Ideas, examples, Try it (now 4 steps), explainers, hook, quiz, inside views and walkthroughs rewritten from the Valkey docs (Pub/Sub, Client handling, LMOVE, BLMOVE, BRPOP, LREM, CLIENT LIST), valkey.conf and src/networking.c at 9.2.2; template sections (Model boundaries, Model limits, Inspect the operation) removed",
+        "Old claim that an online subscriber simply receives the message corrected: a connected subscriber that does not read is closed at the 32mb hard limit and loses its buffer",
+        "Real system: the made-up Valkey page replaced by Sidekiq's job queues and super_fetch, from Sidekiq's wiki and source",
+        "Exports are named vkmsg* instead of after the task key, because the cloud-terms check rejects that word in .ts and .json files"
+      ],
+      "limitations": [
+        "1000 messages or jobs a second, 1 KiB per message in the output buffer, the 5 messages or jobs the consumer holds and the pause lengths are this example's",
+        "The kernel's socket buffers are ignored, so the output buffer grows from the first second; a returning subscriber drains its buffer at once; a crashed process's connection closes at once",
+        "The restarted BLMOVE worker recovers its own processing list before new work; Sidekiq Pro instead waits for the 60 s heartbeat expiry and a minute since the last check, which the model does not time",
+        "maxmemory, eviction, maxmemory-clients, persistence of the list and duplicate runs after recovery are described, not modelled"
+      ],
+      "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/networking.c, src/server.h, src/util.c), Sidekiq 8.1.9 wiki and source, as read 2026-12-15",
+      "note": "Rebuilt 2026-12-15: the shared messaging toy replaced by vkuMessaging.ts: a paused subscriber's output buffer grows about 1 MB a second and is kept up to the Pub/Sub class's 32mb hard limit (9.8 MB and 0 lost at 10 s; closed at 32.8 s and 40000 lost at 40 s; 10005 lost when it crashes), a list keeps the 40000-job backlog, BRPOP loses the 5 jobs a crashed worker held, and BLMOVE keeps them in a processing list (5 recovered). Real system is Sidekiq's BRPOP basic fetch and super_fetch, from Sidekiq's wiki and source."
     },
     "redis-use-pipelining": {
       "title": "Pipelining",

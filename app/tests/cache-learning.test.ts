@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vkmsgOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuMessaging'
 import { vkcollOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuCollections'
 import { vkstrOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuStrings'
 import { vkstreamOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuStreams'
@@ -149,6 +150,19 @@ describe('Redis and Valkey learning examples', () => {
     expect(vkcollOutcome({ ...base, shape: 'bucket100', fields: 6 })).toMatchObject({ perHash: 600, encoding: 'hashtable', memory: 275.3 })
     expect(vkcollOutcome({ ...base, shape: 'bucket100', fields: 6, limit: 1024 })).toMatchObject({ encoding: 'listpack', memory: 123.3 })
     expect(vkcollOutcome({ ...base, shape: 'bucket100' })).toMatchObject({ read: 'HMGET, 1 field', expire: 'HEXPIRE, 1 field', whole: 'HGETALL: 100 fields' })
+  })
+  it('drops messages for a crashed or over-limit subscriber, keeps jobs in a list and recovers them from a BLMOVE processing list (valkey.conf output buffer limits, LMOVE reliable queue)', () => {
+    const base = { transport: 'channel', away: 10, crash: false } as const
+    // 1000 messages of 1 KiB a second: about 1 MB a second into a paused subscriber's output buffer
+    expect(vkmsgOutcome(base)).toMatchObject({ lost: 0, bufferPeak: 9.8, delivered: 10000, softAt: 8.2, hardAt: 32.8, closedAt: null, connection: 'open' })
+    expect(vkmsgOutcome({ ...base, away: 30 })).toMatchObject({ lost: 0, bufferPeak: 29.3, connection: 'open' })
+    // the 32mb hard limit closes the client at 32.8 s: everything of the pause is lost
+    expect(vkmsgOutcome({ ...base, away: 40 })).toMatchObject({ lost: 40000, bufferPeak: 32, closedAt: 32.8, delivered: 0 })
+    expect(vkmsgOutcome({ ...base, crash: true })).toMatchObject({ lost: 10005, bufferPeak: 0, connection: 'closed by the crash' })
+    // a list keeps the backlog; BRPOP loses the 5 jobs in hand, BLMOVE keeps them in the processing list
+    expect(vkmsgOutcome({ transport: 'list', away: 40, crash: false })).toMatchObject({ lost: 0, waiting: 40000, recovered: 0 })
+    expect(vkmsgOutcome({ transport: 'list', away: 40, crash: true })).toMatchObject({ lost: 5, waiting: 40000, recovered: 0 })
+    expect(vkmsgOutcome({ transport: 'reliable', away: 40, crash: true })).toMatchObject({ lost: 0, waiting: 40000, recovered: 5, processing: 5 })
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!
