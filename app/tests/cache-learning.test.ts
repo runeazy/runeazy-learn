@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vkstrOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuStrings'
 import { vkstreamOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuStreams'
 import { vkzsetOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuSorted'
 
@@ -116,6 +117,20 @@ describe('Redis and Valkey learning examples', () => {
     expect(vkstreamOutcome({ ...base, maxlen: 5000, idle: 30, fault: 'keepalive' })).toMatchObject({ twice: 0, c2Ack: 10, redelivered: 0, keepalives: 2 })
     // trimmed while c2 still works: the next keep-alive drops the IDs from the PEL, so c2's XACK replies 0
     expect(vkstreamOutcome({ ...base, maxlen: 1000, fault: 'keepalive' })).toMatchObject({ keepaliveDropped: true, c2Ack: 0, lost: 0 })
+  })
+  it('loses increments with GET then SET, keeps them with INCR, leaks a counter without EXPIRE and bounds it with INCREX (Valkey 9.2 INCR, SET and INCREX docs)', () => {
+    const base = { method: 'incr', servers: 3, crash: false } as const
+    // 30 INCRs from 3 servers: replies 1 to 30, the first 10 admitted, TTL set on reply 1
+    expect(vkstrOutcome(base)).toMatchObject({ counter: 30, admitted: 10, rejected: 20, over: 0, lost: 0, ttl: 60, allowed2: 10, invites: 20 })
+    // GET then SET in rounds: every server in a round reads the same value and stores it plus one
+    expect(vkstrOutcome({ ...base, method: 'getset' })).toMatchObject({ counter: 10, admitted: 30, over: 20, lost: 20, ttl: 60 })
+    expect(vkstrOutcome({ ...base, method: 'getset', servers: 2 })).toMatchObject({ counter: 15, admitted: 20, over: 10, lost: 15 })
+    expect(vkstrOutcome({ ...base, method: 'getset', servers: 1 })).toMatchObject({ counter: 30, admitted: 10, lost: 0 })
+    expect(vkstrOutcome({ ...base, method: 'getset', servers: 6 })).toMatchObject({ counter: 5, lost: 25 })
+    // the server that got reply 1 dies before EXPIRE: TTL -1, minute 2 refused
+    expect(vkstrOutcome({ ...base, crash: true })).toMatchObject({ ttl: -1, leaked: true, allowed2: 0, counter2: 40, invites: 10 })
+    // INCREX EX 60 ENX UBOUND 10: one command, the counter stops at the bound
+    expect(vkstrOutcome({ ...base, method: 'increx', crash: true })).toMatchObject({ counter: 10, admitted: 10, lost: 0, ttl: 60, leaked: false, allowed2: 10 })
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!

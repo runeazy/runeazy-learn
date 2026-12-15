@@ -5911,24 +5911,30 @@
     "hint": "How many labs share learner 7's server?"
   },
   "redis-use-strings-and-counters": {
-    "prompt": "Predict the reading for “Final counter” at these settings.",
+    "prompt": "Predict the reading for “Lost increments” at these settings.",
     "inputs": [
       [
-        "Use atomic INCR commands",
-        "On"
+        "Counter update",
+        "GET then SET"
       ],
       [
-        "Overlap client read/write pairs",
+        "App servers at once",
+        "2"
+      ],
+      [
+        "Server dies after first command",
         "Off"
       ]
     ],
-    "format": "Enter the numerical reading.",
-    "answer": "2",
-    "explain": "The default setup reads 2. With the change to Overlap client read/write pairs, the modeled reading is 2. INCR performs the read, integer conversion and increment as one server command.",
+    "format": "Enter the number of increments.",
+    "answer": "15",
+    "explain": "With GET then SET, both servers read the same value in every round and both store it plus one. The 30 requests make 15 rounds, so the counter reaches 15 while the servers believe they counted 30: 15 increments are lost. The first 10 rounds all read less than 10, so 20 requests are admitted.",
     "setup": {
-      "atomic": true,
-      "overlap": false
-    }
+      "method": "getset",
+      "servers": 2,
+      "crash": false
+    },
+    "hint": "How many rounds of two do 30 requests make, and how much does each round add to the counter?"
   },
   "redis-use-hashes-lists-and-sets": {
     "prompt": "A Redis set starts empty. A worker adds A, then B, then retries adding A twice. What is the final set cardinality?",

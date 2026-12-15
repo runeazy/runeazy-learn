@@ -44743,24 +44743,209 @@
       "title": "Strings and counters",
       "folder": "282-redis-use-strings-and-counters",
       "catalogue": "Tools / Valkey use",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific",
-        "template wording in content.md"
-      ],
+      "flags": [],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "claims": [
+        {
+          "route": "/learn/topic/redis-use-strings-and-counters/ideas/list",
+          "location": "old content.md > Atomic increments; new content.md > INCR runs whole on one thread; experiment 0",
+          "claim": "INCR parses the value as an integer, increments it and stores it while no other client executes a command; two clients can never both read 10 and both store 11; INCRBY, DECR and DECRBY are the same command internally (the old lesson's claim that INCR is one atomic server command is right)",
+          "source": {
+            "title": "Strings (Valkey documentation)",
+            "url": "https://valkey.io/topics/strings/",
+            "section": "Strings as counters"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/t_string.c, src/object.c, src/db.c, src/server.c, src/valkey-cli.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-strings-and-counters/ideas/list",
+          "location": "old content.md > Worked example; new content.md > A GET then SET loses increments; experiment 1; hook",
+          "claim": "Overlapping GET then SET pairs can both read the same value and store the same next value, losing an increment though every SET succeeds (the old worked example of two clients storing 1 is right; the new model takes rounds of up to 6 servers, worst case)",
+          "source": {
+            "title": "Strings (Valkey documentation)",
+            "url": "https://valkey.io/topics/strings/",
+            "section": "Strings as counters"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/t_string.c, src/object.c, src/db.c, src/server.c, src/valkey-cli.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Every server in a round reads before any writes: this example's worst case",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-strings-and-counters/ideas/list",
+          "location": "content.md > A counter is a string holding an integer; inside source",
+          "claim": "A missing key counts as 0; values are base-10 64 bit signed integers stored in integer representation; a non-integer value is an error",
+          "source": {
+            "title": "INCR (Valkey command reference)",
+            "url": "https://valkey.io/commands/incr/",
+            "section": "description"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/t_string.c, src/object.c, src/db.c, src/server.c, src/valkey-cli.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-strings-and-counters/ideas/list",
+          "location": "content.md > A counter is a string holding an integer; explain grid",
+          "claim": "Error texts: 'value is not an integer or out of range' (getLongLongFromObjectOrReply) and 'increment or decrement would overflow' (incrDecrCommand)",
+          "source": {
+            "title": "src/t_string.c and src/object.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/t_string.c",
+            "section": "incrDecrCommand; getLongLongFromObjectOrReply"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/t_string.c, src/object.c, src/db.c, src/server.c, src/valkey-cli.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-strings-and-counters/ideas/list",
+          "location": "old content.md > Operational decisions; new content.md > SET discards the TTL; inside ttl",
+          "claim": "Any previous TTL is discarded on a successful SET; KEEPTTL retains it (added in 6.0.0); INCR leaves the timeout untouched (the old claim that SET does not preserve a TTL unless an option is used is right: the option is KEEPTTL)",
+          "source": {
+            "title": "SET and EXPIRE (Valkey command reference)",
+            "url": "https://valkey.io/commands/set/",
+            "section": "description; Options; History; EXPIRE description"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/t_string.c, src/object.c, src/db.c, src/server.c, src/valkey-cli.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-strings-and-counters/ideas/list",
+          "location": "content.md > A skipped EXPIRE never resets; experiment 2; walkthrough changed-setting",
+          "claim": "Rate limiter pattern 2 runs INCR and EXPIRE when the reply is 1; if the client performs the INCR but not the EXPIRE the key is leaked; a Lua script fixes it; pattern 1 wraps INCR and EXPIRE in MULTI and EXEC",
+          "source": {
+            "title": "INCR (Valkey command reference)",
+            "url": "https://valkey.io/commands/incr/",
+            "section": "Pattern: Rate limiter 1 and 2"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/t_string.c, src/object.c, src/db.c, src/server.c, src/valkey-cli.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "This example uses a 60 s window instead of the docs' 1 s",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-strings-and-counters/ideas/list",
+          "location": "content.md > INCREX counts and expires at once; experiment 3; inside expiry",
+          "claim": "INCREX since 9.2.0 increments and sets the expiration in the same atomic operation; ENX sets the TTL only when the key has none; an increment past UBOUND is rejected with [current_value, 0] and never changes the TTL; the fixed-window rate limiter pattern",
+          "source": {
+            "title": "INCREX (Valkey command reference)",
+            "url": "https://valkey.io/commands/increx/",
+            "section": "description; Options; Reply; Pattern: Fixed-window rate limiter"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/t_string.c, src/object.c, src/db.c, src/server.c, src/valkey-cli.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-strings-and-counters/ideas/list",
+          "location": "content.md > INCR runs whole on one thread",
+          "claim": "The server is mostly single threaded; I/O threads thread socket reads, writes and protocol parsing and are disabled by default",
+          "source": {
+            "title": "valkey.conf (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/valkey.conf",
+            "section": "THREADED I/O"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/t_string.c, src/object.c, src/db.c, src/server.c, src/valkey-cli.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-strings-and-counters/ideas/list",
+          "location": "old content.md > Operational decisions",
+          "claim": "Use a transaction or script when creating the counter and its first expiry must follow one rule: right, now extended with EXPIRE NX on every request and INCREX",
+          "source": {
+            "title": "Transactions (Valkey documentation)",
+            "url": "https://valkey.io/topics/transactions/",
+            "section": "Usage: commands in a transaction are serialized and executed sequentially"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/t_string.c, src/object.c, src/db.c, src/server.c, src/valkey-cli.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-strings-and-counters/ideas/list",
+          "location": "old scene, realworld and walkthroughs",
+          "claim": "'Bounded teaching example' facts, a made-up real-system page with company 'Valkey' and the Model limits / Inspect the operation template sections",
+          "source": {
+            "title": "INCR (Valkey command reference)",
+            "url": "https://valkey.io/commands/incr/",
+            "section": "whole page"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/t_string.c, src/object.c, src/db.c, src/server.c, src/valkey-cli.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Template text removed; the real system is now Figma's rate limiter",
+          "verdict": "corrected",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-strings-and-counters/ideas/list",
+          "location": "realworld.json",
+          "claim": "Figma's homegrown rate limiter kept its data in Redis; a token bucket's read-then-write Redis operations are not atomic, so two servers can both let a request through on the last token; fixed window counters are atomic and expire when the minute passes; Figma used per-minute counters (1/60 of the window) in a Redis hash with an expiry an hour later; ~20 MB versus ~2.4 MB for 500 requests a day for 10,000 users; spam invitations; shadow ban with HTTP 200",
+          "source": {
+            "title": "An alternative approach to rate limiting (Figma blog)",
+            "url": "https://www.figma.com/blog/an-alternative-approach-to-rate-limiting/",
+            "section": "whole post"
+          },
+          "sourceDate": "2017-04-12",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/t_string.c, src/object.c, src/db.c, src/server.c, src/valkey-cli.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        }
+      ],
+      "changes": [
+        "Simulation: the shared cacheLearning counter toy replaced by vkuStrings.ts (Counter update: GET then SET, INCR then EXPIRE, INCREX; App servers at once 1 to 6; Server dies after first command) with readouts Final counter, Lost increments, Counter TTL, Admitted and Rejected in minute 1, Let through over limit, Allowed in minute 2, Invites sent",
+        "Ideas, examples, inside views (valkey-cli TTL session, MULTI and INCREX session, incrDecrCommand from src/t_string.c 9.2.2), explainers, quiz, hook, four Try it steps and walkthroughs rewritten from the Valkey 9.2 docs for Strings, INCR, SET, EXPIRE and INCREX",
+        "Real system: the made-up 'Valkey / Strings and counters' page replaced by Figma's Redis-backed rate limiter, from Figma's engineering blog (April 2017)",
+        "Template sections (Model boundaries, Model limits, Inspect the operation) and 'bounded teaching example' wording removed"
+      ],
+      "limitations": [
+        "GET then SET is modelled in rounds of one request per server, every server reading before any writes: the worst case; real interleavings lose fewer",
+        "The limit of 10 per 60 s, the 30 and 10 requests and the single key rate:user42 are this example's; fixed-window boundary bursts are described, not modelled",
+        "The crash kills only the server that got reply 1, between INCR and EXPIRE; its request counts as admitted. Network time, replication, persistence and other users are not modelled",
+        "MULTI and EXEC, the Lua script and EXPIRE NX on every request are described in walkthroughs and inside views, not offered as settings"
+      ],
+      "note": "Rebuilt 2026-12-15: the shared counter toy replaced by vkuStrings.ts: 30 requests from 3 app servers counted with GET then SET lose 20 increments and let 20 over the limit (15 lost with 2 servers, none with 1); INCR counts all 30 and admits 10; a server dying between INCR and EXPIRE leaves TTL -1 so minute 2 is refused; INCREX EX 60 ENX UBOUND 10 (Valkey 9.2.0) sets the TTL with the first increment and stops at 10. Real system is Figma's Redis-backed rate limiter from Figma's blog."
     },
     "redis-use-hashes-lists-and-sets": {
       "title": "Hashes, lists and sets",
