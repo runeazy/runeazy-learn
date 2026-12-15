@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vkluaOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuLua'
 import { vkwatchOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuWatch'
 import { vkpipeOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuPipeline'
 import { vklockOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuLocks'
@@ -234,6 +235,23 @@ describe('Redis and Valkey learning examples', () => {
     expect(vkwatchOutcome({ ...base, clients: 12, fault: 'runtime' })).toMatchObject({ ran: 3, errors: 3, balanceA: 10, creditedB: 0, missing: 90 })
     // an error while queuing: EXECABORT, nothing runs
     expect(vkwatchOutcome({ ...base, clients: 12, fault: 'queued' })).toMatchObject({ execCalls: 12, nulls: 0, ran: 0, errors: 12, balanceA: 100, missing: 0 })
+  })
+  it('answers BUSY past busy-reply-threshold, kills only a script that has not written and is never interrupted at 0 (Valkey 9.2.2 script.c)', () => {
+    const base = { script: 'long', threshold: 5, writes: false } as const
+    // the 8 s loop at the default 5000 ms: 5 s of silence, then BUSY until it ends, 1000 commands a second
+    expect(vkluaOutcome(base)).toMatchObject({ end: 'finished', silent: 5, busyErrors: 3000, servedAt: 8, restarts: 0 })
+    expect(vkluaOutcome({ ...base, threshold: 2 })).toMatchObject({ silent: 2, busyErrors: 6000, servedAt: 8 })
+    expect(vkluaOutcome({ ...base, threshold: 8 })).toMatchObject({ silent: 8, busyErrors: 0, busyMode: false })
+    // a runaway loop that only read: SCRIPT KILL 30 s after the first BUSY error
+    expect(vkluaOutcome({ ...base, script: 'runaway' })).toMatchObject({ end: 'killed', killReply: 'OK', busyErrors: 30000, servedAt: 35, restarts: 0 })
+    // after one write: UNKILLABLE, SHUTDOWN NOSAVE, the script cache is gone
+    expect(vkluaOutcome({ ...base, script: 'runaway', writes: true })).toMatchObject({ end: 'shutdown', killReply: 'UNKILLABLE', restarts: 1, servedAt: null, replicaGets: 'nothing: never sent' })
+    expect(vkluaOutcome({ ...base, script: 'runaway', writes: true }).scriptCache).toContain('NOSCRIPT')
+    // 0 disables the mechanism: no BUSY error, nothing read, the loop never stops
+    expect(vkluaOutcome({ ...base, script: 'runaway', writes: true, threshold: 0 })).toMatchObject({ end: 'never', busyErrors: 0, silent: null, servedAt: null })
+    expect(vkluaOutcome({ ...base, threshold: 0 })).toMatchObject({ silent: 8, busyErrors: 0 })
+    // a rate-limit check ends long before any threshold
+    expect(vkluaOutcome({ ...base, script: 'rate', writes: true })).toMatchObject({ end: 'finished', busyErrors: 0, replicaGets: 'MULTI/EXEC at the end' })
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!

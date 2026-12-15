@@ -6165,24 +6165,30 @@
     "hint": "How many transfers of 30 fit in 100, and how many clients are still trying in each round?"
   },
   "redis-use-lua-scripts-and-functions": {
-    "prompt": "Predict the reading for “Other-client wait ms” at these settings.",
+    "prompt": "Predict the reading for “BUSY errors” at these settings.",
     "inputs": [
       [
-        "Script operations",
-        "5"
+        "Script",
+        "Long loop, 8 s"
       ],
       [
-        "Illustrative operation time",
-        "2 ms"
+        "busy-reply-threshold",
+        "2 s"
+      ],
+      [
+        "Script writes keys",
+        "Off"
       ]
     ],
-    "format": "Enter the numerical reading.",
-    "answer": "10",
-    "explain": "The default setup reads 8. With the change to Script operations, the modeled reading is 10. An atomic script occupies its execution boundary while it runs, so other work can wait behind it.",
+    "format": "Enter the number of BUSY errors.",
+    "answer": "6000",
+    "explain": "The script is not stopped at the threshold. Other clients wait 2 s with no reply, then every command gets a BUSY error until the loop ends at 8 s: 6 s at 1000 commands a second is 6000 errors. A lower threshold turns silence into errors sooner; it does not make the script shorter.",
     "setup": {
-      "operations": 5,
-      "cost": 2
-    }
+      "script": "long",
+      "threshold": 2,
+      "writes": false
+    },
+    "hint": "When does Valkey start answering others, and when does the 8 s loop end?"
   },
   "redis-use-big-keys-and-slow-commands": {
     "prompt": "Predict the reading for “Queued command wait ms” at these settings.",

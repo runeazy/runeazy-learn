@@ -46909,24 +46909,240 @@
       "title": "Lua scripts and functions",
       "folder": "292-redis-use-lua-scripts-and-functions",
       "catalogue": "Tools / Valkey use",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific",
-        "template wording in content.md"
-      ],
+      "flags": [],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "claims": [
+        {
+          "route": "/learn/topic/redis-use-lua-scripts-and-functions/ideas/list",
+          "location": "old content.md > Atomic execution; Worked example",
+          "claim": "Old lesson: an atomic script occupies the execution path so other work waits behind it, and a runtime error does not roll back earlier effects (kept, reworded)",
+          "source": {
+            "title": "Scripting with Lua (Valkey docs)",
+            "url": "https://valkey.io/topics/programmability/",
+            "section": "Script execution blocks all server activities; Maximum execution time"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/script.c, src/server.c, src/modules/lua/script_lua.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-lua-scripts-and-functions/ideas/list",
+          "location": "old content.md > Worked example; old simulation",
+          "claim": "Old lesson: other clients wait exactly operations x operation time (8 ms); nothing about busy-reply-threshold, BUSY or SCRIPT KILL. The arithmetic was its own, the omission hid the documented busy mode",
+          "source": {
+            "title": "Scripting with Lua (Valkey docs)",
+            "url": "https://valkey.io/topics/programmability/",
+            "section": "Maximum execution time"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/script.c, src/server.c, src/modules/lua/script_lua.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "partly",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-lua-scripts-and-functions/ideas/list",
+          "location": "old content.md > Operational decisions",
+          "claim": "Old lesson: use SCRIPT LOAD or function deployment deliberately; respect cluster slot constraints and declare keys (kept, made concrete: NOSCRIPT after restart, functions persisted and replicated)",
+          "source": {
+            "title": "Introduction to Eval Scripts (Valkey docs)",
+            "url": "https://valkey.io/topics/eval-intro/",
+            "section": "Script cache; Cache volatility"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/script.c, src/server.c, src/modules/lua/script_lua.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-lua-scripts-and-functions/ideas/list",
+          "location": "content.md > A script blocks every other client; experiment 0; walkthrough baseline",
+          "claim": "A script or function runs atomically and blocks all server activities during its entire time; a script usually runs in less than a millisecond",
+          "source": {
+            "title": "Scripting with Lua (Valkey docs)",
+            "url": "https://valkey.io/topics/programmability/",
+            "section": "Introduction; Maximum execution time"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/script.c, src/server.c, src/modules/lua/script_lua.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Other clients never time out in the model",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-lua-scripts-and-functions/ideas/list",
+          "location": "content.md > Past the threshold others get BUSY; experiment 0; inside source",
+          "claim": "busy-reply-threshold 5000 (ms) is the default, lua-time-limit its alias; the script is not terminated at the limit; Valkey logs Slow script detected and replies BUSY to normal commands; allowed commands include SCRIPT KILL, FUNCTION KILL, SHUTDOWN NOSAVE, AUTH, HELLO",
+          "source": {
+            "title": "valkey.conf and src/script.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/valkey.conf",
+            "section": "NON-DETERMINISTIC LONG BLOCKING COMMANDS; scriptInterrupt"
+          },
+          "sourceDate": "9.2.2 tag",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/script.c, src/server.c, src/modules/lua/script_lua.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "BUSY replies start exactly at the threshold",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-lua-scripts-and-functions/ideas/list",
+          "location": "content.md > Past the threshold others get BUSY",
+          "claim": "BUSY reply text: -BUSY Valkey is busy running a script. You can only call SCRIPT KILL or SHUTDOWN NOSAVE. (FUNCTION KILL for functions)",
+          "source": {
+            "title": "src/server.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/server.c",
+            "section": "createSharedObjectsForCompat; processCommand busy check"
+          },
+          "sourceDate": "9.2.2 tag",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/script.c, src/server.c, src/modules/lua/script_lua.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-lua-scripts-and-functions/ideas/list",
+          "location": "content.md > Past the threshold others get BUSY; inside source",
+          "claim": "The interrupt hook runs every 100000 Lua instructions (lua_sethook LUA_MASKCOUNT 100000); a killed script gets an error pcall cannot catch",
+          "source": {
+            "title": "src/modules/lua/script_lua.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/modules/lua/script_lua.c",
+            "section": "luaMaskCountHook; luaCallFunction"
+          },
+          "sourceDate": "9.2.2 tag",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/script.c, src/server.c, src/modules/lua/script_lua.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-lua-scripts-and-functions/ideas/list",
+          "location": "content.md > SCRIPT KILL stops a script that only read; experiment 1",
+          "claim": "SCRIPT KILL kills an EVAL script that has not written; FUNCTION KILL a function; each refuses the other kind; the caller sees Script killed by user with SCRIPT KILL",
+          "source": {
+            "title": "SCRIPT KILL and FUNCTION KILL (Valkey docs); src/script.c scriptKill",
+            "url": "https://valkey.io/commands/script-kill/",
+            "section": "Description; scriptKill"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/script.c, src/server.c, src/modules/lua/script_lua.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The kill takes effect at once; the operator acts 30 s after the first BUSY error (this example's)",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-lua-scripts-and-functions/ideas/list",
+          "location": "content.md > After one write only SHUTDOWN NOSAVE is left; experiment 2",
+          "claim": "After a write SCRIPT KILL answers -UNKILLABLE Sorry the script already executed write commands against the dataset; only SHUTDOWN NOSAVE (or waiting) is left; a script's writes go to replicas and the AOF as one MULTI/EXEC when it finishes (effects replication)",
+          "source": {
+            "title": "Scripting with Lua; Introduction to Eval Scripts (Valkey docs); src/script.c",
+            "url": "https://valkey.io/topics/eval-intro/",
+            "section": "Maximum execution time; Script replication"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/script.c, src/server.c, src/modules/lua/script_lua.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The restart after SHUTDOWN NOSAVE and the data since the last save are not modelled",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-lua-scripts-and-functions/ideas/list",
+          "location": "content.md > A zero threshold never lets anyone in; experiment 3; inside source",
+          "claim": "busy-reply-threshold 0 disables the mechanism (uninterrupted execution): scriptInterrupt returns SCRIPT_CONTINUE without processing events, so no other command, SCRIPT KILL included, is read",
+          "source": {
+            "title": "valkey.conf and src/script.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/script.c",
+            "section": "scriptInterrupt"
+          },
+          "sourceDate": "9.2.2 tag",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/script.c, src/server.c, src/modules/lua/script_lua.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-lua-scripts-and-functions/ideas/list",
+          "location": "content.md > The script cache is not part of the data; walkthrough changed-setting",
+          "claim": "The script cache is volatile, lost on restart, failover or SCRIPT FLUSH; EVALSHA then answers NOSCRIPT No matching script; since Valkey 8.0 at most 500 EVAL-cached scripts are kept, LRU; SCRIPT LOAD scripts are never evicted",
+          "source": {
+            "title": "Introduction to Eval Scripts (Valkey docs)",
+            "url": "https://valkey.io/topics/eval-intro/",
+            "section": "Script cache; Cache volatility; Script cache semantics"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/script.c, src/server.c, src/modules/lua/script_lua.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-lua-scripts-and-functions/ideas/list",
+          "location": "content.md > The script cache is not part of the data; inside function",
+          "claim": "Functions are part of the database, persisted to the AOF and replicated; libraries start with #!lua name=; server.register_function with flags such as no-writes; read-only scripts can always be killed and run on replicas",
+          "source": {
+            "title": "Introduction to Valkey Functions; Scripting with Lua (Valkey docs)",
+            "url": "https://valkey.io/topics/functions-intro/",
+            "section": "What are Valkey Functions; Function flags; Read-only scripts"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/script.c, src/server.c, src/modules/lua/script_lua.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-lua-scripts-and-functions/ideas/list",
+          "location": "realworld.json",
+          "claim": "GitHub moved its API rate limiter from shared Memcached to client-side sharded Redis clusters, one primary for writes and replicas for reads, with the storage logic in Lua scripts (RATE_SCRIPT, CHECK_SCRIPT) for atomicity; the reset wobble and the Remaining: 5000 rejections came from TTLs and replicas not expiring keys until told by the primary",
+          "source": {
+            "title": "How we scaled the GitHub API with a sharded, replicated rate limiter in Redis (GitHub Blog)",
+            "url": "https://github.blog/engineering/infrastructure/how-we-scaled-github-api-sharded-replicated-rate-limiter-redis/",
+            "section": "The proposed solution; The bugs; Fix 1; Fix 2; The final scripts"
+          },
+          "sourceDate": "2021-04-05, updated 2023-03-23",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/script.c, src/server.c, src/modules/lua/script_lua.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        }
+      ],
+      "changes": [
+        "Simulation: the shared toy model replaced by vkuLua.ts (script: rate-limit check, 8 s loop or runaway loop; busy-reply-threshold; script writes keys) with readouts BUSY errors, Silent wait for others, Others served again at, Script end, Server restarts, Recovery path, Script cache, Replica receives",
+        "Ideas, examples, inside views, explainers, quiz, hook, Try it (now 4 steps) and walkthroughs rewritten from the Valkey programmability, eval and functions docs, valkey.conf and src/script.c (9.2.2)",
+        "Real system: the made-up teaching page replaced by GitHub's API rate limiter on sharded Redis with Lua scripts, from GitHub's engineering blog"
+      ],
+      "limitations": [
+        "Other clients send 1000 commands a second, never time out, and each command in busy mode gets one BUSY error; the script run times (0.2 ms, 8 s, never) and the operator's 30 s are this example's",
+        "BUSY replies start exactly at busy-reply-threshold; the real check runs every 100000 Lua instructions",
+        "SCRIPT KILL takes effect at once; the restart after SHUTDOWN NOSAVE is not timed and the data written since the last save is not counted",
+        "Functions (FCALL, FUNCTION KILL) and EVALSHA reloading are described, not switched in the model"
+      ],
+      "note": "Rebuilt 2026-12-15: the shared toy replaced by vkuLua.ts: an 8 s Lua loop at busy-reply-threshold 5000 leaves other clients 5 s without a reply and then 3000 BUSY errors (6000 at 2 s); a runaway read-only loop is stopped by SCRIPT KILL at 35 s after 30000 BUSY errors; after one write SCRIPT KILL answers UNKILLABLE and only SHUTDOWN NOSAVE is left, emptying the script cache (NOSCRIPT); at threshold 0 nothing is read at all. Real system is GitHub's API rate limiter on sharded Redis with Lua scripts."
     },
     "redis-use-big-keys-and-slow-commands": {
       "title": "Big keys and slow commands",
