@@ -45605,24 +45605,274 @@
       "title": "Keys, TTLs and SCAN",
       "folder": "286-redis-use-keys-ttls-and-scan",
       "catalogue": "Tools / Valkey use",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific",
-        "template wording in content.md"
-      ],
+      "flags": [],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "claims": [
+        {
+          "route": "/learn/topic/redis-use-keys-ttls-and-scan/ideas/list",
+          "location": "old content.md > Cursor iteration",
+          "claim": "Old lesson: continue SCAN with the returned cursor until it returns zero; COUNT is a work hint rather than a page size; an empty intermediate page does not mean completion; deduplicate when duplicates matter",
+          "source": {
+            "title": "Valkey command: SCAN",
+            "url": "https://valkey.io/commands/scan/",
+            "section": "SCAN basic usage; Number of elements returned at every SCAN call; The COUNT option"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.io commands KEYS, SCAN, TTL, EXPIRE, SET; src/db.c; valkey.conf), Drupal Redis module 7.x-3.x and 8.x-1.11, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-keys-ttls-and-scan/ideas/list",
+          "location": "old content.md > Worked example; old experiments",
+          "claim": "Old lesson: three fixed pages a,b / b,c / empty with dedupe and expiry toggles; 'Processed live entries' 2 to 4. A toy, not a Valkey mechanism; kept only the documented duplicate guarantee",
+          "source": {
+            "title": "Valkey command: SCAN",
+            "url": "https://valkey.io/commands/scan/",
+            "section": "Scan guarantees"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.io commands KEYS, SCAN, TTL, EXPIRE, SET; src/db.c; valkey.conf), Drupal Redis module 7.x-3.x and 8.x-1.11, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The toy page contents were invented",
+          "verdict": "corrected: the toy pages are replaced by a model of KEYS, SCAN and TTLs; the duplicate guarantee is kept",
+          "confidence": "medium"
+        },
+        {
+          "route": "/learn/topic/redis-use-keys-ttls-and-scan/ideas/list",
+          "location": "old content.md > Operational decisions",
+          "claim": "Old lesson: avoid a production-wide blocking KEYS; a missing key and a key with no expiry have different TTL return values",
+          "source": {
+            "title": "Valkey command: TTL",
+            "url": "https://valkey.io/commands/ttl/",
+            "section": "Reply"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.io commands KEYS, SCAN, TTL, EXPIRE, SET; src/db.c; valkey.conf), Drupal Redis module 7.x-3.x and 8.x-1.11, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-keys-ttls-and-scan/ideas/list",
+          "location": "old content.md > Model boundaries; old realworld.json",
+          "claim": "Old lesson: template wording and a made-up real-system page ('Scope: Bounded teaching example')",
+          "source": {
+            "title": "Valkey command: SCAN",
+            "url": "https://valkey.io/commands/scan/",
+            "section": ""
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.io commands KEYS, SCAN, TTL, EXPIRE, SET; src/db.c; valkey.conf), Drupal Redis module 7.x-3.x and 8.x-1.11, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "corrected: replaced by the Drupal Redis module, from its own issue tracker and source",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-keys-ttls-and-scan/ideas/list",
+          "location": "content.md > KEYS walks every key in one command; experiment 1; explain bars",
+          "claim": "KEYS is O(N) in the number of keys in the database; an entry level laptop scans 1 million keys in 40 ms; may ruin performance on large databases; not for regular application code; ACL categories @dangerous @keyspace @read @slow",
+          "source": {
+            "title": "Valkey command: KEYS",
+            "url": "https://valkey.io/commands/keys/",
+            "section": "Complexity; ACL Categories; description"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.io commands KEYS, SCAN, TTL, EXPIRE, SET; src/db.c; valkey.conf), Drupal Redis module 7.x-3.x and 8.x-1.11, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The model takes the 40 ms per million keys as a linear 40 ns per key",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-keys-ttls-and-scan/ideas/list",
+          "location": "content.md > KEYS walks every key in one command",
+          "claim": "+@all -@dangerous removes the commands tagged dangerous from a user",
+          "source": {
+            "title": "Valkey ACL documentation",
+            "url": "https://valkey.io/topics/acl/",
+            "section": "Command categories example"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.io commands KEYS, SCAN, TTL, EXPIRE, SET; src/db.c; valkey.conf), Drupal Redis module 7.x-3.x and 8.x-1.11, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-keys-ttls-and-scan/ideas/list",
+          "location": "content.md > A script is one long command too; experiment 2; walkthrough changed-setting",
+          "claim": "busy-reply-threshold 5000 ms (alias lua-time-limit): past it the server replies to most commands with BUSY and allows only a handful such as SCRIPT KILL, FUNCTION KILL, SHUTDOWN NOSAVE; SCRIPT KILL cannot stop a script that has written",
+          "source": {
+            "title": "valkey.conf (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/valkey.conf",
+            "section": "NON-DETERMINISTIC LONG BLOCKING COMMANDS"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.io commands KEYS, SCAN, TTL, EXPIRE, SET; src/db.c; valkey.conf), Drupal Redis module 7.x-3.x and 8.x-1.11, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-keys-ttls-and-scan/ideas/list",
+          "location": "walkthrough baseline > 600000 DELs",
+          "claim": "The BUSY reply text: 'BUSY Valkey is busy running a script. You can only call SCRIPT KILL or SHUTDOWN NOSAVE.'",
+          "source": {
+            "title": "src/server.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/server.c",
+            "section": "createSharedObjectsForCompat"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.io commands KEYS, SCAN, TTL, EXPIRE, SET; src/db.c; valkey.conf), Drupal Redis module 7.x-3.x and 8.x-1.11, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-keys-ttls-and-scan/ideas/list",
+          "location": "content.md > SCAN walks the keyspace in pages; COUNT trades round trips for pauses",
+          "claim": "SCAN is O(1) per call and O(N) for a full iteration; iteration starts at cursor 0 and ends when the returned cursor is 0; default COUNT 10; COUNT is a hint; zero elements may be returned; MATCH and TYPE filter after retrieval; COUNT may change between calls",
+          "source": {
+            "title": "Valkey command: SCAN",
+            "url": "https://valkey.io/commands/scan/",
+            "section": "Complexity; SCAN basic usage; The COUNT option; The MATCH option"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.io commands KEYS, SCAN, TTL, EXPIRE, SET; src/db.c; valkey.conf), Drupal Redis module 7.x-3.x and 8.x-1.11, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-keys-ttls-and-scan/ideas/list",
+          "location": "content.md > SCAN walks the keyspace in pages; inside db view",
+          "claim": "DEFAULT_SCAN_COMMAND_COUNT 10; the scan loop runs while cursor && maxiterations-- && data.sampled < count with maxiterations = count * 10; keysScanCallback increments sampled before the TYPE and MATCH filters; expired keys met by SCAN are deleted via expireIfNeededWithDictIndex; keysCommand skips expired keys without deleting",
+          "source": {
+            "title": "src/db.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/db.c",
+            "section": "keysCommand; scanGenericCommandWithOptions; keysScanCallback"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.io commands KEYS, SCAN, TTL, EXPIRE, SET; src/db.c; valkey.conf), Drupal Redis module 7.x-3.x and 8.x-1.11, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The model takes one SCAN call to visit exactly COUNT keys",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-keys-ttls-and-scan/ideas/list",
+          "location": "content.md > A full SCAN is not a snapshot; explain grid",
+          "claim": "A full iteration returns every element present from start to end, never one absent the whole time, may return an element more than once; elements not constantly present may or may not be returned; termination is guaranteed only if the collection stays bounded; no server-side state",
+          "source": {
+            "title": "Valkey command: SCAN",
+            "url": "https://valkey.io/commands/scan/",
+            "section": "Scan guarantees; Guarantee of termination; Multiple parallel iterations"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.io commands KEYS, SCAN, TTL, EXPIRE, SET; src/db.c; valkey.conf), Drupal Redis module 7.x-3.x and 8.x-1.11, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-keys-ttls-and-scan/ideas/list",
+          "location": "content.md > A TTL lets old keys leave by themselves; inside cli view",
+          "claim": "TTL returns -2 for a missing key and -1 for a key without expire; PTTL the same in milliseconds; EXPIRE NX/XX/GT/LT; the timeout is cleared by DEL, SET, GETSET and *STORE, and by PERSIST; SET discards any previous TTL; KEEPTTL (since 6.0.0) retains it",
+          "source": {
+            "title": "Valkey commands: TTL, PTTL, EXPIRE, SET, PERSIST",
+            "url": "https://valkey.io/commands/expire/",
+            "section": "TTL Reply; EXPIRE description and Options; SET Options and history"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.io commands KEYS, SCAN, TTL, EXPIRE, SET; src/db.c; valkey.conf), Drupal Redis module 7.x-3.x and 8.x-1.11, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-keys-ttls-and-scan/ideas/list",
+          "location": "realworld.json; walkthrough baseline; content.md overview",
+          "claim": "Drupal Redis module issue #2851625 (opened 2017-02-10, v7.x-3.x-dev, needs review): KEYS used for cache wildcard deletions; 1.5M key instance; cache_menu flushes of 500K to 800K keys; freezes of 20 to 40 s; proposed SCAN/DEL loop inside the Lua script with COUNT default 100, effects replication (Redis 3.2+), warning about lua-time-limit 5 s and BUSY",
+          "source": {
+            "title": "Drupal Redis module issue #2851625",
+            "url": "https://git.drupalcode.org/project/redis/-/work_items/2851625",
+            "section": "Problem description; Solution; Implementation"
+          },
+          "sourceDate": "2017-02-10, updated 2026-11-03",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.io commands KEYS, SCAN, TTL, EXPIRE, SET; src/db.c; valkey.conf), Drupal Redis module 7.x-3.x and 8.x-1.11, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The issue comments need a login to read through the API; only the description was used",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-keys-ttls-and-scan/ideas/list",
+          "location": "realworld.json; walkthrough baseline artefact",
+          "claim": "7.x-3.x lib/Redis/Cache/Base.php: EVAL_DELETE_PREFIX runs redis.call('KEYS', ARGV[1]) then DEL for each key; @todo: improve lua scripts by using SCAN family commands",
+          "source": {
+            "title": "Drupal Redis module 7.x-3.x: lib/Redis/Cache/Base.php",
+            "url": "https://git.drupalcode.org/project/redis/-/blob/7.x-3.x/lib/Redis/Cache/Base.php",
+            "section": "EVAL_DELETE_PREFIX"
+          },
+          "sourceDate": "7.x-3.x branch as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.io commands KEYS, SCAN, TTL, EXPIRE, SET; src/db.c; valkey.conf), Drupal Redis module 7.x-3.x and 8.x-1.11, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-keys-ttls-and-scan/ideas/list",
+          "location": "realworld.json; experiment 4; walkthrough comparison",
+          "claim": "8.x-1.11 src/Cache/CacheBase.php: deleteAll() SETs _redis_last_delete_all to the current time in ms and entries created before it are treated as missing; LIFETIME_PERM_DEFAULT 31536000; README: one year TTL for permanent items, an expiration on every cache item except tag invalidations and queues, volatile-lfu recommended",
+          "source": {
+            "title": "Drupal Redis module 8.x-1.11: src/Cache/CacheBase.php and README",
+            "url": "https://git.drupalcode.org/project/redis/-/blob/8.x-1.11/src/Cache/CacheBase.php",
+            "section": "deleteAll; getLastDeleteAll; LIFETIME_PERM_DEFAULT; README Expiration of cache items, Eviction policy"
+          },
+          "sourceDate": "8.x-1.11 tag (2025-11-09)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.io commands KEYS, SCAN, TTL, EXPIRE, SET; src/db.c; valkey.conf), Drupal Redis module 7.x-3.x and 8.x-1.11, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        }
+      ],
+      "changes": [
+        "Simulation: the shared three-page SCAN toy replaced by vkuScan.ts (how the bin is cleared: KEYS and DEL in a Lua script, a SCAN loop in a Lua script, a SCAN loop in the app, or a delete-all timestamp; keys in the instance; SCAN COUNT) with readouts Longest block, Worst wait for a read, Busy error window, Calls to Valkey, Time to clear the bin, Keys visited, Matching keys, Stale entries left, TTL of a stale entry",
+        "Ideas, Try it (now 4 steps), examples, explainers, hook, quiz, inside views (valkey-cli TTL and SCAN session, db.c sketch, redis-py SCAN loop) and walkthroughs rewritten from the Valkey KEYS, SCAN, TTL, EXPIRE and SET pages, src/db.c and valkey.conf at 9.2.2",
+        "Real system: the made-up page replaced by the Drupal Redis module, from its issue #2851625, its 7.x-3.x and 8.x-1.11 source and its README",
+        "Template sections (Model boundaries, Inspect the operation, Model limits) removed"
+      ],
+      "limitations": [
+        "Visiting a key costs 40 ns (the KEYS page's laptop figure taken as linear); deleting a key costs 10 microseconds, in a script or from the app; a round trip takes 0.2 ms; 40% of keys match the prefix: all this example's figures, not measurements",
+        "A SCAN call visits exactly COUNT keys and the app sends one DEL per page; no other writes happen during the walk",
+        "Other clients' reads are taken to wait for the whole command or script in front of them, and to get BUSY from busy-reply-threshold onwards; I/O threads and the reply transfer are not modelled",
+        "The Drupal report's 20 to 40 s freezes come from its own 2017 Redis server; the model does not try to reproduce them",
+        "Expiry of stale entries and eviction under maxmemory-policy are described, not modelled"
+      ],
+      "note": "Rebuilt 2026-12-15: the three-page SCAN toy replaced by vkuScan.ts: clearing a 600000 key cache bin from 1.5 million keys with KEYS and DEL in one Lua script blocks Valkey for 6060 ms (BUSY replies after busy-reply-threshold 5000 ms for 1060 ms), a SCAN loop inside the same script blocks just as long, the same loop from the app pauses at most 0.404 ms at COUNT 100 (30000 calls, 12.06 s; COUNT 10 gives 66.06 s, COUNT 10000 40.4 ms pauses), and a delete-all timestamp walks nothing but leaves 600000 entries to expire by TTL. Real system is the Drupal Redis module, from issue #2851625 and its 7.x-3.x and 8.x-1.11 source."
     },
     "redis-use-sessions-in-redis": {
       "title": "Sessions in Redis",

@@ -6015,24 +6015,30 @@
     "hint": "How many seconds of entries does the stream keep, and when does c1 claim?"
   },
   "redis-use-keys-ttls-and-scan": {
-    "prompt": "Predict the reading for “Processed live entries” at these settings.",
+    "prompt": "Predict the reading for “Longest block” at these settings.",
     "inputs": [
       [
-        "Deduplicate the returned keys",
-        "Off"
+        "How the bin is cleared",
+        "SCAN loop in the app"
       ],
       [
-        "Key c is expired when read",
-        "On"
+        "Keys in the instance",
+        "1.5 million"
+      ],
+      [
+        "SCAN COUNT",
+        "1000"
       ]
     ],
-    "format": "Enter the numerical reading.",
-    "answer": "3",
-    "explain": "The default setup reads 3. With the change to Deduplicate the returned keys and Key c is expired when read, the modeled reading is 3. Continue SCAN with the returned cursor until it returns zero.",
+    "format": "Enter the time in milliseconds.",
+    "answer": "4.04",
+    "explain": "With the loop in the app each command is one page. A SCAN with COUNT 1000 visits 1000 keys at 40 ns each, 0.04 ms, and the DEL that follows removes the 400 that match at 10 microseconds each, 4 ms. The longest pause any other client sees is 4.04 ms; the bin takes 3000 calls and 6.66 s.",
     "setup": {
-      "dedupe": false,
-      "expire": true
-    }
+      "walk": "scan-app",
+      "keys": 1.5,
+      "count": "1000"
+    },
+    "hint": "Only one page runs at a time. How many keys does one SCAN visit, and how many of them does its DEL remove?"
   },
   "redis-use-sessions-in-redis": {
     "prompt": "Predict the reading for “Users logged out” at these settings.",

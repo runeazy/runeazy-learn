@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vkscanOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuScan'
 import { vkbigOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuBigKeys'
 import { vkluaOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuLua'
 import { vkwatchOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuWatch'
@@ -267,6 +268,23 @@ describe('Redis and Valkey learning examples', () => {
     expect(vkbigOutcome({ ...base, command: 'hgetall' })).toMatchObject({ blockedMs: 500, slow: 1, largeReply: 1, replyMb: 40, freedBg: 0, keyLeft: true })
     // the slow log threshold is 10000 us: 100 thousand fields with DEL off is 100000 us, logged
     expect(vkbigOutcome({ ...base, lazy: false, fields: 100 })).toMatchObject({ execUs: 100000, slow: 1 })
+  })
+  it('blocks every client for the whole KEYS or SCAN script and pauses only one page at a time from the app (valkey.io KEYS and SCAN, db.c and valkey.conf 9.2.2, Drupal Redis module)', () => {
+    const base = { walk: 'keys-eval', keys: 1.5, count: 100 } as const
+    // KEYS walks 1.5M keys in 60 ms, the 600000 DELs take 6000 ms, all in one script; BUSY after busy-reply-threshold 5000 ms
+    expect(vkscanOutcome(base)).toMatchObject({ matched: 600000, visited: 1500000, blockMs: 6060, calls: 1, waitMs: 5000, busy: true, busyMs: 1060, stale: 0 })
+    // a SCAN loop inside the same script blocks exactly as long
+    expect(vkscanOutcome({ ...base, walk: 'scan-eval' })).toMatchObject({ blockMs: 6060, calls: 1, busyMs: 1060 })
+    // the loop in the app: one SCAN and one DEL per page of COUNT keys
+    expect(vkscanOutcome({ ...base, walk: 'scan-app' })).toMatchObject({ blockMs: 0.404, calls: 30000, clearS: 12.06, busy: false, waitMs: 0.404 })
+    expect(vkscanOutcome({ ...base, walk: 'scan-app', count: 10 })).toMatchObject({ blockMs: 0.04, calls: 300000, clearS: 66.06 })
+    expect(vkscanOutcome({ ...base, walk: 'scan-app', count: 1000 })).toMatchObject({ blockMs: 4.04, calls: 3000, clearS: 6.66 })
+    expect(vkscanOutcome({ ...base, walk: 'scan-app', count: 10000 })).toMatchObject({ blockMs: 40.4, calls: 300, clearS: 6.12 })
+    // no walk: one SET of a timestamp; the old entries stay with a TTL of up to a year
+    expect(vkscanOutcome({ ...base, walk: 'timestamp' })).toMatchObject({ visited: 0, calls: 1, stale: 600000, staleTtl: 31536000, busy: false })
+    // smaller and bigger instances
+    expect(vkscanOutcome({ ...base, keys: 0.5 })).toMatchObject({ blockMs: 2020, busy: false, waitMs: 2020 })
+    expect(vkscanOutcome({ ...base, keys: 10 })).toMatchObject({ blockMs: 40400, busyMs: 35400, clearS: 40.4 })
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!
