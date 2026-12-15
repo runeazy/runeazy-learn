@@ -6223,25 +6223,30 @@
     "hint": "Which thread frees the fields when lazy freeing is off, and how long does each one take?"
   },
   "redis-use-maxmemory-and-eviction-policies": {
-    "prompt": "Predict the reading for “Admitted new values” at these settings.",
+    "prompt": "Predict the reading for “OOM errors” at these settings.",
     "inputs": [
       [
-        "Memory policy",
-        "noeviction"
+        "maxmemory-policy",
+        "volatile-ttl"
       ],
       [
-        "Resident b has an expiry",
-        "Off"
+        "Share of keys with a TTL",
+        "20%"
+      ],
+      [
+        "New keys a second",
+        "500/s"
       ]
     ],
-    "format": "Enter the numerical reading.",
-    "answer": "0",
-    "explain": "The default setup reads 1. With the change to Memory policy, the modeled reading is 0. Victim eligibility comes before victim ranking.",
+    "format": "Enter the number of writes refused in the minute.",
+    "answer": "5000",
+    "explain": "Only the 20000 keys with a TTL may be evicted. Each new key without a TTL, 80% of 500 a second, uses one up, so they last 20000 / 400 = 50 s. The last 10 s of writes, 5000, find nothing eligible and get the OOM error. volatile-ttl changes which key goes first, not how many may go.",
     "setup": {
-      "policy": "noeviction",
-      "ttl": false
+      "policy": "volatile-ttl",
+      "ttl": 20,
+      "rate": 500
     },
-    "hint": "Read the active policy before considering a victim’s TTL. Does that policy allow a victim to be evicted?"
+    "hint": "How fast does the pool of keys with a TTL shrink, and when is it empty?"
   },
   "redis-use-choosing-rdb-aof-or-both": {
     "prompt": "Predict the reading for “Recovered write prefix” at these settings.",

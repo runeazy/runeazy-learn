@@ -47670,24 +47670,192 @@
       "title": "maxmemory and eviction policies",
       "folder": "294-redis-use-maxmemory-and-eviction-policies",
       "catalogue": "Tools / Valkey use",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific",
-        "template wording in content.md"
-      ],
+      "flags": [],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "claims": [
+        {
+          "route": "/learn/topic/redis-use-maxmemory-and-eviction-policies/ideas/list",
+          "location": "old content.md > Victim eligibility (audit)",
+          "claim": "A volatile policy cannot reclaim a key without an expire, and volatile-ttl has no candidate when no key expires; noeviction rejects memory-growing writes",
+          "source": {
+            "title": "Key eviction (Valkey docs)",
+            "url": "https://valkey.io/topics/lru-cache/",
+            "section": "Eviction policies"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/evict.c, src/server.c, src/config.c, src/commands/*.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The old lesson stated this correctly but showed it with a two-key toy and a made-up real-system page; kept and rebuilt",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-maxmemory-and-eviction-policies/ideas/list",
+          "location": "old realworld.json (audit)",
+          "claim": "Real system 'Valkey: maxmemory and eviction policies' with facts 'Bounded teaching example' and 'Linked primary reference'",
+          "source": {
+            "title": "Key eviction (Valkey docs)",
+            "url": "https://valkey.io/topics/lru-cache/",
+            "section": "whole page"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/evict.c, src/server.c, src/config.c, src/commands/*.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "No real system was described; replaced by Amazon ElastiCache's documented defaults",
+          "verdict": "corrected: the made-up page is replaced by Amazon ElastiCache, a documented real system",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-maxmemory-and-eviction-policies/ideas/list",
+          "location": "content.md > noeviction refuses writes that need memory; experiment 1; quiz 1",
+          "claim": "maxmemory-policy noeviction is the default; at the limit the server returns errors to commands that would use more memory, like SET and LPUSH, and keeps answering read-only commands like GET",
+          "source": {
+            "title": "valkey.conf (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/valkey.conf",
+            "section": "MEMORY MANAGEMENT"
+          },
+          "sourceDate": "9.2.2 tag",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/evict.c, src/server.c, src/config.c, src/commands/*.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-maxmemory-and-eviction-policies/ideas/list",
+          "location": "content.md > noeviction refuses writes that need memory; inside evict",
+          "claim": "processCommand rejects a DENYOOM command with '-OOM command not allowed when used memory > 'maxmemory'.' when performEvictions returns EVICT_FAIL; SET, HSET, LPUSH are DENYOOM and GET, DEL, EXPIRE are not",
+          "source": {
+            "title": "src/server.c and src/commands/*.json (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/server.c",
+            "section": "processCommand; shared.oomerr; command_flags"
+          },
+          "sourceDate": "9.2.2 tag",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/evict.c, src/server.c, src/config.c, src/commands/*.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-maxmemory-and-eviction-policies/ideas/list",
+          "location": "content.md > Volatile policies only see keys with a TTL; explain grid; inside evict",
+          "claim": "performEvictions fails at once under noeviction; LRU, LFU and volatile-ttl fill the eviction pool (EVPOOL_SIZE 16) from db->keys under allkeys policies and db->expires otherwise; with no keys there the result is EVICT_FAIL",
+          "source": {
+            "title": "src/evict.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/evict.c",
+            "section": "performEvictions, evictionPoolPopulate"
+          },
+          "sourceDate": "9.2.2 tag",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/evict.c, src/server.c, src/config.c, src/commands/*.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-maxmemory-and-eviction-policies/ideas/list",
+          "location": "content.md > An empty pool acts like noeviction; experiment 0",
+          "claim": "volatile-lru, volatile-lfu, volatile-random and volatile-ttl behave like noeviction if no key matches; volatile policies are mainly useful for one instance with a cache and persistent keys, though two instances are usually better",
+          "source": {
+            "title": "Key eviction (Valkey docs)",
+            "url": "https://valkey.io/topics/lru-cache/",
+            "section": "Eviction policies"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/evict.c, src/server.c, src/config.c, src/commands/*.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The drain arithmetic (pool / (rate x share without TTL)) is this example's, from equal key sizes and no expiry inside the minute",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-maxmemory-and-eviction-policies/ideas/list",
+          "location": "content.md > The victim order does not change the pool",
+          "claim": "LRU, LFU and volatile-ttl are approximated by sampling; maxmemory-samples 5 by default, at most 64; volatile-ttl removes the key with the nearest expire",
+          "source": {
+            "title": "valkey.conf (Valkey 9.2.2) and src/config.c",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/valkey.conf",
+            "section": "MEMORY MANAGEMENT; createIntConfig maxmemory-samples 1..64 default 5"
+          },
+          "sourceDate": "9.2.2 tag",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/evict.c, src/server.c, src/config.c, src/commands/*.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-maxmemory-and-eviction-policies/ideas/list",
+          "location": "content.md > Count the keys with a TTL first; explain sequence",
+          "claim": "INFO keyspace prints dbN:keys=..,expires=..; INFO stats has evicted_keys; INFO errorstats has errorstat_<prefix>:count",
+          "source": {
+            "title": "INFO (Valkey docs)",
+            "url": "https://valkey.io/commands/info/",
+            "section": "stats, errorstats, keyspace"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/evict.c, src/server.c, src/config.c, src/commands/*.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "errorstat_OOM follows the documented rule that the prefix is the first word of the error; 9.2.2 server.c adds avg_ttl and keys_with_volatile_items to the keyspace line",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-maxmemory-and-eviction-policies/ideas/list",
+          "location": "realworld.json; content.md > Count the keys with a TTL first",
+          "claim": "ElastiCache's parameter tables list maxmemory-policy default volatile-lru; with no key that has a TTL a full node returns the OOM error; AWS's fixes are a TTL (with volatile-ttl), another policy, DEL or a larger node, the last two temporary",
+          "source": {
+            "title": "How do I resolve the OOM command not allowed error for an ElastiCache for Redis self-designed cluster node? (AWS re:Post) and Engine specific parameters (Amazon ElastiCache)",
+            "url": "https://repost.aws/knowledge-center/oom-command-not-allowed-redis",
+            "section": "Short description; Resolution; Parameters changed in Redis OSS 4.0.10; distributed KV caching"
+          },
+          "sourceDate": "re:Post article 'Updated 3 years ago'; docs page fetched 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/evict.c, src/server.c, src/config.c, src/commands/*.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-maxmemory-and-eviction-policies/ideas/list",
+          "location": "realworld.json walk step 2",
+          "claim": "reserved-memory-percent defaults to 25%; maxmemory is advertised memory minus the reserve; 13.5 GB with 25% gives about 10.1 GB",
+          "source": {
+            "title": "Managing reserved memory for Valkey and Redis OSS (Amazon ElastiCache)",
+            "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/redis-memory-management.html",
+            "section": "top of page"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/evict.c, src/server.c, src/config.c, src/commands/*.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        }
+      ],
+      "changes": [
+        "Simulation: the shared two-key toy replaced by vkuEviction.ts (maxmemory-policy volatile-lru, volatile-ttl, allkeys-lru or noeviction; share of keys with a TTL; new keys a second) with readouts OOM errors, Writes accepted, Keys evicted, First OOM error at, Keys with a TTL, Evictable keys left, Carts evicted",
+        "Ideas, examples, Try it (now 4 steps), inside views, explainers, quiz, hook and walkthroughs rewritten from the Valkey key eviction docs, INFO docs, valkey.conf and src/evict.c, src/server.c (9.2.2); template sections removed",
+        "Real system: the made-up 'bounded teaching example' page replaced by Amazon ElastiCache's default parameter groups (volatile-lru, reserved-memory-percent 25) and AWS's OOM knowledge center article"
+      ],
+      "limitations": [
+        "Every key is the same size and every write creates a new key, so each write needs exactly one eviction; no key expires inside the one-minute window",
+        "Old pages and carts are taken as equally cold, so allkeys-lru evicts them in proportion to their share; real LRU depends on access times",
+        "Sampling, the eviction pool, maxmemory-eviction-tenacity and lazyfree are described, not modelled: the model counts which keys are eligible only, so volatile-lru and volatile-ttl give the same counts",
+        "100000 keys, 1000 writes a second and the shop's pages and carts are this example's; mem_not_counted_for_evict and replication buffers are left out (lesson 276 covers them)"
+      ],
+      "note": "Rebuilt 2026-12-15: the two-key toy replaced by vkuEviction.ts. On a full node volatile policies evict only keys with a TTL (db->expires) and behave like noeviction once those run out: at 20% TTL keys and 1000 writes a second they last 25 s and 35000 of 60000 writes get the OOM error; noeviction refuses all 60000; allkeys-lru refuses none but evicts 48000 carts; 50% TTL keys last the minute. Real system is Amazon ElastiCache's default volatile-lru parameter groups and AWS's OOM article."
     },
     "redis-use-choosing-rdb-aof-or-both": {
       "title": "Choosing RDB, AOF or both",

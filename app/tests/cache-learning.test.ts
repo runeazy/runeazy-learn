@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vkevictOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuEviction'
 import { vkscanOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuScan'
 import { vkbigOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuBigKeys'
 import { vkluaOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuLua'
@@ -285,6 +286,22 @@ describe('Redis and Valkey learning examples', () => {
     // smaller and bigger instances
     expect(vkscanOutcome({ ...base, keys: 0.5 })).toMatchObject({ blockMs: 2020, busy: false, waitMs: 2020 })
     expect(vkscanOutcome({ ...base, keys: 10 })).toMatchObject({ blockMs: 40400, busyMs: 35400, clearS: 40.4 })
+  })
+  it('evicts only keys with a TTL under volatile policies and fails like noeviction once they run out (Valkey key eviction)', () => {
+    const base = { policy: 'volatile-lru', ttlPct: 20, rate: 1000 } as const
+    // 20000 keys with a TTL drain at 800 a second: empty at 25 s, then every write is refused
+    expect(vkevictOutcome(base)).toMatchObject({ writes: 60000, accepted: 25000, oom: 35000, oomAt: 25, evicted: 25000, cartsLost: 0, poolLeft: 0 })
+    expect(vkevictOutcome({ ...base, policy: 'volatile-ttl' })).toMatchObject({ oom: 35000, oomAt: 25 })
+    // noeviction evicts nothing; volatile with no TTL keys behaves the same
+    expect(vkevictOutcome({ ...base, policy: 'noeviction' })).toMatchObject({ oom: 60000, oomAt: 0, evicted: 0 })
+    expect(vkevictOutcome({ ...base, ttlPct: 0 })).toMatchObject({ oom: 60000, oomAt: 0, evicted: 0 })
+    // allkeys-lru never refuses but evicts carts in proportion
+    expect(vkevictOutcome({ ...base, policy: 'allkeys-lru' })).toMatchObject({ oom: 0, oomAt: null, evicted: 60000, cartsLost: 48000 })
+    // more TTLs: 50000 keys drain at 500 a second, 100 s, longer than the minute
+    expect(vkevictOutcome({ ...base, ttlPct: 50 })).toMatchObject({ oom: 0, oomAt: null, cartsLost: 0, poolLeft: 20000 })
+    // the rate changes when the pool empties, not how many writes it takes
+    expect(vkevictOutcome({ ...base, rate: 1600 })).toMatchObject({ accepted: 25000, oomAt: 15.6 })
+    expect(vkevictOutcome({ policy: 'volatile-ttl', ttlPct: 20, rate: 500 })).toMatchObject({ oom: 5000, oomAt: 50 })
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!

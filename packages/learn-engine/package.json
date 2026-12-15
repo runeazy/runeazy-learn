@@ -386,6 +386,7 @@
     "./sim/scenarios/vkcUpgrade": "./src/sim/scenarios/vkcUpgrade.ts",
     "./sim/scenarios/vkuBigKeys": "./src/sim/scenarios/vkuBigKeys.ts",
     "./sim/scenarios/vkuCollections": "./src/sim/scenarios/vkuCollections.ts",
+    "./sim/scenarios/vkuEviction": "./src/sim/scenarios/vkuEviction.ts",
     "./sim/scenarios/vkuLocks": "./src/sim/scenarios/vkuLocks.ts",
     "./sim/scenarios/vkuLua": "./src/sim/scenarios/vkuLua.ts",
     "./sim/scenarios/vkuMessaging": "./src/sim/scenarios/vkuMessaging.ts",
