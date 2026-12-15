@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vkmaofOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiManifest'
 import { vkaofOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiAof'
 import { vkforkOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiFork'
 import { vkarenaOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiFragmentation'
@@ -609,6 +610,22 @@ describe('Redis and Valkey learning examples', () => {
     // the rewrite percentage: 200 rewrites once an hour at 1080 MB; 0 never rewrites
     expect(vkaofOutcome({ ...base, pct: 200 })).toMatchObject({ rewrites: 1, aofWorst: 1080, replay: 7200000 })
     expect(vkaofOutcome({ ...base, pct: 0 })).toMatchObject({ rewrites: 0, rewriteEvery: null, aofWorst: 17640, replay: 172800000 })
+  })
+  it('swaps the AOF manifest atomically, loads only the files it names and truncates only the last one (Valkey 9.2.2 aof.c)', () => {
+    const base = { cut: 'none', fails: 0, truncated: true } as const
+    // the rewrite finishes: the manifest, BASE 2 and INCR 2; BASE 1 and INCR 1 were history and are deleted
+    expect(vkmaofOutcome(base)).toMatchObject({ open: 2, filesInDir: 3, incrListed: 1, history: 0, loaded: 2, starts: true, torn: false })
+    // a power cut while the child writes: the old manifest names BASE 1, INCR 1 and INCR 2; the torn tail is truncated
+    expect(vkmaofOutcome({ ...base, cut: 'child' })).toMatchObject({ filesInDir: 4, incrListed: 2, loaded: 3, starts: true, orphan: true, newBase: null })
+    // aof-load-truncated no: a short read at the end of the last file stops the start
+    expect(vkmaofOutcome({ ...base, cut: 'child', truncated: false })).toMatchObject({ loaded: 0, starts: false, filesAfter: 4 })
+    // a cut just after the swap: history files still on disk, skipped by loading, deleted at start
+    expect(vkmaofOutcome({ ...base, cut: 'swap' })).toMatchObject({ filesInDir: 5, history: 2, loaded: 2, filesAfter: 3 })
+    expect(vkmaofOutcome({ ...base, cut: 'swap', fails: 2 })).toMatchObject({ open: 4, filesInDir: 7, history: 4 })
+    // each failed rewrite keeps its INCR file; after 3 in a row automatic retries wait 1, 2, 4 ... minutes, at most 60
+    expect(vkmaofOutcome({ ...base, cut: 'child', fails: 4 })).toMatchObject({ open: 6, incrListed: 6, filesInDir: 8, loaded: 7, delay: 2 })
+    expect([0, 2, 3, 4, 5, 6].map((fails) => vkmaofOutcome({ ...base, fails }).delay)).toEqual([0, 0, 1, 2, 4, 8])
+    expect(vkmaofOutcome({ ...base, fails: 12 }).delay).toBe(60)
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!

@@ -52048,24 +52048,241 @@
       "title": "Multi-part AOF",
       "folder": "313-redis-inside-multi-part-aof",
       "catalogue": "Tools / Valkey inside",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific, source pinned to Valkey 8.0.0",
-        "template wording in content.md"
-      ],
+      "flags": [],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "claims": [
+        {
+          "route": "/learn/topic/redis-inside-multi-part-aof/ideas/list",
+          "location": "old content.md > Manifest membership; old experiments 1 to 3",
+          "claim": "Old claim, audited: replay only the files the manifest names, in order; an unreferenced file is ignored; a missing referenced file makes recovery fail. Verdict: correct in substance (loadAppendOnlyFiles fails with AOF_FAILED when a listed file is missing), but taught with a made-up x=1/x=99 toy, an 'inject replay of an orphan' fault Valkey cannot do, and a 0 reading that meant failure; replaced",
+          "source": {
+            "title": "src/aof.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/aof.c",
+            "section": "loadAppendOnlyFiles; getBaseAndIncrAppendOnlyFilesSize"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/aof.c, src/server.c, src/config.c, src/valkey-check-aof.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The old lesson's x=99 orphan replay is not a Valkey behaviour and was removed",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-multi-part-aof/ideas/list",
+          "location": "old content.md > Sources and Version scope",
+          "claim": "Old claim, audited: the source is pinned to Valkey 8.0.0 src/aof.c. Verdict: outdated; the newest stable tag is 9.2.2, whose aof.c has the same manifest design; sources now cite 9.2.2",
+          "source": {
+            "title": "src/aof.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/aof.c",
+            "section": "whole file"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/aof.c, src/server.c, src/config.c, src/valkey-check-aof.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-multi-part-aof/ideas/list",
+          "location": "content.md > One base file and ordered incr files; explain tree; inside directory",
+          "claim": "Multi part AOF: at most one base file (RDB or AOF format snapshot from the last rewrite) and one or more incremental files in a separate directory, tracked by a manifest",
+          "source": {
+            "title": "Persistence (Valkey docs)",
+            "url": "https://valkey.io/topics/persistence/",
+            "section": "Append-only file; Log rewriting"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/aof.c, src/server.c, src/config.c, src/valkey-check-aof.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-multi-part-aof/ideas/list",
+          "location": "content.md > One base file and ordered incr files; scene; config",
+          "claim": "appendfilename \"appendonly.aof\", appenddirname \"appendonlydir\", names appendonly.aof.1.base.rdb, appendonly.aof.1.incr.aof, appendonly.aof.manifest; aof-use-rdb-preamble yes; aof-load-truncated yes; auto-aof-rewrite-percentage 100; auto-aof-rewrite-min-size 64mb (also the config.c defaults)",
+          "source": {
+            "title": "valkey.conf (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/valkey.conf",
+            "section": "APPEND ONLY MODE"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/aof.c, src/server.c, src/config.c, src/valkey-check-aof.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-multi-part-aof/ideas/list",
+          "location": "content.md > One base file and ordered incr files; walkthrough baseline; config files",
+          "claim": "Manifest lines are 'file <name> seq <n> type <b|h|i>'; the BASE line first, then HISTORY, then INCR; BASE names <appendfilename>.<seq>.base.rdb with the RDB preamble, INCR names <appendfilename>.<seq>.incr.aof",
+          "source": {
+            "title": "src/aof.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/aof.c",
+            "section": "getAofManifestAsString; aofInfoFormat; getNewBaseFileNameAndMarkPreAsHistory; getNewIncrAofName"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/aof.c, src/server.c, src/config.c, src/valkey-check-aof.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-multi-part-aof/ideas/list",
+          "location": "content.md > A rewrite starts with a new incr file; explain sequence; learn",
+          "claim": "Before forking, rewriteAppendOnlyFileBackground calls openNewIncrAofForAppend, which opens the next INCR file and persists the manifest; the child writes temp-rewriteaof-bg-<pid>.aof in the working directory; the automatic rewrite runs on growth >= auto-aof-rewrite-percentage above auto-aof-rewrite-min-size",
+          "source": {
+            "title": "src/aof.c and src/server.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/aof.c",
+            "section": "openNewIncrAofForAppend; rewriteAppendOnlyFileBackground; serverCron AOF rewrite trigger"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/aof.c, src/server.c, src/config.c, src/valkey-check-aof.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-multi-part-aof/ideas/list",
+          "location": "content.md > A rewrite starts with a new incr file; realworld",
+          "claim": "Redis 7.0 removed the AOF rewrite buffer (and the aof_rewrite_buffer_length INFO field); before it, writes during a rewrite were buffered in memory, drained with a freeze at the end and written to both the old and new files",
+          "source": {
+            "title": "Implement Multi Part AOF mechanism to avoid AOFRW overheads (redis/redis PR 9788)",
+            "url": "https://github.com/redis/redis/pull/9788",
+            "section": "PR description"
+          },
+          "sourceDate": "merged 2022-01-03",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/aof.c, src/server.c, src/config.c, src/valkey-check-aof.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Inherited by Valkey from Redis 7.2.4",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-multi-part-aof/ideas/list",
+          "location": "content.md > The manifest swap commits the rewrite; experiment 2; explain grid; inside swap",
+          "claim": "writeAofManifestFile writes temp-appendonly.aof.manifest, fsyncs it, renames it over appendonly.aof.manifest and fsyncs the directory; backgroundRewriteDoneHandler renames the temp file to the new BASE, marks the old BASE and all INCR files but the open one as HISTORY and persists the manifest; on failure the old manifest stays and the old files plus the new INCR file are the complete dataset",
+          "source": {
+            "title": "src/aof.c (Valkey 9.2.2) and Persistence (Valkey docs)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/aof.c",
+            "section": "writeAofManifestFile; backgroundRewriteDoneHandler; markRewrittenIncrAofAsHistory; Persistence > How it works"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/aof.c, src/server.c, src/config.c, src/valkey-check-aof.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The model takes a power cut to tear exactly the last write and keep everything before it",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-multi-part-aof/ideas/list",
+          "location": "content.md > Old files become history and are deleted; experiment 1; hook",
+          "claim": "aofDelHistoryFiles unlinks HISTORY files in a background thread (bg_unlink) and persists the manifest again, after a successful rewrite and also at server start; the hidden config aof-disable-auto-gc (default no) keeps them",
+          "source": {
+            "title": "src/aof.c, src/server.c and src/config.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/aof.c",
+            "section": "aofDelHistoryFiles; main() start sequence; aof-disable-auto-gc HIDDEN_CONFIG"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/aof.c, src/server.c, src/config.c, src/valkey-check-aof.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-multi-part-aof/ideas/list",
+          "location": "content.md > Loading follows the manifest; experiment 3; inside load; quiz 1",
+          "claim": "loadAppendOnlyFiles loads the BASE then each INCR in manifest order, never HISTORY; a listed file missing is fatal; a truncated file is accepted only as the last file (Fatal error: the truncated file is not the last file); with aof-load-truncated no a short read logs Unexpected end of file and the server exits; valkey-check-aof --fix takes the manifest and truncates only the last file",
+          "source": {
+            "title": "src/aof.c and src/valkey-check-aof.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/aof.c",
+            "section": "loadAppendOnlyFiles; loadSingleAppendOnlyFile; loadDataFromDisk exit(1); checkMultiPartAof"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/aof.c, src/server.c, src/config.c, src/valkey-check-aof.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-multi-part-aof/ideas/list",
+          "location": "content.md > Failed rewrites pile up incr files; experiment 4; explain grid",
+          "claim": "A failed rewrite keeps the INCR file it opened; aofRewriteLimited delays automatic rewrites after AOF_REWRITE_LIMIT_THRESHOLD (3) consecutive failures by 1, 2, 4 ... minutes, at most AOF_REWRITE_LIMIT_MAX_MINUTES (60); BGREWRITEAOF is not limited and runs at once (it resets stat_aofrw_consecutive_failures only when it has to schedule the rewrite); a successful rewrite resets the count; INFO shows aof_rewrites_consecutive_failures",
+          "source": {
+            "title": "src/aof.c and src/server.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/aof.c",
+            "section": "aofRewriteLimited; bgrewriteaofCommand; backgroundRewriteDoneHandler; genValkeyInfoString persistence"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/aof.c, src/server.c, src/config.c, src/valkey-check-aof.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-multi-part-aof/ideas/list",
+          "location": "walkthrough comparison > Backing up the directory",
+          "claim": "Back up AOF by copying appenddirname with automatic rewrites off (auto-aof-rewrite-percentage 0) and aof_rewrite_in_progress 0; hard links shorten the pause because Valkey only appends to files there or replaces them",
+          "source": {
+            "title": "Persistence (Valkey docs)",
+            "url": "https://valkey.io/topics/persistence/",
+            "section": "Backing up AOF persistence"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/aof.c, src/server.c, src/config.c, src/valkey-check-aof.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-multi-part-aof/ideas/list",
+          "location": "realworld.json",
+          "claim": "The design came from redis/redis PR 9539 (ping-pong proposal, September 2021, chenyang8094) and PR 9788 (merged 3 January 2022), listed in the Redis 7.0 release notes (7.0 RC1 released 31 January 2022); Valkey 7.2.4 is based off OSS Redis 7.2.4",
+          "source": {
+            "title": "A new AOF persistence mechanism (redis/redis PR 9539); Redis 7.0 release notes; Valkey 7.2 release notes",
+            "url": "https://github.com/redis/redis/pull/9539",
+            "section": "PR description and review comments of 2021-11-03 to 2021-11-10; 00-RELEASENOTES"
+          },
+          "sourceDate": "2021-09-23 to 2022-01-31",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/aof.c, src/server.c, src/config.c, src/valkey-check-aof.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        }
+      ],
+      "changes": [
+        "Simulation: the shared manifest toy (x=2/x=99/0 readings) replaced by vkiManifest.ts (Power cut: none, while the child writes, just after the manifest swap; failed rewrites before 0 to 6; aof-load-truncated) with readouts Files in appendonlydir, INCR files in manifest, History files, Manifest lists, Files loaded on restart, Restart, Files after restart, Retry delay",
+        "Ideas, examples, inside views (shell session, backgroundRewriteDoneHandler, loadAppendOnlyFiles), explainers, quiz, hook, Try it (now 4 steps) and walkthroughs rewritten from the Valkey persistence docs, valkey.conf and src/aof.c at 9.2.2; template sections (Model boundaries, Inspect the operation, Version scope, Model limits) removed",
+        "Real system: the made-up 'Valkey, bounded teaching example' page replaced by the Redis project's Multi Part AOF design, from redis/redis PRs 9539 and 9788 and the Redis 7.0 release notes",
+        "Source pin moved from Valkey 8.0.0 to the 9.2.2 tag"
+      ],
+      "limitations": [
+        "A power cut always tears exactly the last write in the open INCR file and everything before it is on disk; how much a power cut loses under appendfsync is lesson 312's subject and is not modelled",
+        "A failed rewrite fails before its temp file is renamed and leaves only its INCR file; file sizes, rewrite duration, COW memory and the size rule that triggers a rewrite are not modelled",
+        "Without a power cut the server is shut down cleanly after the cleanup; the cut between the base rename and the manifest swap is described in the explainer and quiz, not a control",
+        "The torn-file-not-last case and a missing listed file are described, not modelled"
+      ],
+      "note": "Rebuilt 2026-12-15: the orphan/missing-file toy replaced by vkiManifest.ts. A rewrite opens the next INCR file and lists it before the fork, commits by renaming a temp manifest into place and then deletes the old BASE and INCR files as HISTORY (3 files at the defaults, restart loads 2). A power cut while the child writes leaves the old manifest (4 files, loads 3, torn tail truncated); with aof-load-truncated no the server exits; 4 failed rewrites leave 6 INCR files and a 2 minute retry delay. Real system is the Redis 7.0 multi-part AOF design (PRs 9539 and 9788)."
     },
     "redis-inside-replication-and-the-backlog": {
       "title": "Replication and the backlog",

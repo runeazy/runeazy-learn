@@ -6717,25 +6717,30 @@
     "hint": "How often does a fsync start when each one takes 1500 ms, and what has the disk got just before one ends?"
   },
   "redis-inside-multi-part-aof": {
-    "prompt": "Predict the reading for “Recovered x value” at these settings.",
+    "prompt": "Predict the reading for “Files in appendonlydir” at these settings.",
     "inputs": [
       [
-        "Inject replay of an unreferenced orphan file",
-        "On"
+        "Power cut",
+        "Just after the manifest swap"
       ],
       [
-        "A referenced incremental file is missing",
+        "Failed rewrites before",
+        "2"
+      ],
+      [
+        "aof-load-truncated",
         "On"
       ]
     ],
-    "format": "Enter the numerical reading.",
-    "answer": "0",
-    "explain": "The default setup reads 2. With the change to Inject replay of an unreferenced orphan file and A referenced incremental file is missing, the modeled reading is 0. The example replays only files named by the manifest, in the intended order.",
+    "format": "Enter the number of files.",
+    "answer": "7",
+    "explain": "Two failed rewrites left INCR 2 and INCR 3, so this rewrite opened INCR 4. The swap made BASE 2 and INCR 4 live and marked BASE 1 and INCR 1 to INCR 3 as HISTORY, but the power went before they were deleted: the manifest, BASE 2, 4 history files and INCR 4.",
     "setup": {
-      "orphan": true,
-      "missing": true
+      "cut": "swap",
+      "fails": 2,
+      "truncated": true
     },
-    "hint": "Follow the files named in the manifest, in order. Can an unreferenced file replace a missing referenced increment?"
+    "hint": "Which INCR file did this rewrite open, and which files had the swap turned into HISTORY but not yet deleted?"
   },
   "redis-inside-replication-and-the-backlog": {
     "prompt": "Predict the reading for “Full sync required” at these settings.",
