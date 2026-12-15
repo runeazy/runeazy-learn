@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vkaeOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiEventLoop'
 import { vkrespOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiResp'
 import { vkaclOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuAcl'
 import { vkclusOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuCluster'
@@ -388,6 +389,24 @@ describe('Redis and Valkey learning examples', () => {
     expect(vkrespOutcome({ value: '64mb', clients: 1, limit: '1gb' })).toMatchObject({ closed: 0, usedMb: 864 })
     // 600 MB is above proto-max-bulk-len 512mb: refused at the header, nothing reserved
     expect(vkrespOutcome({ ...base, value: '600mb' })).toMatchObject({ rejected: true, perClientBytes: 0, totalMb: 0, closed: 300, writes: 'Protocol error, closed' })
+  })
+  it('drains priority links between client events every priority-preemptive-poll-interval-us, never inside one command, and runs timers after the batch (Valkey 9.2.2 ae.c, server.c)', () => {
+    const base = { work: 'light', hz: 10, preempt: 2000 } as const
+    // 100 ready clients at 10 µs: a 1 ms turn, shorter than the interval, so the PING waits for the next turn
+    expect(vkaeOutcome(base)).toMatchObject({ events: 100, turnMs: 1, pingWaitMs: 1, polls: 0, periodMs: 100, idleTimeoutMs: 100, rehashUs: 1000, cronPerSec: 10 })
+    // 2000 ready clients: a 20 ms turn, serverCron 20 ms late, a priority poll after events 200, 400, ... 1800
+    expect(vkaeOutcome({ ...base, work: 'burst' })).toMatchObject({ turnMs: 20, lastClientMs: 20, cronLateMs: 20, pingWaitMs: 2.01, polls: 9 })
+    expect(vkaeOutcome({ ...base, work: 'burst', preempt: 0 })).toMatchObject({ pingWaitMs: 20, polls: 0 })
+    expect(vkaeOutcome({ ...base, work: 'burst', preempt: 500 })).toMatchObject({ pingWaitMs: 0.53, polls: 38 })
+    expect(vkaeOutcome({ ...base, work: 'burst', preempt: 10000 })).toMatchObject({ pingWaitMs: 10.01, polls: 1 })
+    // one 30 ms command first: the clock is checked only after it returns
+    expect(vkaeOutcome({ ...base, work: 'slow' })).toMatchObject({ events: 101, turnMs: 31, pingWaitMs: 30, polls: 1, lastClientMs: 31 })
+    expect(vkaeOutcome({ ...base, work: 'slow', preempt: 500 }).pingWaitMs).toBe(30)
+    expect(vkaeOutcome({ ...base, work: 'slow', preempt: 0 }).pingWaitMs).toBe(31)
+    // hz: serverCron every 1000 / hz ms, at most once per turn; rehash budget 1000000 / hz / 100 µs
+    expect(vkaeOutcome({ ...base, work: 'burst', hz: 100 })).toMatchObject({ periodMs: 10, cronPerSec: 50, rehashUs: 100 })
+    expect(vkaeOutcome({ ...base, hz: 1 })).toMatchObject({ periodMs: 1000, idleTimeoutMs: 1000, rehashUs: 10000, cronPerSec: 1 })
+    expect(vkaeOutcome({ ...base, hz: 500 })).toMatchObject({ periodMs: 2, idleTimeoutMs: 2, rehashUs: 20, cronPerSec: 500 })
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!

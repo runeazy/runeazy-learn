@@ -48854,24 +48854,290 @@
       "title": "ae: the event loop",
       "folder": "299-redis-inside-ae-the-event-loop",
       "catalogue": "Tools / Valkey inside",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific, source pinned to Valkey 8.0.0",
-        "template wording in content.md"
-      ],
+      "flags": [],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "claims": [
+        {
+          "route": "/learn/topic/redis-inside-ae-the-event-loop/ideas/list",
+          "location": "old content.md > File events and due timers (audit)",
+          "claim": "The ae implementation polls for file events, runs their callbacks and then handles time events according to its loop flags",
+          "source": {
+            "title": "src/ae.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/ae.c",
+            "section": "aeProcessEvents; aeMain"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/ae.c, src/ae_epoll.c, src/server.c, src/server.h, src/config.c, valkey.conf) and the valkey.io docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Old text kept in substance; it was pinned to 8.0.0 and is now cited at 9.2.2",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-ae-the-event-loop/ideas/list",
+          "location": "old content.md > Worked example (audit)",
+          "claim": "A timer due at 5 ms behind a 10 ms + 1 ms ready batch runs at 11 ms, 6 ms late",
+          "source": {
+            "title": "src/ae.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/ae.c",
+            "section": "processTimeEvents runs after the file events"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/ae.c, src/ae_epoll.c, src/server.c, src/server.h, src/config.c, valkey.conf) and the valkey.io docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Arithmetic of a made-up batch; correct order, but replaced by this lesson's model",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-ae-the-event-loop/ideas/list",
+          "location": "old content.md > Operational decisions (audit)",
+          "claim": "The source reference is Valkey 8.0.0; later versions can change the surrounding I/O path",
+          "source": {
+            "title": "src/ae.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/ae.c",
+            "section": "aeProcessQoSEvents, aeProcessQoSEventsPreemptively"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/ae.c, src/ae_epoll.c, src/server.c, src/server.h, src/config.c, valkey.conf) and the valkey.io docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Valkey 8.1 moved client checks to clientsTimeProc and 9.2 added a priority multiplexer inside ae itself",
+          "verdict": "corrected: pinned to 8.0.0; 8.1 and 9.2 changed the loop, now cited at 9.2.2",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-ae-the-event-loop/ideas/list",
+          "location": "old realworld.json (audit)",
+          "claim": "Real system: 'Valkey', 'Bounded teaching example', 'Valkey 8.0.0 source'",
+          "source": {
+            "title": "src/ae.c (Valkey 8.0.0)",
+            "url": "https://raw.githubusercontent.com/valkey-io/valkey/8.0.0/src/ae.c",
+            "section": "whole file"
+          },
+          "sourceDate": "8.0.0 tag",
+          "implementationVersion": "Valkey 9.2.2 source (src/ae.c, src/ae_epoll.c, src/server.c, src/server.h, src/config.c, valkey.conf) and the valkey.io docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "No real deployment described; replaced by the Valkey 9.2 prioritization benchmark (PR 4076)",
+          "verdict": "corrected: no real system; replaced by the Valkey 9.2 prioritization benchmark",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-ae-the-event-loop/ideas/list",
+          "location": "content.md > A loop turn polls then runs callbacks; inside process",
+          "claim": "aeMain loops on aeProcessEvents(AE_ALL_EVENTS | AE_CALL_BEFORE_SLEEP | AE_CALL_AFTER_SLEEP); each call runs beforesleep, polls, drains priority events, fires every ready file event, then processTimeEvents",
+          "source": {
+            "title": "src/ae.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/ae.c",
+            "section": "aeMain; aeProcessEvents"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/ae.c, src/ae_epoll.c, src/server.c, src/server.h, src/config.c, valkey.conf) and the valkey.io docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-ae-the-event-loop/ideas/list",
+          "location": "content.md > A loop turn polls then runs callbacks",
+          "claim": "beforeSleep runs activeExpireCycle(ACTIVE_EXPIRE_CYCLE_FAST), flushAppendOnlyFile and handleClientsWithPendingWrites",
+          "source": {
+            "title": "src/server.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/server.c",
+            "section": "beforeSleep"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/ae.c, src/ae_epoll.c, src/server.c, src/server.h, src/config.c, valkey.conf) and the valkey.io docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-ae-the-event-loop/ideas/list",
+          "location": "content.md > A loop turn polls then runs callbacks; walkthrough baseline",
+          "claim": "Accepted sockets are non-blocking with TCP_NODELAY and a readable file event; Valkey performs a single read() per readable client; the order of client service is unspecified",
+          "source": {
+            "title": "Valkey documentation: Client handling",
+            "url": "https://valkey.io/topics/clients/",
+            "section": "Accepting Client Connections; What Order are Client Requests Served In?"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 source (src/ae.c, src/ae_epoll.c, src/server.c, src/server.h, src/config.c, valkey.conf) and the valkey.io docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-ae-the-event-loop/ideas/list",
+          "location": "content.md > The nearest timer bounds the wait; explain bars",
+          "claim": "The poll timeout is the time until the earliest timer (usUntilEarliestTimer); epoll_wait gets it in milliseconds rounded up",
+          "source": {
+            "title": "src/ae.c and src/ae_epoll.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/ae.c",
+            "section": "usUntilEarliestTimer; aeApiPoll"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/ae.c, src/ae_epoll.c, src/server.c, src/server.h, src/config.c, valkey.conf) and the valkey.io docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-ae-the-event-loop/ideas/list",
+          "location": "content.md > serverCron runs hz times a second; inside timers",
+          "claim": "serverCron returns 1000 / server.hz; a timer's next run is now + retval ms after it returns; run_with_period(ms); clusterCron every CLUSTER_CRON_PERIOD_MS 100; databasesCron rehash threshold 1000000 / hz / 100 us",
+          "source": {
+            "title": "src/server.c and src/server.h (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/server.c",
+            "section": "serverCron; databasesCron; run_with_period; processTimeEvents"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/ae.c, src/ae_epoll.c, src/server.c, src/server.h, src/config.c, valkey.conf) and the valkey.io docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-ae-the-event-loop/ideas/list",
+          "location": "content.md > serverCron runs hz times a second",
+          "claim": "hz 10 default (CONFIG_DEFAULT_HZ), range 1 to 500 (CONFIG_MIN_HZ, CONFIG_MAX_HZ), over 100 usually not a good idea; activerehashing up to 1 ms every 100 ms at hz 10",
+          "source": {
+            "title": "valkey.conf (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/valkey.conf",
+            "section": "ADVANCED CONFIG: hz; activerehashing"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/ae.c, src/ae_epoll.c, src/server.c, src/server.h, src/config.c, valkey.conf) and the valkey.io docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-ae-the-event-loop/ideas/list",
+          "location": "content.md > The nearest timer bounds the wait; serverCron runs hz times a second",
+          "claim": "Since Valkey 8.1 client checks run in their own timer clientsTimeProc (5 to 200 clients per call, at least hz times a second) and dynamic-hz is a deprecated, ignored config",
+          "source": {
+            "title": "src/server.c and src/config.c (Valkey 8.1.0 and 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/server.c",
+            "section": "clientsTimeProc; loadServerConfigFromString deprecated_configs"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/ae.c, src/ae_epoll.c, src/server.c, src/server.h, src/config.c, valkey.conf) and the valkey.io docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-ae-the-event-loop/ideas/list",
+          "location": "content.md > Priority links preempt a long batch; experiments 1 and 2",
+          "claim": "Valkey 9.2 serves cluster bus, replication and slot migration links first and interrupts a batch of ordinary events; priority-preemptive-poll-interval-us default 2000, 0 disables mid-batch preemption, epoll or kqueue only",
+          "source": {
+            "title": "Valkey documentation: Client handling",
+            "url": "https://valkey.io/topics/clients/",
+            "section": "Event Loop Prioritization"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 source (src/ae.c, src/ae_epoll.c, src/server.c, src/server.h, src/config.c, valkey.conf) and the valkey.io docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-ae-the-event-loop/ideas/list",
+          "location": "content.md > Priority links preempt a long batch; inside process",
+          "claim": "The clock is checked after every 4th file event (AE_QOS_PREEMPT_CHECK_MASK 0x03) and the priority multiplexer is polled when the interval has passed since the last priority poll",
+          "source": {
+            "title": "src/ae.c and src/ae.h (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/ae.c",
+            "section": "aeProcessEvents; aeProcessQoSEventsPreemptively"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/ae.c, src/ae_epoll.c, src/server.c, src/server.h, src/config.c, valkey.conf) and the valkey.io docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-ae-the-event-loop/ideas/list",
+          "location": "content.md > One slow command is never split",
+          "claim": "A single command cannot be interrupted by the priority poll: the check runs between events",
+          "source": {
+            "title": "src/ae.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/ae.c",
+            "section": "aeProcessEvents loop over fired events"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/ae.c, src/ae_epoll.c, src/server.c, src/server.h, src/config.c, valkey.conf) and the valkey.io docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The 30 ms command and its place first in the batch are this example's",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-ae-the-event-loop/ideas/list",
+          "location": "content.md > One slow command is never split; inside measure",
+          "claim": "INFO eventloop_* fields, eventloop_priority_* since 9.2, INFO DEBUG eventloop_duration_max; latency-monitor-threshold 0 disables the latency monitor; the command event",
+          "source": {
+            "title": "Valkey documentation: INFO; Latency monitoring",
+            "url": "https://valkey.io/commands/info/",
+            "section": "stats and debug sections; Events and time series"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 source (src/ae.c, src/ae_epoll.c, src/server.c, src/server.h, src/config.c, valkey.conf) and the valkey.io docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-ae-the-event-loop/ideas/list",
+          "location": "realworld.json; walk",
+          "claim": "Issue 3927 lists false node timeouts, replica disconnects and unnecessary failovers from starved links; PR 4076 nests a priority multiplexer, drains it first and preemptively; benchmark on 9 nodes, 3 shards x 2 replicas, io-threads 4, cluster-node-timeout 6000, memtier pipeline 3, 94 and 940 connections; stress write flood about 1.33M writes/s: 6 full resyncs of about 25.9 s each without, sync_full 0 with, p99 10.75 to 9.02 ms; smoke 5 vs 0; slot migration 33 s vs 45 s",
+          "source": {
+            "title": "QoS for system critical events (valkey-io/valkey pull request 4076)",
+            "url": "https://github.com/valkey-io/valkey/pull/4076",
+            "section": "Highlevel Summary; Core Architecture; Performance Benchmarking results"
+          },
+          "sourceDate": "merged 2026-09-14",
+          "implementationVersion": "Valkey 9.2.2 source (src/ae.c, src/ae_epoll.c, src/server.c, src/server.h, src/config.c, valkey.conf) and the valkey.io docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        }
+      ],
+      "changes": [
+        "Simulation: the shared cacheLearning timer toy replaced by vkiEventLoop.ts (workload: 100 or 2000 ready clients, or one 30 ms command; hz; priority-preemptive-poll-interval-us) with readouts Loop turn length, Cluster PING waits, Priority polls per turn, Cron lateness worst case, serverCron runs a second, Idle poll timeout, Rehash budget per cron",
+        "Ideas, examples, inside views (valkey-cli, aeProcessEvents, timers and serverCron), explainers, quiz, hook, Try it (now 4 steps) and walkthroughs rewritten from Valkey 9.2.2 src/ae.c, src/server.c, valkey.conf and the valkey.io docs; the 8.0.0 pin replaced by 9.2.2",
+        "Real system: the made-up 'bounded teaching example' page replaced by the Valkey 9.2 event loop prioritization change and its benchmark (issue 3927, pull request 4076)"
+      ],
+      "limitations": [
+        "Every ready client event costs 10 µs and the slow command 30 ms; the workloads and the PING arriving just after a priority poll are this example's",
+        "beforeSleep, the poll, the priority drain and the timers' own work take no time; the next turn starts the moment a turn ends, so waits are worst cases for one turn",
+        "serverCron is taken to run hz times a second unless a turn is longer than its period, then once per turn; clientsTimeProc is described, not modelled",
+        "I/O threads are off; the priority swim lanes for I/O threads, priority-subnets and maxclients-reserved are not modelled",
+        "The PR text describes a 1 ms threshold and a config named preemptive-poll-interval-us; the released 9.2.2 config is priority-preemptive-poll-interval-us with default 2000"
+      ],
+      "implementationVersion": "Valkey 9.2.2 source (src/ae.c, src/ae_epoll.c, src/server.c, src/server.h, src/config.c, valkey.conf) and the valkey.io docs, as read 2026-12-15",
+      "note": "Rebuilt 2026-12-15: the timer toy replaced by vkiEventLoop.ts: a loop turn polls, drains the 9.2 priority multiplexer, runs every ready client event and then the due timers. At the defaults (100 clients, hz 10, 2000 µs) a turn is 1 ms and a cluster PING waits 1 ms; 2000 clients make a 20 ms turn with serverCron 20 ms late but the PING drained after 2.01 ms by 9 preemptive polls; interval 0 makes it wait 20 ms; one 30 ms command holds it 30 ms at any interval. hz sets the idle poll timeout (100 ms at 10) and the rehash budget (1000 µs at 10). Real system is the Valkey 9.2 event loop prioritization benchmark (PR 4076: 6 full resyncs without, 0 with)."
     },
     "redis-inside-resp-and-the-query-buffer": {
       "title": "RESP and the query buffer",

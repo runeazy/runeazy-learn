@@ -6353,19 +6353,30 @@
     "hint": "Whose rules does the job's command run under when it has a user of its own?"
   },
   "redis-inside-ae-the-event-loop": {
-    "prompt": "Predict the reading for “Timer lateness ms” at these settings.",
+    "prompt": "Predict the reading for “Cluster PING waits” at these settings.",
     "inputs": [
       [
-        "Slow ready callback",
-        "12 ms"
+        "Workload",
+        "2000 ready clients"
+      ],
+      [
+        "hz",
+        "10"
+      ],
+      [
+        "priority-preemptive-poll-interval-us",
+        "10000"
       ]
     ],
-    "format": "Enter the numerical reading.",
-    "answer": "8",
-    "explain": "The default setup reads 6. With the change to Slow ready callback, the modeled reading is 8. The version-pinned ae implementation polls for file events, runs the corresponding callbacks and handles time events according to its loop flags.",
+    "format": "Enter the milliseconds.",
+    "answer": "10.01",
+    "explain": "2000 client events of 10 µs make a 20 ms batch. The loop checks the clock after every 4th event; the first check that finds 10000 µs passed is after event 1000, at 10.01 ms, and the batch ends at 20 ms before a second one. A PING that arrived just after the turn's first drain waits 10.01 ms.",
     "setup": {
-      "slow": 12
-    }
+      "work": "burst",
+      "hz": "10",
+      "preempt": "10000"
+    },
+    "hint": "After which event, checked every 4 events, have 10000 µs passed?"
   },
   "redis-inside-resp-and-the-query-buffer": {
     "prompt": "Predict the reading for “Query buffers, all clients” at these settings.",
