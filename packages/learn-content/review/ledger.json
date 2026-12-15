@@ -50437,24 +50437,208 @@
       "title": "Expiry: lazy and active",
       "folder": "308-redis-inside-expiry-lazy-and-active",
       "catalogue": "Tools / Valkey inside",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific, source pinned to Valkey 8.0.0",
-        "template wording in content.md"
-      ],
+      "flags": [],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "claims": [
+        {
+          "route": "/learn/topic/redis-inside-expiry-lazy-and-active/ideas/list",
+          "location": "old content.md > Logical expiry and reclamation; new idea A read deletes an expired key",
+          "claim": "Old claim: lazy expiry checks the accessed key and can remove it during a read path; access must enforce logical expiry even before reclamation. Kept: expireIfNeeded runs on every lookup; a primary deletes the key and propagates DEL, or UNLINK with lazyfree-lazy-expire yes",
+          "source": {
+            "title": "src/db.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/db.c",
+            "section": "expireIfNeededWithDictIndex, deleteExpiredKeyAndPropagateWithDictIndex"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/expire.c, src/db.c, src/server.c, src/config.c, valkey.conf) and valkey.io docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-expiry-lazy-and-active/ideas/list",
+          "location": "old content.md > Logical expiry and reclamation",
+          "claim": "Old claim: active expiry inspects expiration metadata under a work budget to reclaim keys that may never be read again. Kept and made precise: activeExpireCycle scans db->expires by cursor within a CPU budget",
+          "source": {
+            "title": "src/expire.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/expire.c",
+            "section": "activeExpireCycle, activeExpireCycleJob"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/expire.c, src/db.c, src/server.c, src/config.c, valkey.conf) and valkey.io docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-expiry-lazy-and-active/ideas/list",
+          "location": "old content.md > Worked example; old Try it",
+          "claim": "Old claim: a fixed logical time and visit order over three keys, an active pass that visits all keys. Corrected: the real cycle checks 20 keys a loop at effort 1 and stops once a loop finds 10% or less expired, so about 10% stay expired at a steady state",
+          "source": {
+            "title": "EXPIRE: How Valkey reclaims expired keys (Valkey docs)",
+            "url": "https://valkey.io/commands/expire/",
+            "section": "How Valkey reclaims expired keys"
+          },
+          "sourceDate": "read 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/expire.c, src/db.c, src/server.c, src/config.c, valkey.conf) and valkey.io docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "corrected",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-expiry-lazy-and-active/ideas/list",
+          "location": "old content.md > Operational decisions",
+          "claim": "Old claim: large groups of similarly timed expirations increase maintenance work, so stagger TTLs; separate expires and evictions in metrics. Supported: a flood makes every slow cycle hit its time limit (expired_time_cap_reached_count) and fast cycles run; INFO reports expired_keys and evicted_keys separately",
+          "source": {
+            "title": "src/expire.c (Valkey 9.2.2) and INFO (Valkey docs)",
+            "url": "https://valkey.io/commands/info/",
+            "section": "stats section"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/expire.c, src/db.c, src/server.c, src/config.c, valkey.conf) and valkey.io docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The TTL jitter code in the walkthrough is this example's",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-expiry-lazy-and-active/ideas/list",
+          "location": "old content.md > Version scope and Sources",
+          "claim": "Old claim: the source examples describe Valkey 8.0.0. Corrected to the 9.2.2 tag: the expires table is a kvstore of the hashtable that replaced dict in Valkey 8.1, scanned with kvstoreScan, and the cycle also runs a second job for hash fields with their own TTL",
+          "source": {
+            "title": "src/expire.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/expire.c",
+            "section": "activeExpireCycle (KEYS and FIELDS jobs)"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/expire.c, src/db.c, src/server.c, src/config.c, valkey.conf) and valkey.io docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "corrected",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-expiry-lazy-and-active/ideas/list",
+          "location": "content.md > The slow cycle scans keys with a TTL; It repeats while over 10 percent expired; inside cycle",
+          "claim": "ACTIVE_EXPIRE_CYCLE_KEYS_PER_LOOP 20, ACTIVE_EXPIRE_CYCLE_ACCEPTABLE_STALE 10; keys_per_loop 20 + 20 / 4 * (effort - 1); repeat while expired * 100 / sampled is over the accepted share; the slow cycle runs from databasesCron on a primary hz times a second",
+          "source": {
+            "title": "src/expire.c and src/server.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/expire.c",
+            "section": "activeExpireCycleJob; databasesCron"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/expire.c, src/db.c, src/server.c, src/config.c, valkey.conf) and valkey.io docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Expired keys are spread evenly over the scan, so a loop's expired share equals the table's",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-expiry-lazy-and-active/ideas/list",
+          "location": "content.md > A time budget caps the cycle; experiment 3; walkthrough changed-setting",
+          "claim": "ACTIVE_EXPIRE_CYCLE_SLOW_TIME_PERC 25: timelimit 25 * 1000000 / hz / 100 us; the clock is checked every 16 loops; a time-limit exit counts expired_time_cap_reached_count and makes the next run cover every database; the fast cycle runs in beforeSleep for ACTIVE_EXPIRE_CYCLE_FAST_DURATION 1000 us, not again within twice that, only after a time-limit exit or when the stale estimate is at or above the accepted share",
+          "source": {
+            "title": "src/expire.c and src/server.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/expire.c",
+            "section": "activeExpireCycle; activeExpireCycleJob; beforeSleep"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/expire.c, src/db.c, src/server.c, src/config.c, valkey.conf) and valkey.io docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "This example's 0.5 us per checked key and fast cycles taking half of the time the slow cycle leaves",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-expiry-lazy-and-active/ideas/list",
+          "location": "content.md > Effort trades CPU for memory; experiment 1; walkthrough comparison",
+          "claim": "active-expire-effort 1 to 10, default 1, modifiable at run time; formulas keys per loop + 5, slow share + 2, fast duration + 250 us, accepted stale - 1 per step; valkey.conf describes it as a trade-off between memory, CPU and latency",
+          "source": {
+            "title": "valkey.conf and src/config.c (Valkey 9.2.2); EXPIRE (Valkey docs)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/valkey.conf",
+            "section": "active-expire-effort; createIntConfig active-expire-effort; How Valkey reclaims expired keys"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/expire.c, src/db.c, src/server.c, src/config.c, valkey.conf) and valkey.io docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-expiry-lazy-and-active/ideas/list",
+          "location": "content.md > Replicas wait for the primary; explain replicas",
+          "claim": "Replicas do not expire keys independently and wait for the primary's DEL; expireIfNeeded on a replica returns KEY_EXPIRED without deleting, so reads see the key as missing",
+          "source": {
+            "title": "EXPIRE (Valkey docs) and src/db.c (Valkey 9.2.2)",
+            "url": "https://valkey.io/commands/expire/",
+            "section": "How expires are handled in the replication link and AOF file; expireIfNeeded comment"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/expire.c, src/db.c, src/server.c, src/config.c, valkey.conf) and valkey.io docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-expiry-lazy-and-active/ideas/list",
+          "location": "content.md > Overview, inside watch",
+          "claim": "hz 10 by default, range 1 to 500, over 100 usually not a good idea; lazy freeing on by default since Valkey 8.0 (lazyfree-lazy-expire yes); INFO fields expired_keys, expired_stale_perc, expired_time_cap_reached_count, expire_cycle_cpu_milliseconds and the keyspace line keys, expires, avg_ttl, keys_with_volatile_items",
+          "source": {
+            "title": "valkey.conf and src/server.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/valkey.conf",
+            "section": "hz; LAZY FREEING; genValkeyInfoString"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/expire.c, src/db.c, src/server.c, src/config.c, valkey.conf) and valkey.io docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-expiry-lazy-and-active/ideas/list",
+          "location": "realworld.json",
+          "claim": "Grab's Unicorn API cache: ElastiCache Redis 2.x, one primary for writes and 2 read-only replicas, about 5594518 keys, 300 s TTL; after expiry a replica GET returned data while the primary returned nothing; changes took up to 60 minutes against about 11 minutes of caches; Grab's estimate of about 110 hours; the Redis documentation of the time (20 random keys, 10 times a second, 25%)",
+          "source": {
+            "title": "A Key Expired in Redis, You Won't Believe What Happened Next (Grab Engineering)",
+            "url": "https://engineering.grab.com/a-key-expired-in-redis-you-wont-believe-what-happened-next",
+            "section": "whole post"
+          },
+          "sourceDate": "2017-03-28",
+          "implementationVersion": "Valkey 9.2.2 source (src/expire.c, src/db.c, src/server.c, src/config.c, valkey.conf) and valkey.io docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The 110 hours is Grab's own calculation for the 2017 algorithm, not Valkey's",
+          "verdict": "supported",
+          "confidence": "high"
+        }
+      ],
+      "changes": [
+        "Simulation: the shared three-key toy replaced by vkiExpiry.ts (Expiring keys steady/busy/flood, active-expire-effort 1 to 10, Random reads) with readouts Expired keys in memory, Stale share of TTL keys, Memory in expired keys, Keys checked per second, Active expiry CPU, Deleted on access, Deleted by the cycle, Longest expire pause, Fast cycles, Cycle state",
+        "Ideas, examples, inside views (a valkey-cli session and an expire.c sketch), explainers, quiz, hook, four Try it steps and walkthroughs rewritten from the Valkey 9.2.2 source (expire.c, db.c, server.c, config.c, valkey.conf) and the EXPIRE and INFO docs; template sections removed",
+        "Version corrected from Valkey 8.0.0 to the 9.2.2 tag",
+        "Real system: the made-up teaching page replaced by Grab's Unicorn API post on read replicas serving expired keys"
+      ],
+      "limitations": [
+        "Steady state only, with expired keys spread evenly over the scan; checking a key costs 0.5 us and an expired key holds 100 bytes; reads, when on, are 200000 random reads a second over the keys with a TTL: all this example's",
+        "Fast cycles are modelled as taking at most half of the time the slow cycle leaves; the 5% running estimate, the 16-database rotation, the 1% bucket fill skip and hash field TTLs are left out",
+        "hz is fixed at 10 in the model and only described at 100; maxmemory eviction of expired keys is described, not modelled"
+      ],
+      "note": "Rebuilt 2026-12-15: the toy replaced by vkiExpiry.ts on the Valkey 9.2.2 active expire cycle: 10000000 keys with a TTL, 5000 expiring a second, no reads keep 1000000 expired (10%) at 2.5% CPU; effort 10 keeps 100000 at 25% CPU; random reads cut it to 249750; a 500000 a second flood hits the time limit every cycle and keeps 4000000 at 62.5% CPU. Real system is Grab's Unicorn API cache on Redis 2.x read replicas."
     },
     "redis-inside-eviction-by-sampling": {
       "title": "Eviction by sampling",

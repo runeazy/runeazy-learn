@@ -6575,24 +6575,30 @@
     }
   },
   "redis-inside-expiry-lazy-and-active": {
-    "prompt": "Predict the reading for “Expired entries retained” at these settings.",
+    "prompt": "Predict the reading for “Expired keys in memory” at these settings.",
     "inputs": [
       [
-        "Read expired key a",
-        "Off"
+        "Expiring keys",
+        "Steady: 5000 a second"
       ],
       [
-        "Keys inspected by active cleanup",
-        "1"
+        "active-expire-effort",
+        "5"
+      ],
+      [
+        "Random reads",
+        "Off"
       ]
     ],
-    "format": "Enter the numerical reading.",
-    "answer": "1",
-    "explain": "The default setup reads 2. With the change to Keys inspected by active cleanup, the modeled reading is 1. Lazy expiry checks the accessed key and can remove it during a read path.",
+    "format": "Enter the number of keys.",
+    "answer": "600000",
+    "explain": "Effort 5 lowers the accepted stale share by 4 points, from 10% to 6%. With no reads the cycle stops once a loop finds 6% or less expired, so 6% of the 10000000 keys with a TTL, 600000, stay expired in memory.",
     "setup": {
-      "read": false,
-      "budget": 1
-    }
+      "rate": "steady",
+      "effort": 5,
+      "reads": false
+    },
+    "hint": "What share of expired keys does the cycle accept at effort 5, and of how many keys?"
   },
   "redis-inside-eviction-by-sampling": {
     "prompt": "A cache samples keys A and B. Their idle times are 8 s and 30 s. An unsampled key C has been idle for 90 s. If the policy evicts the longest-idle sampled candidate, which key goes?",

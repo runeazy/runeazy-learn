@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vkexpOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiExpiry'
 import { vkskipOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiSkiplist'
 import { vkpackOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiPacked'
 import { vkdictOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiRehash'
@@ -492,6 +493,21 @@ describe('Redis and Valkey learning examples', () => {
     expect(vkskipOutcome({ ...base, members: 50000000, version: 'v92' })).toMatchObject({ height: 5, visited: 5, wholeMb: 1600 })
     // up to zset-max-listpack-entries 128 the set is one listpack, read entry by entry
     expect(vkskipOutcome({ ...base, command: 'page', members: 100 })).toMatchObject({ encoding: 'listpack', visited: 59, lookups: 0 })
+  })
+  it('holds the stale share at 10 - (effort - 1) percent while the time budget lasts, lets reads expire keys first and climbs past it when every cycle hits its limit (Valkey 9.2.2 expire.c, db.c)', () => {
+    const base = { rate: 'steady', effort: 1, reads: false } as const
+    // 5000 expiring a second, nobody reads: the cycle stops at 10%, checking 10 keys per deletion
+    expect(vkexpOutcome(base)).toMatchObject({ perLoop: 20, acceptPct: 10, slowPct: 25, fastUs: 1000, stale: 1000000, stalePct: 10, staleMB: 100, checked: 50000, cpuPct: 2.5, pauseMs: 2.5, regime: 'slow', fast: false })
+    // effort 10: 65 keys a loop, 1% accepted, 43% slow share, 3250 us fast cycles; 10 times the checks
+    expect(vkexpOutcome({ ...base, effort: 10 })).toMatchObject({ perLoop: 65, acceptPct: 1, slowPct: 43, fastUs: 3250, stale: 100000, checked: 500000, cpuPct: 25, pauseMs: 25 })
+    expect(vkexpOutcome({ ...base, effort: 5 })).toMatchObject({ acceptPct: 6, stale: 600000, cpuPct: 4.17 })
+    // random reads delete most expired keys on access; the cycle does one loop a run
+    expect(vkexpOutcome({ ...base, reads: true })).toMatchObject({ stale: 249750, lazyDeletes: 4995, activeDeletes: 5, checked: 200, cpuPct: 0.01, regime: 'one loop' })
+    expect(vkexpOutcome({ ...base, rate: 'busy', reads: true })).toMatchObject({ stale: 1000000, cpuPct: 10, lazyDeletes: 20000 })
+    expect(vkexpOutcome({ ...base, rate: 'busy', effort: 5 })).toMatchObject({ regime: 'fast', fast: true })
+    // a flood: every slow cycle stops at its 25 ms limit, fast cycles join, the share climbs to 40%
+    expect(vkexpOutcome({ ...base, rate: 'flood' })).toMatchObject({ stale: 4000000, stalePct: 40, staleMB: 400, checked: 1250000, cpuPct: 62.5, pauseMs: 25, capped: true, fast: true })
+    expect(vkexpOutcome({ ...base, rate: 'flood', effort: 10 })).toMatchObject({ stale: 3496503, cpuPct: 71.5, capped: true })
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!
