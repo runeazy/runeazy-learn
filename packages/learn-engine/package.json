@@ -385,6 +385,7 @@
     "./sim/scenarios/vkcTenancy": "./src/sim/scenarios/vkcTenancy.ts",
     "./sim/scenarios/vkcUpgrade": "./src/sim/scenarios/vkcUpgrade.ts",
     "./sim/scenarios/vkiEventLoop": "./src/sim/scenarios/vkiEventLoop.ts",
+    "./sim/scenarios/vkiIoThreads": "./src/sim/scenarios/vkiIoThreads.ts",
     "./sim/scenarios/vkiResp": "./src/sim/scenarios/vkiResp.ts",
     "./sim/scenarios/vkuAcl": "./src/sim/scenarios/vkuAcl.ts",
     "./sim/scenarios/vkuBigKeys": "./src/sim/scenarios/vkuBigKeys.ts",

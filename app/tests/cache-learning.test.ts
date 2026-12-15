@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vkioOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiIoThreads'
 import { vkaeOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiEventLoop'
 import { vkrespOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiResp'
 import { vkaclOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuAcl'
@@ -407,6 +408,23 @@ describe('Redis and Valkey learning examples', () => {
     expect(vkaeOutcome({ ...base, work: 'burst', hz: 100 })).toMatchObject({ periodMs: 10, cronPerSec: 50, rehashUs: 100 })
     expect(vkaeOutcome({ ...base, hz: 1 })).toMatchObject({ periodMs: 1000, idleTimeoutMs: 1000, rehashUs: 10000, cronPerSec: 1 })
     expect(vkaeOutcome({ ...base, hz: 500 })).toMatchObject({ periodMs: 2, idleTimeoutMs: 2, rehashUs: 20, cronPerSec: 500 })
+  })
+  it('moves I/O off the main thread until commands fill it, and loses speed with more busy threads than vCPUs (Valkey 9.2.2 io_threads.c, valkey.conf)', () => {
+    const base = { threads: 1, command: 'set', vcpus: 16 } as const
+    // io-threads 1: 2 us of I/O + 0.8 us of SET on the main thread
+    expect(vkioOutcome(base)).toMatchObject({ throughput: 357000, mainActive: 100, activeIo: 0, bottleneck: 'main thread, doing I/O' })
+    // the I/O threads are the limit at 2 and 3, the main thread from 4 on; the scaler wakes only 3 of 8
+    expect(vkioOutcome({ ...base, threads: 2 }).throughput).toBe(500000)
+    expect(vkioOutcome({ ...base, threads: 3 })).toMatchObject({ throughput: 1000000, bottleneck: 'I/O threads' })
+    expect(vkioOutcome({ ...base, threads: 9 })).toMatchObject({ throughput: 1176000, speedup: 3.3, activeIo: 3, configuredIo: 8, ioActive: 78, bottleneck: 'main thread, commands' })
+    expect(vkioOutcome({ ...base, threads: 4 }).throughput).toBe(1176000)
+    // a 25 us script gains almost nothing; a 64 KB GET keeps all 8 busy
+    expect(vkioOutcome({ ...base, threads: 9, command: 'lua' })).toMatchObject({ throughput: 40000, speedup: 1.1, activeIo: 1 })
+    expect(vkioOutcome({ ...base, threads: 9, command: 'big' })).toMatchObject({ throughput: 667000, speedup: 8.5, activeIo: 8, mainActive: 57 })
+    expect(vkioOutcome({ ...base, threads: 5, command: 'big' }).throughput).toBe(333000)
+    // 4 vCPUs, one left to the kernel: 4 busy threads on 3 share 75% each; io-threads 3 fits
+    expect(vkioOutcome({ ...base, threads: 9, vcpus: 4 })).toMatchObject({ throughput: 882000, share: 75, running: 4, bottleneck: 'CPU cores shared' })
+    expect(vkioOutcome({ ...base, threads: 3, vcpus: 4 })).toMatchObject({ throughput: 1000000, share: 100 })
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!

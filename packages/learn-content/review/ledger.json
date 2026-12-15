@@ -49351,24 +49351,241 @@
       "title": "I/O threads",
       "folder": "301-redis-inside-i-o-threads",
       "catalogue": "Tools / Valkey inside",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific, source pinned to Valkey 8.0.0",
-        "template wording in content.md"
-      ],
+      "flags": [],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "claims": [
+        {
+          "route": "/learn/topic/redis-inside-i-o-threads/ideas/list",
+          "location": "old content.md > Overview and I/O and command phases",
+          "claim": "Old lesson: I/O helpers distribute socket work while command execution stays serial; threading changed across Redis and Valkey releases",
+          "source": {
+            "title": "valkey.conf (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/valkey.conf",
+            "section": "THREADED I/O"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/io_threads.c, src/networking.c, src/config.c, src/memory_prefetch.c), compared with 8.0.0 and 9.1.0, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Kept, made concrete: which work moves and which stays",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-i-o-threads/ideas/list",
+          "location": "old content.md > Worked example; experiments 1 to 3; hook",
+          "claim": "Old lesson: 8 socket operations of 2 ms and 8 commands of 1 ms run in two phases that do not overlap: 24, 12 and 28 ms",
+          "source": {
+            "title": "src/io_threads.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/io_threads.c",
+            "section": "IOThreadMain; trySendReadToIOThreads"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/io_threads.c, src/networking.c, src/config.c, src/memory_prefetch.c), compared with 8.0.0 and 9.1.0, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Invented batch arithmetic; in Valkey I/O jobs for some clients run while the main thread executes others' commands, so the phases overlap. Replaced",
+          "verdict": "unsupported (replaced)",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-i-o-threads/ideas/list",
+          "location": "old content.md > Version scope; sources",
+          "claim": "Old lesson: source examples describe Valkey 8.0.0",
+          "source": {
+            "title": "src/io_threads.c (Valkey 8.0.0 and 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/io_threads.c",
+            "section": "adjustIOThreadsByEventLoad (8.0.0); IOThreadsAfterSleep (9.2.2)"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/io_threads.c, src/networking.c, src/config.c, src/memory_prefetch.c), compared with 8.0.0 and 9.1.0, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "9.0 made io-threads modifiable and 9.1 replaced the events-per-thread scaling with a shared queue and a 30% ignition rule; the lesson now cites 9.2.2",
+          "verdict": "corrected: the 8.0.0 scope is outdated; now 9.2.2 with the 9.0 and 9.1 changes named",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-i-o-threads/ideas/list",
+          "location": "old realworld.json",
+          "claim": "Old lesson: real-system page 'Valkey I/O threads' with facts Example: Bounded teaching example",
+          "source": {
+            "title": "Unlock 1 Million RPS (Valkey blog)",
+            "url": "https://valkey.io/blog/unlock-one-million-rps/",
+            "section": "whole post"
+          },
+          "sourceDate": "2024-08-05",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/io_threads.c, src/networking.c, src/config.c, src/memory_prefetch.c), compared with 8.0.0 and 9.1.0, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Made-up page; replaced by AWS's ElastiCache enhanced I/O and its Valkey 8 contribution",
+          "verdict": "unsupported (replaced)",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-i-o-threads/ideas/list",
+          "location": "content.md > The main thread runs every command; experiment 0; walkthrough baseline",
+          "claim": "Valkey is mostly single threaded; io-threads 1 (default) uses the main thread; with more, threads do the read and write syscalls and protocol parsing; command execution stays on the main thread; io-threads counts the main thread (9 = 8 I/O threads)",
+          "source": {
+            "title": "valkey.conf (Valkey 9.2.2) and Unlock 1 Million RPS part 2",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/valkey.conf",
+            "section": "THREADED I/O; How to reproduce: Server configuration"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/io_threads.c, src/networking.c, src/config.c, src/memory_prefetch.c), compared with 8.0.0 and 9.1.0, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-i-o-threads/ideas/list",
+          "location": "content.md > Socket work moves to helper threads; explain grid; inside offload",
+          "claim": "Jobs go on a shared queue that active I/O threads pull from: read + parse (readToQueryBuf, parseInputBuffer), write, poll, accept, free; replicas, the primary link, the Lua debugger and blocked clients stay on the main thread; a full queue makes the main thread read itself; cluster bus and replication use a high-priority lane",
+          "source": {
+            "title": "src/io_threads.c and src/networking.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/io_threads.c",
+            "section": "trySendReadToIOThreads; processTaggedSPMCJob; ioThreadReadQueryFromClient"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/io_threads.c, src/networking.c, src/config.c, src/memory_prefetch.c), compared with 8.0.0 and 9.1.0, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-i-o-threads/ideas/list",
+          "location": "content.md > Socket work moves to helper threads",
+          "claim": "epoll_wait took more than 20% of the main thread's time when run by it alone; at most one thread runs epoll_wait at a time",
+          "source": {
+            "title": "Unlock 1 Million RPS (Valkey blog)",
+            "url": "https://valkey.io/blog/unlock-one-million-rps/",
+            "section": "High Level Design"
+          },
+          "sourceDate": "2024-08-05",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/io_threads.c, src/networking.c, src/config.c, src/memory_prefetch.c), compared with 8.0.0 and 9.1.0, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-i-o-threads/ideas/list",
+          "location": "content.md > Threads wake up only under load; explain timeline; inside scaler",
+          "claim": "Since 9.1: first I/O thread wakes when the main thread is active over 30%; queue sampled every 10 ms; scale up while the average queue is above 1; scale down when empty after 1000 ms; 8.0 used events-per-io-thread (default 2); io-threads 1 to 256, modifiable since 9.0 (immutable, max 128 in 8.0); updateIOThreads refuses under load",
+          "source": {
+            "title": "src/io_threads.c and src/config.c (Valkey 9.2.2, 9.1.0, 9.0.0, 8.0.0)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/io_threads.c",
+            "section": "IOThreadsAfterSleep; updateIOThreads; createIntConfig io-threads"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/io_threads.c, src/networking.c, src/config.c, src/memory_prefetch.c), compared with 8.0.0 and 9.1.0, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The model takes the scaler to settle on the threads the main thread can keep busy",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-i-o-threads/ideas/list",
+          "location": "content.md > Prefetching batches key lookups; explain bars",
+          "claim": "Before running a batch, the main thread prefetches the keys' hash table entries; with I/O threads commands from many clients share a batch; prefetch-batch-max-size default 16, 0 disables; lookupKey over 40% of main-thread time, cut by over 80%; 780K before and over 1.19M after",
+          "source": {
+            "title": "valkey.conf, src/memory_prefetch.c (9.2.2) and Unlock 1 Million RPS part 2",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/memory_prefetch.c",
+            "section": "addCommandToBatchAndProcessIfFull; Back to Valkey; Batching and interleaving"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/io_threads.c, src/networking.c, src/config.c, src/memory_prefetch.c), compared with 8.0.0 and 9.1.0, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Prefetching is described, not modelled; the 0.8 us SET assumes it is on",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-i-o-threads/ideas/list",
+          "location": "content.md > Leave a core for everything else; experiment 3; walkthrough changed-setting",
+          "claim": "Use I/O threads on machines with at least 3 cores, leaving one spare core; 4 cores try 2 or 3, 8 cores 6; active I/O threads busy-wait so CPU time looks near 100%; used_active_time_main_thread and used_active_time_io_thread_N added in 9.1 show spare capacity",
+          "source": {
+            "title": "valkey.conf (9.2.2) and INFO (Valkey documentation)",
+            "url": "https://valkey.io/commands/info/",
+            "section": "THREADED I/O; cpu section field descriptions"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/io_threads.c, src/networking.c, src/config.c, src/memory_prefetch.c), compared with 8.0.0 and 9.1.0, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "One vCPU left to the kernel and equal time slices for busy threads are this example's",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-i-o-threads/ideas/list",
+          "location": "realworld.json",
+          "claim": "ElastiCache for Redis 7.0 enhanced I/O multiplexing (Feb 2023, up to 72% more throughput on r6g.xlarge with 5,200 clients); 7.1 presentation layer offloading and memory access amortization, up to 100% more throughput and 50% lower P99 on nodes with 8+ physical cores, over 1M RPS on r7g.4xlarge",
+          "source": {
+            "title": "Achieve over 500 million requests per second per cluster with Amazon ElastiCache for Redis 7.1 (AWS Database Blog)",
+            "url": "https://aws.amazon.com/blogs/database/achieve-over-500-million-requests-per-second-per-cluster-with-amazon-elasticache-for-redis-7-1/",
+            "section": "whole post"
+          },
+          "sourceDate": "2023 (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/io_threads.c, src/networking.c, src/config.c, src/memory_prefetch.c), compared with 8.0.0 and 9.1.0, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-i-o-threads/ideas/list",
+          "location": "realworld.json; walkthrough comparison",
+          "claim": "Valkey 8 with 8 I/O threads: 360K to 1.19M SET/s (about 230%), average latency 1.792 to 0.542 ms, 650 clients, 512-byte values, 3M keys; main thread orchestrates jobs and keeps command execution single-threaded",
+          "source": {
+            "title": "Unlock 1 Million RPS (Valkey blog)",
+            "url": "https://valkey.io/blog/unlock-one-million-rps/",
+            "section": "Major Upgrade to Valkey Performance; High Level Design"
+          },
+          "sourceDate": "2024-08-05",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/io_threads.c, src/networking.c, src/config.c, src/memory_prefetch.c), compared with 8.0.0 and 9.1.0, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Part 1 names a c7g.16xlarge and part 2's reproduction a c7g.4xlarge with 16 cores; the lesson says only an AWS Graviton c7g instance",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-i-o-threads/ideas/list",
+          "location": "experiments; scenario vkiIoThreads.ts",
+          "claim": "Per-request costs (2 us I/O, 0.8 us SET, 12 us for a 64 KB GET, 25 us script, 0.05 us hand-off) and 500 clients",
+          "source": {
+            "title": "this example, set against src/io_threads.c (9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/io_threads.c",
+            "section": "none: example costs"
+          },
+          "sourceDate": "n/a",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/io_threads.c, src/networking.c, src/config.c, src/memory_prefetch.c), compared with 8.0.0 and 9.1.0, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Labelled this example's in content, scenario header and limitations",
+          "verdict": "unverified (this example's own numbers, labelled so in the lesson)",
+          "confidence": "n/a"
+        }
+      ],
+      "changes": [
+        "Simulation: the shared toy (two non-overlapping phases of 8 ms batches) replaced by vkiIoThreads.ts (io-threads 1 to 9, command SET 512 B / GET 64 KB / EVALSHA 25 us script, vCPUs 4 to 16) with readouts Throughput, Speedup vs io-threads 1, Main thread active, Active I/O threads, I/O thread active time, CPU share per thread and Bottleneck",
+        "Ideas, examples, inside views (valkey-cli, trySendReadToIOThreads, the 9.2 scaler), explainers, quiz, hook, four Try it steps and walkthroughs rewritten from valkey.conf, src/io_threads.c and networking.c at 9.2.2, the INFO docs and the Valkey 8 I/O threads write-ups",
+        "Version scope moved from 8.0.0 to 9.2.2, with the 9.0 (io-threads modifiable) and 9.1 (shared queue, 30% ignition, active-time INFO fields) changes named",
+        "Real system: the made-up teaching page replaced by AWS's ElastiCache enhanced I/O and its contribution to Valkey 8, from the Valkey blog and the AWS Database Blog"
+      ],
+      "limitations": [
+        "Per-request I/O and command costs, the 0.05 us hand-off and the 500 clients are this example's; I/O work is taken to cost the same on any thread",
+        "The scaler is taken to settle on the number of I/O threads that can keep the main thread busy; its 10 ms sampling and 1000 ms cooldown are described, not simulated",
+        "One vCPU is left to the kernel and busy threads share the rest equally; interrupts, cache effects, TLS and latency percentiles are not modelled",
+        "Prefetching is described, not modelled (the SET cost assumes it is on); pipelining, cluster bus and replication traffic are left out"
+      ],
+      "note": "Rebuilt 2026-12-15: the two-phase batch toy replaced by vkiIoThreads.ts. With io-threads 1 the main thread does 2.8 us per SET (357000/s, 100% active); io-threads 9 moves the I/O to threads and caps at the main thread's 0.85 us (1176000/s, 3.3x, 3 of 8 I/O threads active); a 25 us script gains 1.1x; a 64 KB GET gains 8.5x; on 4 vCPUs io-threads 9 gives 882000/s against 1000000/s at io-threads 3. Real system is AWS's ElastiCache enhanced I/O and the Valkey 8 I/O threads it contributed (360K to 1.19M SET/s)."
     },
     "redis-inside-the-command-table": {
       "title": "The command table",

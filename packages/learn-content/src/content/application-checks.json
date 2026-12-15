@@ -6405,24 +6405,30 @@
     "hint": "When does the server reserve room for a big value, and how much?"
   },
   "redis-inside-i-o-threads": {
-    "prompt": "Predict the reading for “Modeled batch ms” at these settings.",
+    "prompt": "Predict the reading for “Throughput” at these settings.",
     "inputs": [
       [
-        "Illustrated I/O helpers",
-        "2"
+        "io-threads",
+        "5"
       ],
       [
-        "Serial command execution time",
-        "1 ms"
+        "Command",
+        "GET, 64 KB value"
+      ],
+      [
+        "vCPUs on the node",
+        "16"
       ]
     ],
-    "format": "Enter the numerical reading.",
-    "answer": "16",
-    "explain": "The default setup reads 24. With the change to Illustrated I/O helpers, the modeled reading is 16. The example assigns eight socket operations across helper capacity, then runs eight commands serially.",
+    "format": "Enter the number of requests a second.",
+    "answer": "333000",
+    "explain": "A 64 KB reply is 12 µs of I/O against 0.8 µs of command, so the I/O threads are the limit and the scaler wakes all 4 of them. Each does 1 / 12 µs, about 83300 requests a second: 4 x 83300 = 333000. The main thread is only 28% active.",
     "setup": {
-      "threads": 2,
-      "cost": 1
-    }
+      "threads": 5,
+      "command": "big",
+      "vcpus": 16
+    },
+    "hint": "io-threads 5 is 4 I/O threads. Which is slower here: 4 threads at 12 µs a request, or the main thread at 0.85 µs?"
   },
   "redis-inside-the-command-table": {
     "prompt": "Predict the reading for “Dispatched commands” at these settings.",
