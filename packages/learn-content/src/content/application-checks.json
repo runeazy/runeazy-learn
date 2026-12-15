@@ -6275,24 +6275,30 @@
     "hint": "Which save point is met first at 50 writes a second: when are both its seconds and its changes reached?"
   },
   "redis-use-replicas-and-sentinel": {
-    "prompt": "Predict the reading for “Promoted replicas” at these settings.",
+    "prompt": "Predict the reading for “Writes lost” at these settings.",
     "inputs": [
       [
-        "Sentinels agreeing and reachable",
-        "4"
+        "Fault",
+        "Partition cuts off Valkey 1"
       ],
       [
-        "An eligible replica is available",
-        "Off"
+        "min-replicas-to-write",
+        "2"
+      ],
+      [
+        "Client asks Sentinel",
+        "On"
       ]
     ],
-    "format": "Enter the numerical reading.",
-    "answer": "0",
-    "explain": "The default setup reads 1. With the change to Sentinels agreeing and reachable and An eligible replica is available, the modeled reading is 0. Sentinel objective-down detection uses its configured quorum, while failover leadership requires majority authorization.",
+    "format": "Enter the number of writes.",
+    "answer": "1000",
+    "explain": "The replicas' pings stop at t = 0 and stay recent enough for 10 s, the max lag, whatever number is required. So the cut-off Valkey 1 still accepts app server 1's first 10 s of writes, 1000, then refuses with NOREPLICAS, and at the heal it becomes a replica of Valkey 2 and discards those 1000. Requiring 2 only adds refusals on the promoted Valkey 2.",
     "setup": {
-      "votes": 4,
-      "eligible": false
-    }
+      "fault": "partition",
+      "minrep": 2,
+      "discover": true
+    },
+    "hint": "Does requiring 2 replicas instead of 1 shorten the 10 s in which Valkey 1 still takes writes?"
   },
   "redis-use-cluster-mode-for-clients": {
     "prompt": "Predict the reading for “Multi-key slot match” at these settings.",

@@ -48085,24 +48085,241 @@
       "title": "Replicas and Sentinel",
       "folder": "296-redis-use-replicas-and-sentinel",
       "catalogue": "Tools / Valkey use",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific",
-        "template wording in content.md"
-      ],
+      "flags": [],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "claims": [
+        {
+          "route": "/learn/topic/redis-use-replicas-and-sentinel/ideas/list",
+          "location": "old content.md > Detection and election; Worked example",
+          "claim": "Audit of the old lesson: the ODOWN quorum is separate from the majority needed to authorize a failover; with 5 Sentinels and quorum 2, two can detect but three must be reachable to authorize",
+          "source": {
+            "title": "High availability with Valkey Sentinel",
+            "url": "https://valkey.io/topics/sentinel/",
+            "section": "Configuring Sentinel (the quorum); Quorum example with 5 Sentinels"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, sentinel.conf, src/replication.c, src/server.c, src/sentinel.c), valkey-py 6.2.0, GitLab docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Kept as background; the election itself is lesson 315",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-replicas-and-sentinel/ideas/list",
+          "location": "old content.md > Inspect the operation",
+          "claim": "Audit of the old lesson: SENTINEL GET-MASTER-ADDR-BY-NAME and SENTINEL CKQUORUM exist; GET-MASTER-ADDR-BY-NAME is a deprecated name still accepted in 8.0 and later, GET-PRIMARY-ADDR-BY-NAME was added in 8.0",
+          "source": {
+            "title": "High availability with Valkey Sentinel",
+            "url": "https://valkey.io/topics/sentinel/",
+            "section": "Sentinel commands"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, sentinel.conf, src/replication.c, src/server.c, src/sentinel.c), valkey-py 6.2.0, GitLab docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "partly: the old lesson did not say the name is deprecated",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-replicas-and-sentinel/ideas/list",
+          "location": "old realworld.json; old Try it",
+          "claim": "Audit of the old lesson: the real-system page ('Valkey', 'Bounded teaching example') and the Promoted replicas toy described no named system and no documented figure",
+          "source": {
+            "title": "High availability with Valkey Sentinel",
+            "url": "https://valkey.io/topics/sentinel/",
+            "section": "(no matching section)"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, sentinel.conf, src/replication.c, src/server.c, src/sentinel.c), valkey-py 6.2.0, GitLab docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Replaced by GitLab's documented setup and a new model",
+          "verdict": "unsupported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-replicas-and-sentinel/ideas/list",
+          "location": "content.md > A cut off primary keeps saying OK; The last failover wins; experiment 1; walkthrough baseline",
+          "claim": "In Example 2 (three boxes, quorum 2) a client partitioned with the old primary may keep writing to it; those writes are lost when the partition heals and the old primary is reconfigured as a replica of the new one, discarding its data set; the merge function is last failover wins; Sentinel never fails over in the minority partition",
+          "source": {
+            "title": "High availability with Valkey Sentinel",
+            "url": "https://valkey.io/topics/sentinel/",
+            "section": "Example 2: basic setup with three boxes; Consistency under partitions; Configuring Sentinel"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, sentinel.conf, src/replication.c, src/server.c, src/sentinel.c), valkey-py 6.2.0, GitLab docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-replicas-and-sentinel/ideas/list",
+          "location": "content.md > min-replicas-to-write fences the old primary; Too strict a setting refuses every write; experiments 2 and 4",
+          "claim": "min-replicas-to-write 1 with min-replicas-max-lag 10 makes a primary stop accepting writes when it cannot write to at least 1 replica; the old primary becomes unavailable after 10 seconds; if the replicas are down the primary stops accepting writes, a trade off",
+          "source": {
+            "title": "High availability with Valkey Sentinel",
+            "url": "https://valkey.io/topics/sentinel/",
+            "section": "Example 2; Consistency under partitions"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, sentinel.conf, src/replication.c, src/server.c, src/sentinel.c), valkey-py 6.2.0, GitLab docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-replicas-and-sentinel/ideas/list",
+          "location": "content.md > min-replicas-to-write fences the old primary",
+          "claim": "Replicas ping the primary every second acknowledging the stream processed; if fewer than N replicas have a lag below M seconds the primary replies with an error; there is always a window for data loss",
+          "source": {
+            "title": "Replication",
+            "url": "https://valkey.io/topics/replication/",
+            "section": "Allow writes only with N attached replicas; Read-only replica"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, sentinel.conf, src/replication.c, src/server.c, src/sentinel.c), valkey-py 6.2.0, GitLab docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-replicas-and-sentinel/ideas/list",
+          "location": "content.md > min-replicas-to-write fences the old primary; inside goodreplicas",
+          "claim": "Defaults: min-replicas-to-write 0 (disabled), min-replicas-max-lag 10, lag counted from the last ping; replica-read-only yes; replica-priority 100; sentinel down-after-milliseconds mymaster 30000; sentinel failover-timeout mymaster 180000; sentinel monitor mymaster 127.0.0.1 6379 2",
+          "source": {
+            "title": "valkey.conf and sentinel.conf (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/valkey.conf",
+            "section": "REPLICATION section; sentinel.conf monitor, down-after-milliseconds, failover-timeout"
+          },
+          "sourceDate": "tag 9.2.2",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, sentinel.conf, src/replication.c, src/server.c, src/sentinel.c), valkey-py 6.2.0, GitLab docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-replicas-and-sentinel/ideas/list",
+          "location": "inside goodreplicas; content.md > min-replicas-to-write fences the old primary",
+          "claim": "refreshGoodReplicasCount counts ONLINE replicas whose lag since the last REPLCONF ACK is <= min-replicas-max-lag, and does nothing when either setting is 0; checkGoodReplicasStatus passes on a replica; processCommand rejects write commands with -NOREPLICAS Not enough good replicas to write.; INFO shows min_slaves_good_slaves when both settings are set; -READONLY You can't write against a read only replica.",
+          "source": {
+            "title": "src/replication.c and src/server.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/replication.c",
+            "section": "refreshGoodReplicasCount, checkGoodReplicasStatus; server.c processCommand, createSharedObjects, genValkeyInfoString"
+          },
+          "sourceDate": "tag 9.2.2",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, sentinel.conf, src/replication.c, src/server.c, src/sentinel.c), valkey-py 6.2.0, GitLab docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-replicas-and-sentinel/ideas/list",
+          "location": "content.md > Clients ask Sentinel for the primary; explain discovery; walkthrough baseline",
+          "claim": "A Sentinel client takes a list of Sentinels and a service name, asks SENTINEL get-master-addr-by-name, verifies with ROLE, and resolves the address again on every reconnection; Sentinel sends CLIENT KILL type normal after reconfiguring an instance; pools close all connections when the address changes",
+          "source": {
+            "title": "Sentinel client guidelines",
+            "url": "https://valkey.io/topics/sentinel-clients/",
+            "section": "Steps 1 to 3; Handling reconnections; Sentinel failover disconnection; Connection pools"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, sentinel.conf, src/replication.c, src/server.c, src/sentinel.c), valkey-py 6.2.0, GitLab docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-replicas-and-sentinel/ideas/list",
+          "location": "content.md > The last failover wins; walkthrough baseline step 4",
+          "claim": "sentinelSendReplicaOf sends MULTI, an optional FAILOVER ABORT, REPLICAOF, CONFIG REWRITE, CLIENT KILL TYPE normal and of the Pub/Sub type, and EXEC; CKQUORUM replies OK n usable Sentinels. Quorum and failover authorization can be reached",
+          "source": {
+            "title": "src/sentinel.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/sentinel.c",
+            "section": "sentinelSendReplicaOf; sentinelCommand CKQUORUM"
+          },
+          "sourceDate": "tag 9.2.2",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, sentinel.conf, src/replication.c, src/server.c, src/sentinel.c), valkey-py 6.2.0, GitLab docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-replicas-and-sentinel/ideas/list",
+          "location": "content.md > A pinned address ends on a replica; inside client",
+          "claim": "valkey-py's master_for pool resolves the primary through discover_master, disconnects idle connections when the address changes, and on a ReadOnlyError from a primary connection disconnects and raises ConnectionError so the next connect asks Sentinel again",
+          "source": {
+            "title": "valkey/sentinel.py (valkey-py 6.2.0)",
+            "url": "https://github.com/valkey-io/valkey-py/blob/v6.2.0/valkey/sentinel.py",
+            "section": "SentinelManagedConnection.read_response; SentinelConnectionPoolProxy.get_master_address; Sentinel.discover_master"
+          },
+          "sourceDate": "tag v6.2.0",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, sentinel.conf, src/replication.c, src/server.c, src/sentinel.c), valkey-py 6.2.0, GitLab docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-replicas-and-sentinel/ideas/list",
+          "location": "realworld.json",
+          "claim": "GitLab requires at least 3 independent machines (1 primary, 2 replicas) with Redis and Sentinel, at most one Sentinel per machine, quorum 2, master_name gitlab-redis; the application lists Sentinels in gitlab_rails['redis_sentinels'] and needs at least one reachable; reconnecting by querying a Sentinel is the application's responsibility; with 3 Sentinels only 1 may be down; Sentinel demotes a returning primary; master_ip used only on the first reconfigure; SENTINEL failover gitlab-redis for a planned move; down_after_milliseconds 10000 shown commented; Valkey backend beta in 18.9, generally available in 19.0; the page sets no min-replicas-to-write",
+          "source": {
+            "title": "Redis replication and failover with the Linux package (GitLab Docs)",
+            "url": "https://docs.gitlab.com/administration/redis/replication_and_failover/",
+            "section": "Requirements; Redis setup overview; Sentinel setup overview; Step 3 and 4; Example of a minimal configuration; Use Valkey instead of Redis"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, sentinel.conf, src/replication.c, src/server.c, src/sentinel.c), valkey-py 6.2.0, GitLab docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-replicas-and-sentinel/ideas/list",
+          "location": "scenario vkuSentinel.ts; all readouts",
+          "claim": "Two app servers at 100 writes a second, a 60 s partition, promotion at 31 s (down-after-milliseconds 30000 plus 1 s) and a 90 s run are this example's; totals 18000 writes",
+          "source": {
+            "title": "this example (vkuSentinel.ts)",
+            "url": "https://valkey.io/topics/sentinel/",
+            "section": "Example 2"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, sentinel.conf, src/replication.c, src/server.c, src/sentinel.c), valkey-py 6.2.0, GitLab docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Workload numbers are this example's, labelled as such",
+          "verdict": "supported",
+          "confidence": "high"
+        }
+      ],
+      "changes": [
+        "Simulation: the shared Sentinel votes toy replaced by vkuSentinel.ts (fault: partition, Valkey 3 down or none; min-replicas-to-write 0 to 2; client asks Sentinel) with readouts Writes lost, Refused with NOREPLICAS, Writes kept, READONLY errors, Timed out, no primary, Clients on the old primary, Valkey 2 promoted at",
+        "Ideas, examples, explainers, inside views (valkey-cli, replication.c and server.c, valkey-py sentinel.py), quiz, hook, four Try it steps and walkthroughs rewritten from the Valkey Sentinel, Sentinel client and replication docs and the 9.2.2 source",
+        "Real-system page replaced: GitLab's documented Redis or Valkey replication and failover with Sentinel (Linux package)",
+        "Template sections (Model boundaries, Model limits, Inspect the operation) removed; the deprecated GET-MASTER-ADDR-BY-NAME now named as such next to GET-PRIMARY-ADDR-BY-NAME"
+      ],
+      "limitations": [
+        "Time moves in whole seconds; a cut-off replica stops counting as good exactly 10 s after the cut; writes are counted once, without retries",
+        "Valkey 2 is promoted exactly 31 s after the cut (down-after-milliseconds 30000 plus 1 s); the election itself, failover-timeout and replica selection are not modelled (lesson 315)",
+        "At the heal Valkey 1 is demoted, resynchronised and good again within the same second; a client that asks Sentinel reconnects within the same second; a pinned client never changes its address",
+        "All three instances carry the same min-replicas-to-write; min-replicas-max-lag stays at its default of 10 s; WAIT and replica reads are not modelled"
+      ],
+      "note": "Rebuilt 2026-12-15: the Sentinel votes toy replaced by vkuSentinel.ts. A 60 s partition cuts Valkey 1 off with one app server: at min-replicas-to-write 0 it acknowledges 6000 writes that are discarded when it rejoins as a replica (8900 of 18000 kept); 1 fences it after the 10 s max lag (1000 lost, 5000 refused); 2 also stops the promoted Valkey 2 (7900 refused) and, with one replica merely down, refuses 10000 writes; clients pinned to Valkey 1's address time out and then get READONLY (6000), keeping nothing. Real system is GitLab's documented Sentinel setup for Redis or Valkey; lessons 287 and 288 also use GitLab, for its instance split and a lock lost in a crash before replication."
     },
     "redis-use-cluster-mode-for-clients": {
       "title": "Cluster mode for clients",

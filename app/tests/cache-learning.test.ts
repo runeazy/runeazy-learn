@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vksentOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuSentinel'
 import { vkpersistOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuPersistence'
 import { vkevictOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuEviction'
 import { vkscanOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuScan'
@@ -319,6 +320,21 @@ describe('Redis and Valkey learning examples', () => {
     // both on: the AOF wins at restart and snapshots still fork
     expect(vkpersistOutcome({ ...base, mode: 'both', fsync: 'no' })).toMatchObject({ lost: 30000, loads: 'appendonlydir', forksPerHour: 60, restart: 48 })
     expect(vkpersistOutcome({ ...base, mode: 'none' })).toMatchObject({ lost: null, loads: 'nothing', restart: 0, forksPerHour: 0 })
+  })
+  it('loses the writes a partitioned primary acknowledged, fences it with min-replicas-to-write, refuses writes when too many replicas are required, and leaves pinned clients on a read-only replica (Valkey Sentinel docs, valkey.conf, replication.c)', () => {
+    const base = { fault: 'partition', minrep: 0, discover: true } as const
+    // the cut-off Valkey 1 answers OK for 60 s and drops all of it at the heal; app server 2 waits 31 s for the promotion
+    expect(vksentOutcome(base)).toMatchObject({ total: 18000, kept: 8900, lost: 6000, noreplicas: 0, readonly: 0, unreachable: 3100, promotedAt: 31, primaryAtEnd: 'v2', onOldPrimary: 0 })
+    // min-replicas-to-write 1, max lag 10: refused from 10 s, only the first 1000 are lost
+    expect(vksentOutcome({ ...base, minrep: 1 })).toMatchObject({ kept: 8900, lost: 1000, noreplicas: 5000, firstRefusal: 10 })
+    // 2 does not shorten the window, and also stops the promoted Valkey 2 until Valkey 1 rejoins
+    expect(vksentOutcome({ ...base, minrep: 2 })).toMatchObject({ kept: 6000, lost: 1000, noreplicas: 7900 })
+    // pinned to Valkey 1's address: timeouts until the heal, then READONLY from the demoted Valkey 1
+    expect(vksentOutcome({ ...base, minrep: 1, discover: false })).toMatchObject({ kept: 0, lost: 1000, noreplicas: 5000, readonly: 6000, unreachable: 6000, onOldPrimary: 2 })
+    // one replica down and no partition: 2 refuses every write for 50 s, 1 refuses none
+    expect(vksentOutcome({ fault: 'replica', minrep: 2, discover: true })).toMatchObject({ kept: 8000, lost: 0, noreplicas: 10000, promotedAt: null })
+    expect(vksentOutcome({ fault: 'replica', minrep: 1, discover: true })).toMatchObject({ kept: 18000, noreplicas: 0 })
+    expect(vksentOutcome({ fault: 'none', minrep: 2, discover: false })).toMatchObject({ kept: 18000, lost: 0 })
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!
