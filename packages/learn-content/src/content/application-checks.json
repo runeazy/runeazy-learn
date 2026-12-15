@@ -6061,25 +6061,30 @@
     "hint": "How many MB of sessions does a 60 minute TTL keep, and how far over maxmemory does the burst go?"
   },
   "redis-use-distributed-locks": {
-    "prompt": "Predict the reading for “Successor leases retained” at these settings.",
+    "prompt": "Predict the reading for “Time with two holders” at these settings.",
     "inputs": [
       [
-        "Compare owner token before release",
-        "Off"
+        "Worker A stall",
+        "20 s"
       ],
       [
-        "B acquired after A expired",
-        "Off"
+        "Release with DELIFEQ",
+        "On"
+      ],
+      [
+        "Primary failure",
+        "Crash after WAIT 1 returned 1"
       ]
     ],
-    "format": "Enter the numerical reading.",
-    "answer": "0",
-    "explain": "The default setup reads 1. With the change to Compare owner token before release and B acquired after A expired, the modeled reading is 0. Acquire with an operation-specific token and an expiry, then release only when the stored token still matches.",
+    "format": "Enter the number of seconds.",
+    "answer": "5",
+    "explain": "WAIT 1 returned 1, so the promoted replica still has token-A with the same deadline and the crash lets nobody in early. But A's 45 s job plus a 20 s stall ends at 65 s, and the key expires at 60 s: B's SET NX wins at 60 s, and both are inside until A finishes. 5 s.",
     "setup": {
-      "safe": false,
-      "successor": false
+      "stall": 20,
+      "delifeq": true,
+      "fault": "waited"
     },
-    "hint": "Write the owner of the lock immediately before release. Did B acquire ownership in this particular setup?"
+    "hint": "Did the crash lose the key? If not, compare when A's key expires with when A finishes."
   },
   "redis-use-pub-sub-and-simple-queues": {
     "prompt": "Predict the reading for “Messages lost” at these settings.",

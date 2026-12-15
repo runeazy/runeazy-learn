@@ -45884,24 +45884,305 @@
       "title": "Distributed locks",
       "folder": "288-redis-use-distributed-locks",
       "catalogue": "Tools / Valkey use",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific",
-        "template wording in content.md"
-      ],
+      "flags": [],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "claims": [
+        {
+          "route": "/learn/topic/redis-use-distributed-locks/ideas/list",
+          "location": "old content.md > Overview and Ownership and release",
+          "claim": "Audit of the old lesson: an expiring key is a lease; release must compare the owner token; an unconditional DEL can delete a successor's lease; a token comparison does not stop an expired holder from working on",
+          "source": {
+            "title": "Distributed Locks (Valkey docs)",
+            "url": "https://valkey.io/topics/distlock/",
+            "section": "Correct Implementation with a Single Instance"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/t_string.c, valkey.conf, sentinel.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The old wording was right but generic; it is kept and made concrete (DELIFEQ, the stall, the failover)",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-distributed-locks/ideas/list",
+          "location": "old content.md > Model boundaries, Model limits, Inspect the operation; old realworld.json",
+          "claim": "The old real-system page named Valkey with facts 'Scope: Bounded teaching example' and 'Version scope: Linked primary reference'; the old trace said to release by comparing GET then DEL without naming DELIFEQ or the Lua script",
+          "source": {
+            "title": "Distributed Locks (Valkey docs)",
+            "url": "https://valkey.io/topics/distlock/",
+            "section": "Correct Implementation with a Single Instance"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/t_string.c, valkey.conf, sentinel.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Replaced: the release is now DELIFEQ (Valkey 9.0+) or the documented Lua script, and the real system is GitLab's ExclusiveLease",
+          "verdict": "corrected: template facts replaced",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-distributed-locks/ideas/list",
+          "location": "content.md > SET NX PX takes the lock; experiment 0; inside cli",
+          "claim": "SET key value NX PX ms sets the key only if it does not exist with a millisecond expiry; the reply is Null when NX aborts; the value must be unique across all clients and requests (20 bytes from /dev/urandom suggested)",
+          "source": {
+            "title": "SET (Valkey docs) and Distributed Locks (Valkey docs)",
+            "url": "https://valkey.io/commands/set/",
+            "section": "Options; Reply; Correct Implementation with a Single Instance"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/t_string.c, valkey.conf, sentinel.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-distributed-locks/ideas/list",
+          "location": "content.md > The TTL is the only deadline; experiment 1",
+          "claim": "The lock validity time is the key's TTL, the time the client has to finish before another client may acquire the lock; Valkey does not use a monotonic clock for TTL expiration",
+          "source": {
+            "title": "Distributed Locks (Valkey docs)",
+            "url": "https://valkey.io/topics/distlock/",
+            "section": "Correct Implementation with a Single Instance; Disclaimer about consistency"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/t_string.c, valkey.conf, sentinel.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The 45 s job, the stall and the one-second retries are this example's",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-distributed-locks/ideas/list",
+          "location": "content.md > The TTL is the only deadline; inside cli",
+          "claim": "SET IFEQ was added in Valkey 8.1.0 and IFNE in 9.2.0; SET with IFEQ and PX rewrites the key and its expiry only if the stored value matches, so it can extend a lock its owner still holds",
+          "source": {
+            "title": "SET (Valkey docs)",
+            "url": "https://valkey.io/commands/set/",
+            "section": "Options; History"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/t_string.c, valkey.conf, sentinel.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Using IFEQ with the same value to extend the lock is this lesson's application of the documented option",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-distributed-locks/ideas/list",
+          "location": "content.md > DELIFEQ deletes only its own token; inside delifeq",
+          "claim": "DELIFEQ key value (since 9.0.0) deletes the key if its string value matches and replies 1, else 0 when the key does not exist or holds another value; before 9.0 the Lua compare-and-delete script; DELEX key IFEQ value since 9.2.0",
+          "source": {
+            "title": "DELIFEQ and DELEX (Valkey docs)",
+            "url": "https://valkey.io/commands/delifeq/",
+            "section": "Reply; Use case: Safe lock release; DELEX Options"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/t_string.c, valkey.conf, sentinel.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-distributed-locks/inside/delifeq",
+          "location": "inside.json > Inside DELIFEQ",
+          "claim": "In 9.2.2 delifeqCommand calls delexGenericCommand(c, ARGS_SET_IFEQ, ...), which replies 0 for a missing key or a different string, deletes the key, rewrites the command to DEL for propagation and replies 1; 9.0.9 has the same logic in delifeqCommand itself",
+          "source": {
+            "title": "src/t_string.c (Valkey 9.2.2 and 9.0.9)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/t_string.c",
+            "section": "delifeqCommand, delexGenericCommand"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/t_string.c, valkey.conf, sentinel.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-distributed-locks/ideas/list",
+          "location": "content.md > A plain DEL frees a successor lock; experiment 2",
+          "claim": "Using just DEL is not safe as a client may remove another client's lock after being blocked longer than the lock validity time",
+          "source": {
+            "title": "Distributed Locks (Valkey docs)",
+            "url": "https://valkey.io/topics/distlock/",
+            "section": "Correct Implementation with a Single Instance"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/t_string.c, valkey.conf, sentinel.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The chain (A deletes B's lock, B deletes C's) follows from three workers and this example's timing",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-distributed-locks/ideas/list",
+          "location": "content.md > A failover can forget the lock; experiment 3",
+          "claim": "Replication is asynchronous: if the primary crashes before the lock key reaches the replica and the replica is promoted, another client acquires the same lock (safety violation)",
+          "source": {
+            "title": "Distributed Locks (Valkey docs)",
+            "url": "https://valkey.io/topics/distlock/",
+            "section": "Why Failover-based Implementations Are Not Enough"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/t_string.c, valkey.conf, sentinel.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-distributed-locks/ideas/list",
+          "location": "content.md > A failover can forget the lock; walkthrough comparison",
+          "claim": "Sentinel: down-after-milliseconds is how long an instance must be unreachable before a Sentinel thinks it is down, 30000 in sentinel.conf; failover-timeout 180000; acknowledged writes are not guaranteed to survive a failure; replica selection by priority, then replication offset",
+          "source": {
+            "title": "High availability with Valkey Sentinel (Valkey docs) and sentinel.conf (9.2.2)",
+            "url": "https://valkey.io/topics/sentinel/",
+            "section": "Configuring Sentinel; Replica selection and priority"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/t_string.c, valkey.conf, sentinel.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Promotion at 31 s adds 1 s, this example's, for the vote and promotion",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-distributed-locks/inside/setnx",
+          "location": "inside.json > Inside SET NX PX; content.md > WAIT narrows the gap",
+          "claim": "setGenericCommand replies null when NX finds the key, and propagates SET with EX, PX or EXAT as SET key value PXAT millisecond-timestamp; replicas do not expire keys themselves, a promoted replica does",
+          "source": {
+            "title": "src/t_string.c (Valkey 9.2.2) and Replication (Valkey docs)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/t_string.c",
+            "section": "setGenericCommand; How Valkey replication deals with expires on keys"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/t_string.c, valkey.conf, sentinel.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-distributed-locks/ideas/list",
+          "location": "content.md > WAIT narrows the gap but does not close it",
+          "claim": "WAIT numreplicas timeout blocks until the connection's previous writes are acknowledged by that many replicas or the timeout passes and returns the number reached; it does not make Valkey strongly consistent; with Sentinel or Cluster failover a replicated write is more likely, not guaranteed, to survive",
+          "source": {
+            "title": "WAIT (Valkey docs)",
+            "url": "https://valkey.io/commands/wait/",
+            "section": "Consistency and WAIT"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/t_string.c, valkey.conf, sentinel.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-distributed-locks/ideas/list",
+          "location": "content.md > WAIT narrows the gap; walkthrough comparison",
+          "claim": "Redlock uses N=5 independent primaries and a majority; the docs ask for fencing tokens when correctness matters; with fsync every second by default a key can be missing after a power outage; valkey.conf: appendonly no, appendfsync everysec",
+          "source": {
+            "title": "Distributed Locks (Valkey docs) and valkey.conf (9.2.2)",
+            "url": "https://valkey.io/topics/distlock/",
+            "section": "The Redlock Algorithm; Performance, Crash Recovery and fsync; Disclaimer about consistency"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/t_string.c, valkey.conf, sentinel.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-distributed-locks/walkthroughs/comparison",
+          "location": "walkthrough comparison > Efficiency or correctness",
+          "claim": "Locks are used for efficiency or for correctness; for efficiency a single instance with asynchronous replication is enough; fencing tokens (33 and 34) protect correctness",
+          "source": {
+            "title": "How to do distributed locking (Martin Kleppmann)",
+            "url": "https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html",
+            "section": "Efficiency vs correctness; Making the lock safe with fencing"
+          },
+          "sourceDate": "2016-02-08",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/t_string.c, valkey.conf, sentinel.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-distributed-locks/real",
+          "location": "realworld.json",
+          "claim": "Gitlab::ExclusiveLease: a lease with a set expiry that one caller may hold across processes and servers; try_obtain sends SET with nx and ex and a SecureRandom.uuid; cancel and renew are Lua scripts that compare the UUID before DEL or EXPIRE; key prefix gitlab:exclusive_lease; leases are refused inside a database transaction",
+          "source": {
+            "title": "lib/gitlab/exclusive_lease.rb (GitLab source)",
+            "url": "https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/exclusive_lease.rb",
+            "section": "ExclusiveLease, LUA_CANCEL_SCRIPT, LUA_RENEW_SCRIPT, try_obtain"
+          },
+          "sourceDate": "master branch as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/t_string.c, valkey.conf, sentinel.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-distributed-locks/real",
+          "location": "realworld.json; walkthrough baseline",
+          "claim": "in_lock defaults ttl 1 minute, retries 10, sleep_sec 0.01 s and raises FailedToObtainLockError; SleepingLock MAX_ATTEMPTS 65; ExclusiveLeaseGuard logs 'Cannot obtain an exclusive lease. There must be another instance already in execution.'",
+          "source": {
+            "title": "lib/gitlab/exclusive_lease_helpers.rb, sleeping_lock.rb and exclusive_lease_guard.rb (GitLab source)",
+            "url": "https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/exclusive_lease_helpers.rb",
+            "section": "in_lock; SleepingLock; ExclusiveLeaseGuard"
+          },
+          "sourceDate": "master branch as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/t_string.c, valkey.conf, sentinel.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-distributed-locks/real",
+          "location": "realworld.json",
+          "claim": "Gitlab::Redis::SharedState is for data that cannot be regenerated and has no key eviction policy; the Linux package runs Redis as primary and replicas with Sentinel on at least 3 machines, with separate instances per class including shared_state",
+          "source": {
+            "title": "GitLab Docs: Redis development guidelines; Redis replication and failover with the Linux package",
+            "url": "https://docs.gitlab.com/development/redis/",
+            "section": "Gitlab::Redis::{Cache,SharedState,Queues}; Recommended setup; Running multiple Redis clusters"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/t_string.c, valkey.conf, sentinel.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        }
+      ],
+      "changes": [
+        "Simulation: the shared lock toy (two toggles, one 0/1 reading) replaced by vkuLocks.ts: worker A stall (0 to 60 s), release with DELIFEQ or DEL, primary failure (none, crash before the SET is replicated, crash after WAIT 1 returned 1); readouts Time with two holders, Holders at once, Locks deleted by non-owner, each worker's holding window and release reply, the replica's lock key and promotion time",
+        "Ideas, Try it (4 steps), experiments, guesses, hook, explainers, learn steps, walkthroughs, quiz and three inside views (valkey-cli session, DELIFEQ in t_string.c, SET NX PX propagation) rewritten from the Valkey docs and the 9.2.2 source; template sections removed",
+        "Real system: the made-up Valkey page replaced by GitLab's Gitlab::ExclusiveLease on its shared_state Redis, from GitLab's source and docs",
+        "Application check rewritten: Time with two holders at a 20 s stall, DELIFEQ, crash after WAIT 1 returned 1 (5 s)"
+      ],
+      "limitations": [
+        "Time moves in whole seconds; each job takes 45 s; only worker A stalls; waiting workers retry every second, B before C; nobody checks or extends the lock while working",
+        "The primary crashes right after replying OK to A; the replica is promoted at 31 s (down-after-milliseconds 30000 plus 1 s this example takes for the vote); in the WAIT case the replica is taken to have the key, although the docs call promotion best effort",
+        "Fencing tokens, Redlock, lock extension, persistence and clock jumps are described, not modelled"
+      ],
+      "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/t_string.c, valkey.conf, sentinel.conf), as read 2026-12-15",
+      "note": "Rebuilt 2026-12-15: the shared toy replaced by vkuLocks.ts: SET lock:cleanup token NX PX 60000 takes the lock, a 30 s stall in a 45 s job outlives the TTL and gives 15 s with two holders while DELIFEQ (Valkey 9.0+) keeps the successor's key, a plain DEL deletes two successor locks and makes it 45 s, and a primary crash before replication lets B in on the promoted replica at 31 s (14 s) unless WAIT 1 returned 1. Real system is GitLab's ExclusiveLease (SET NX EX with a UUID, Lua cancel and renew)."
     },
     "redis-use-pub-sub-and-simple-queues": {
       "title": "Pub/sub and simple queues",

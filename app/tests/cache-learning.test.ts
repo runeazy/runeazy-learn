@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vklockOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuLocks'
 import { vksessOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuSessions'
 import { vkmsgOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuMessaging'
 import { vkcollOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuCollections'
@@ -180,6 +181,26 @@ describe('Redis and Valkey learning examples', () => {
     expect(vksessOutcome({ ...base, placement: 'separate', policy: 'noeviction' })).toMatchObject({ loggedOut: 0, refusedMb: 0, cacheEvicted: 140, sessUsed: 120, cacheUsed: 760 })
     expect(vksessOutcome({ placement: 'separate', policy: 'noeviction', ttl: 120 })).toMatchObject({ sessMb: 480, refusedMb: 240, loginsRefused: 60000, live: 60000 })
     expect(vksessOutcome({ placement: 'separate', policy: 'allkeys-lru', ttl: 120 })).toMatchObject({ loggedOut: 60000, lastIdle: 60, refusedMb: 0 })
+  })
+  it('lets a stalled holder outlive its PX TTL, keeps DELIFEQ from deleting a successor lock that DEL deletes, and loses the lock when the primary fails before replicating (Valkey distlock, DELIFEQ, WAIT)', () => {
+    const base = { stall: 0, delifeq: true, fault: 'none' } as const
+    // a 45 s job under a 60 s TTL: one holder at a time, every release deletes its own key
+    expect(vklockOutcome(base)).toMatchObject({ overlap: 0, most: 1, foreign: 0, aEnd: 45 })
+    // a 30 s stall: the key expires at 60 s, B takes it, A's DELIFEQ at 75 s returns 0
+    const stalled = vklockOutcome({ ...base, stall: 30 })
+    expect(stalled).toMatchObject({ overlap: 15, most: 2, foreign: 0 })
+    expect(stalled.release('A')).toMatchObject({ at: 75, result: '0, not its token', deleted: null })
+    // plain DEL: A deletes B's lock, C takes it, B deletes C's: 45 s with two holders
+    const del = vklockOutcome({ ...base, stall: 30, delifeq: false })
+    expect(del).toMatchObject({ overlap: 45, foreign: 2 })
+    expect(del.hold('C')).toMatchObject({ from: 75, to: 120 })
+    // ending exactly at the TTL is no overlap
+    expect(vklockOutcome({ ...base, stall: 15 })).toMatchObject({ overlap: 0, most: 1 })
+    // the SET never reached the replica: B takes the lock on the promoted replica at 31 s, no stall needed
+    expect(vklockOutcome({ ...base, fault: 'lost' })).toMatchObject({ overlap: 14, most: 2, promotedAt: 31, replicaHasKey: false })
+    // WAIT 1 got the key to the replica first: the same deadline survives, only the stall still hurts
+    expect(vklockOutcome({ ...base, fault: 'waited' })).toMatchObject({ overlap: 0, promotedAt: 31, replicaHasKey: true })
+    expect(vklockOutcome({ ...base, fault: 'waited', stall: 20 })).toMatchObject({ overlap: 5 })
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!
