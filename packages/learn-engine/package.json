@@ -392,6 +392,7 @@
     "./sim/scenarios/vkuSorted": "./src/sim/scenarios/vkuSorted.ts",
     "./sim/scenarios/vkuStreams": "./src/sim/scenarios/vkuStreams.ts",
     "./sim/scenarios/vkuStrings": "./src/sim/scenarios/vkuStrings.ts",
+    "./sim/scenarios/vkuWatch": "./src/sim/scenarios/vkuWatch.ts",
     "./sim/scenarios/webDelivery": "./src/sim/scenarios/webDelivery.ts",
     "./sim/scenarios/zones": "./src/sim/scenarios/zones.ts",
     "./sim/types": "./src/sim/types.ts",

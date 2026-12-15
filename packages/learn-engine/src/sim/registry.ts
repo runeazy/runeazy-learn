@@ -185,6 +185,7 @@ import { vknoisyCycle, vknoisyStats, vknoisyConfig } from './scenarios/vkcNoisy'
 import { vkfailCycle, vkfailStats, vkfailConfig } from './scenarios/vkcFailover'
 import { vksettingsCycle, vksettingsStats, vksettingsConfig } from './scenarios/vkcSettings'
 import { vkreshardCycle, vkreshardStats, vkreshardConfig } from './scenarios/vkcReshard'
+import { vkwatchCycle, vkwatchStats, vkwatchConfig } from './scenarios/vkuWatch'
 import { vkpipeCycle, vkpipeStats, vkpipeConfig } from './scenarios/vkuPipeline'
 import { vklockCycle, vklockStats, vklockConfig } from './scenarios/vkuLocks'
 import { vksessCycle, vksessStats, vksessConfig } from './scenarios/vkuSessions'
@@ -252,6 +253,7 @@ const SCENARIOS: Record<string, Scenario<any>> = {
   'redis-cloud-memory-limits-that-hold': cycledScenario({ cycle: vkmemoryCycle, stats: vkmemoryStats, config: vkmemoryConfig }),
   'redis-cloud-backups-and-restore': cycledScenario({ cycle: vkbackupCycle, stats: vkbackupStats, config: vkbackupConfig }),
   'redis-cloud-labs-on-demand': cycledScenario({ cycle: vklabCycle, stats: vklabStats, config: vklabConfig }),
+  'redis-use-multi-exec-and-watch': cycledScenario({ cycle: vkwatchCycle, stats: vkwatchStats, config: vkwatchConfig }),
   'redis-use-pipelining': cycledScenario({ cycle: vkpipeCycle, stats: vkpipeStats, config: vkpipeConfig }),
   'redis-use-distributed-locks': cycledScenario({ cycle: vklockCycle, stats: vklockStats, config: vklockConfig }),
   'redis-use-sessions-in-redis': cycledScenario({ cycle: vksessCycle, stats: vksessStats, config: vksessConfig }),

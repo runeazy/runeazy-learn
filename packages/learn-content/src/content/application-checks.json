@@ -6139,25 +6139,30 @@
     "hint": "Count the round trips: commands divided by the batch size. Then add the server's own time."
   },
   "redis-use-multi-exec-and-watch": {
-    "prompt": "Predict the reading for “Aborted EXEC operations” at these settings.",
+    "prompt": "Predict the reading for “Null replies” at these settings.",
     "inputs": [
       [
-        "Watch the read version",
-        "Off"
+        "Clients at once",
+        "8"
       ],
       [
-        "B modifies the key before EXEC",
-        "Off"
+        "WATCH acct:a",
+        "On"
+      ],
+      [
+        "Queued commands",
+        "All valid"
       ]
     ],
-    "format": "Enter the numerical reading.",
-    "answer": "0",
-    "explain": "The default setup reads 1. With the change to Watch the read version and B modifies the key before EXEC, the modeled reading is 0. Read a watched key, compute a result and attempt EXEC.",
+    "format": "Enter the number of Null replies.",
+    "answer": "18",
+    "explain": "Only one EXEC per round can run: it changes acct:a, so every other watcher's EXEC returns a Null reply and that client reads again. 3 transfers of 30 fit in 100, so 8 clients make 8 + 7 + 6 = 21 EXEC calls and 18 come back Null; the other 5 then read 10 and decline.",
     "setup": {
-      "watch": false,
-      "concurrent": false
+      "clients": 8,
+      "watch": true,
+      "fault": "valid"
     },
-    "hint": "Locate the competing modification on the timeline. Did a second client actually change the key before EXEC?"
+    "hint": "How many transfers of 30 fit in 100, and how many clients are still trying in each round?"
   },
   "redis-use-lua-scripts-and-functions": {
     "prompt": "Predict the reading for “Other-client wait ms” at these settings.",

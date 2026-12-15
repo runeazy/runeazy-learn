@@ -46636,24 +46636,274 @@
       "title": "MULTI, EXEC and WATCH",
       "folder": "291-redis-use-multi-exec-and-watch",
       "catalogue": "Tools / Valkey use",
-      "status": "pending",
-      "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
-      },
-      "flags": [
-        "small bounded example; mechanism-specific",
-        "template wording in content.md"
-      ],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "status": "corrected",
+      "activities": {
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
+      },
+      "flags": [],
+      "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/multi.c, src/server.c, src/commands/watch.json), as read 2026-12-15",
+      "claims": [
+        {
+          "route": "/learn/topic/redis-use-multi-exec-and-watch/ideas/list",
+          "location": "old content.md > Overview; new Commands queue until EXEC",
+          "claim": "MULTI replies OK, later commands reply QUEUED, EXEC runs the queue as one isolated step with no other client served in the middle and returns an array with one reply per command; DISCARD drops the queue; a connection lost before EXEC runs nothing",
+          "source": {
+            "title": "Transactions (Valkey documentation)",
+            "url": "https://valkey.io/topics/transactions/",
+            "section": "intro guarantees; Usage; Discarding the command queue"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/multi.c, src/server.c, src/commands/watch.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-multi-exec-and-watch/ideas/list",
+          "location": "old content.md > Optimistic version checks; new WATCH makes EXEC conditional; experiment 1",
+          "claim": "If a WATCHed key is modified before EXEC, by a client or by Valkey through expiration or eviction, the whole transaction aborts and EXEC returns a Null reply; commands inside the transaction do not trigger it; EXEC, DISCARD and a closed connection unwatch all keys; UNWATCH flushes them",
+          "source": {
+            "title": "Transactions (Valkey documentation)",
+            "url": "https://valkey.io/topics/transactions/",
+            "section": "Optimistic locking using check-and-set; WATCH explained"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/multi.c, src/server.c, src/commands/watch.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-multi-exec-and-watch/ideas/list",
+          "location": "new WATCH makes EXEC conditional; inside execCommand",
+          "claim": "touchWatchedKey sets dirty_cas on every client watching the key and unwatches it; execCommand marks an expired watched key dirty, answers EXECABORT for dirty_exec before the null array for dirty_cas, then checks EXEC conditions, unwatches and calls each queued command",
+          "source": {
+            "title": "src/multi.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/multi.c",
+            "section": "touchWatchedKey; isWatchedKeyExpired; execCommand"
+          },
+          "sourceDate": "9.2.2 tag",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/multi.c, src/server.c, src/commands/watch.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-multi-exec-and-watch/ideas/list",
+          "location": "new WATCH makes EXEC conditional",
+          "claim": "WATCH carries the NO_MULTI flag and is refused inside a transaction ('Command ... not allowed inside a transaction'); other commands after MULTI are queued with a QUEUED reply",
+          "source": {
+            "title": "src/server.c and src/commands/watch.json (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/server.c",
+            "section": "processCommand"
+          },
+          "sourceDate": "9.2.2 tag",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/multi.c, src/server.c, src/commands/watch.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-multi-exec-and-watch/ideas/list",
+          "location": "old content.md > Optimistic version checks (some errors detected while queuing, others during execution); new Errors do not roll back; experiment 4",
+          "claim": "A command that fails to queue makes EXEC reply EXECABORT Transaction discarded because of previous errors and nothing runs; a command that fails after EXEC (WRONGTYPE) does not stop the others; Valkey does not support rollbacks",
+          "source": {
+            "title": "Transactions (Valkey documentation)",
+            "url": "https://valkey.io/topics/transactions/",
+            "section": "Errors inside a transaction; What about rollbacks?"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/multi.c, src/server.c, src/commands/watch.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-multi-exec-and-watch/ideas/list",
+          "location": "old content.md > Overview (differs from SQL rollback)",
+          "claim": "Valkey transactions have no rollback; the old text was right in substance but did not show what a partial transaction leaves behind",
+          "source": {
+            "title": "Transactions (Valkey documentation)",
+            "url": "https://valkey.io/topics/transactions/",
+            "section": "What about rollbacks?"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/multi.c, src/server.c, src/commands/watch.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-multi-exec-and-watch/ideas/list",
+          "location": "old content.md > Worked example; new Without WATCH the check goes stale",
+          "claim": "Without WATCH two clients can read the same value and both write, losing an update; the docs' example is GET, increment, SET",
+          "source": {
+            "title": "Transactions (Valkey documentation)",
+            "url": "https://valkey.io/topics/transactions/",
+            "section": "Optimistic locking using check-and-set"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/multi.c, src/server.c, src/commands/watch.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The lesson's example uses a balance check before DECRBY, so the failure is an overdraft rather than a lost increment; INCR-style lost increments are lesson 282's subject",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-multi-exec-and-watch/ideas/list",
+          "location": "new Contention multiplies the retries",
+          "claim": "Optimistic locking: on a Null reply repeat the operation; with clients on different keys collisions are unlikely and usually no retry is needed",
+          "source": {
+            "title": "Transactions (Valkey documentation)",
+            "url": "https://valkey.io/topics/transactions/",
+            "section": "Optimistic locking using check-and-set"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/multi.c, src/server.c, src/commands/watch.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The burst in which every client reads before the first EXEC, so one EXEC per round runs, is this example's worst case",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-multi-exec-and-watch/ideas/list",
+          "location": "new EXEC conditions skip the WATCH round trip; walkthrough comparison",
+          "claim": "EXEC accepts IFEQ key value, IFNE key value, NX key and XX key, added in 9.2.0; a mismatch discards the transaction with a Null reply; IFEQ/IFNE on a non-string key gives EXECABORT",
+          "source": {
+            "title": "EXEC (Valkey command reference)",
+            "url": "https://valkey.io/commands/exec/",
+            "section": "Options; Reply; History"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/multi.c, src/server.c, src/commands/watch.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-multi-exec-and-watch/ideas/list",
+          "location": "new EXEC conditions skip the WATCH round trip; walkthrough comparison",
+          "claim": "A script runs atomically and all server activities are blocked during its entire runtime; everything a transaction can do, a script can do",
+          "source": {
+            "title": "Scripting with Lua (Valkey documentation) and Transactions",
+            "url": "https://valkey.io/topics/eval-intro/",
+            "section": "Getting started; Valkey scripting and transactions"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/multi.c, src/server.c, src/commands/watch.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-multi-exec-and-watch/ideas/list",
+          "location": "walkthrough comparison > Bound the retries",
+          "claim": "redis-py: pipeline.watch() puts the pipeline in immediate mode until pipe.multi(); a changed key raises WatchError; the transaction() helper handles the retry boilerplate",
+          "source": {
+            "title": "Advanced Features (redis-py documentation)",
+            "url": "https://redis.readthedocs.io/en/stable/advanced_features.html",
+            "section": "Pipelines: WATCH and transaction()"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/multi.c, src/server.c, src/commands/watch.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-multi-exec-and-watch/real",
+          "location": "realworld.json; content.md > Contention multiplies the retries",
+          "claim": "Zulip's RedisRateLimiterBackend.incr_ratelimit WATCHed the call list, read the entry to trim with LINDEX, then in MULTI ran LPUSH, LTRIM, ZADD, ZREM and two EXPIREs; on WatchError it retried and raised RateLimiterLockingError when count > 10 (the 12th failure); rate_limit_entity logged a warning and rate-limited the request",
+          "source": {
+            "title": "zerver/lib/rate_limiter.py at b956bdf6cc90 (Zulip)",
+            "url": "https://github.com/zulip/zulip/blob/b956bdf6cc90/zerver/lib/rate_limiter.py",
+            "section": "RateLimiterLockingError; incr_ratelimit; rate_limit_entity"
+          },
+          "sourceDate": "commit b956bdf6cc90, 2026-03-04",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/multi.c, src/server.c, src/commands/watch.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-multi-exec-and-watch/real",
+          "location": "realworld.json",
+          "claim": "The 2026 commit: three or more round trips with WATCH/MULTI/EXEC per request, retries on WatchError, contention could make the limiter a bottleneck and reject requests that exceeded no limit; replaced by GCRA in one atomic Lua script with one timestamp per rule in a hash; one EVALSHA; median 1192 to 280 microseconds in a localhost microbenchmark",
+          "source": {
+            "title": "rate_limiter: Update Redis rate limiter to use in-server GCRA (Zulip commit)",
+            "url": "https://github.com/zulip/zulip/commit/fc9b09a9e78a41048d8fc768fa3819e5df14b243",
+            "section": "commit message"
+          },
+          "sourceDate": "2026-03-05",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/multi.c, src/server.c, src/commands/watch.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-multi-exec-and-watch/real",
+          "location": "realworld.json",
+          "claim": "Zulip uses Redis for a few very short-term data stores, primarily rate limiting, with persistence turned off (save \"\")",
+          "source": {
+            "title": "Zulip architectural overview",
+            "url": "https://zulip.readthedocs.io/en/latest/overview/architecture-overview.html",
+            "section": "Redis"
+          },
+          "sourceDate": "Zulip 14.0-dev docs, fetched 2026-12-15",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/multi.c, src/server.c, src/commands/watch.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-multi-exec-and-watch/real",
+          "location": "old realworld.json",
+          "claim": "The old real-system page described 'Valkey' as the company with facts 'Bounded teaching example' and 'Linked primary reference': not a real system",
+          "source": {
+            "title": "Transactions (Valkey documentation)",
+            "url": "https://valkey.io/topics/transactions/",
+            "section": ""
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (src/multi.c, src/server.c, src/commands/watch.json), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "corrected",
+          "confidence": "high"
+        }
+      ],
+      "changes": [
+        "Simulation: the shared two-toggle toy replaced by vkuWatch.ts (clients at once 1 to 12, WATCH acct:a on or off, queued commands valid, INCRBY on a hash, or INCRBY without its increment) with readouts EXEC calls, Null replies, Retries per success, EXECs that ran, Declined, Error replies, Balance of acct:a, Overdrawn by, Credited to acct:b, Money missing",
+        "Ideas, examples, inside views (a valkey-cli WATCH retry session and execCommand/touchWatchedKey from src/multi.c 9.2.2), explainers, quiz, hook, four Try it steps and walkthroughs rewritten from the Valkey 9.2 Transactions and EXEC docs; template sections (Model boundaries, Inspect the operation, Model limits) removed",
+        "Added Valkey 9.2.0's EXEC IFEQ/IFNE/NX/XX conditions and the two error kinds (EXECABORT while queuing, WRONGTYPE after EXEC with no rollback)",
+        "Real system: the made-up 'Valkey: bounded teaching example' page replaced by Zulip's Redis rate limiter (WATCH/MULTI loop with a count > 10 bound, replaced by a Lua GCRA script in March 2026), from Zulip's source and commit"
+      ],
+      "limitations": [
+        "Every client starts at the same instant and all remaining clients read before the first EXEC of a round, so exactly one EXEC per round runs: the worst case for contention",
+        "Clients retry without a bound (12 clients never need more than 3 attempts); a client that gets an error reply stops; the balances, the amount of 30 and the hash in acct:b are this example's",
+        "Round-trip latency, pipelining of MULTI and the queued commands, and EXEC conditions are described, not modelled",
+        "Zulip's rate limiter is described from its source and commit message; the lesson does not model its list and sorted set"
+      ],
+      "note": "Rebuilt 2026-12-15: the two-toggle toy replaced by vkuWatch.ts: 6 clients move 30 each out of 100 with WATCH, MULTI and EXEC; one EXEC per round runs, so 15 EXEC calls give 3 transfers and 12 Null replies; without WATCH all 6 run on a stale read and overdraw by 80; 12 clients make 33 calls, 10 retries per transfer; a WRONGTYPE inside EXEC leaves 90 missing because there is no rollback, and an error while queuing gives EXECABORT. Real system is Zulip's Redis rate limiter and its 2026 move from a WATCH loop to a Lua script."
     },
     "redis-use-lua-scripts-and-functions": {
       "title": "Lua scripts and functions",

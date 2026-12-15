@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vkwatchOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuWatch'
 import { vkpipeOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuPipeline'
 import { vklockOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuLocks'
 import { vksessOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuSessions'
@@ -218,6 +219,21 @@ describe('Redis and Valkey learning examples', () => {
     expect(vkpipeOutcome({ ...base, rtt: 'region', batch: 1000 }).totalS).toBe(51.009)
     expect(vkpipeOutcome({ ...base, rtt: 'region' }).totalS).toBe(50010)
     expect(vkpipeOutcome({ ...base, rtt: 'host' }).totalS).toBe(110)
+  })
+  it('lets one EXEC per round run under WATCH, overdraws without it and keeps half a transfer on a runtime error (Valkey 9.2 transactions, multi.c)', () => {
+    const base = { clients: 6, watch: true, fault: 'valid' } as const
+    // one EXEC per round runs: 6 + 5 + 4 = 15 calls for the 3 transfers of 30 that fit in 100
+    expect(vkwatchOutcome(base)).toMatchObject({ execCalls: 15, nulls: 12, ran: 3, declined: 3, balanceA: 10, creditedB: 90, missing: 0, retriesPerSuccess: 4 })
+    // without WATCH every EXEC runs on the stale read of 100
+    expect(vkwatchOutcome({ ...base, watch: false })).toMatchObject({ execCalls: 6, nulls: 0, ran: 6, balanceA: -80, overdrawn: 80, creditedB: 180 })
+    expect(vkwatchOutcome({ ...base, clients: 3, watch: false })).toMatchObject({ balanceA: 10, overdrawn: 0 })
+    // contention: 12 + 11 + 10 calls for the same 3 transfers
+    expect(vkwatchOutcome({ ...base, clients: 12 })).toMatchObject({ execCalls: 33, nulls: 30, retriesPerSuccess: 10, declined: 9 })
+    expect(vkwatchOutcome({ ...base, clients: 1 })).toMatchObject({ execCalls: 1, nulls: 0, balanceA: 70 })
+    // WRONGTYPE while EXEC runs: DECRBY stays, nothing is rolled back
+    expect(vkwatchOutcome({ ...base, clients: 12, fault: 'runtime' })).toMatchObject({ ran: 3, errors: 3, balanceA: 10, creditedB: 0, missing: 90 })
+    // an error while queuing: EXECABORT, nothing runs
+    expect(vkwatchOutcome({ ...base, clients: 12, fault: 'queued' })).toMatchObject({ execCalls: 12, nulls: 0, ran: 0, errors: 12, balanceA: 100, missing: 0 })
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!
