@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vkrespOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiResp'
 import { vkaclOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuAcl'
 import { vkclusOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuCluster'
 import { vksentOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuSentinel'
@@ -371,6 +372,22 @@ describe('Redis and Valkey learning examples', () => {
     expect(vkaclOutcome({ ...base, rules: 'rw', mistake: 'keys' })).toMatchObject({ lost: 0, namesListed: 20000 })
     // the job's own user (~cache:* +scan +unlink) refuses FLUSHALL whatever cache-svc may do
     expect(vkaclOutcome({ ...base, jobUser: true })).toMatchObject({ lost: 0, jobAs: 'cleanup-job', newest: 'flushall by cleanup-job' })
+  })
+  it('reserves a big argument at its $ line, counts query buffers as used memory and refuses a value above proto-max-bulk-len (Valkey 9.2.2 networking.c, evict.c)', () => {
+    const base = { value: '100b', clients: 300, limit: '1gb' } as const
+    // 100-byte values: 133-byte frames, 123 per 16 KB read, nothing pending, no private buffer
+    expect(vkrespOutcome(base)).toMatchObject({ frame: 133, header: 31, perRead: 123, bigArg: false, totalMb: 0, usedMb: 800, oom: false, closed: 0, writes: 'OK' })
+    // 2 MB is at least 32 KB: length + 2 bytes reserved per connection
+    expect(vkrespOutcome({ ...base, value: '2mb' })).toMatchObject({ bigArg: true, perClientBytes: 2097154, totalMb: 600, usedMb: 1400, oom: false })
+    // 1000 connections: 2000 MB of buffers + 800 MB of keys passes maxmemory 2gb, SET gets -OOM
+    expect(vkrespOutcome({ ...base, value: '2mb', clients: 1000 })).toMatchObject({ totalMb: 2000, usedMb: 2800, oom: true, closed: 0, writes: '-OOM, reads still served' })
+    expect(vkrespOutcome({ ...base, value: '64kb', clients: 1000 })).toMatchObject({ perClientBytes: 65538, totalMb: 62.5, usedMb: 862.5, oom: false })
+    // client-query-buffer-limit counts bytes received: 1mb closes every 2 MB upload; a 64 MB value plus CRLF passes 16mb
+    expect(vkrespOutcome({ ...base, value: '2mb', limit: '1mb' })).toMatchObject({ closedAtLimit: true, closed: 300, writes: 'closed at the limit' })
+    expect(vkrespOutcome({ value: '64mb', clients: 1, limit: '16mb' })).toMatchObject({ closed: 1 })
+    expect(vkrespOutcome({ value: '64mb', clients: 1, limit: '1gb' })).toMatchObject({ closed: 0, usedMb: 864 })
+    // 600 MB is above proto-max-bulk-len 512mb: refused at the header, nothing reserved
+    expect(vkrespOutcome({ ...base, value: '600mb' })).toMatchObject({ rejected: true, perClientBytes: 0, totalMb: 0, closed: 300, writes: 'Protocol error, closed' })
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!

@@ -48877,24 +48877,209 @@
       "title": "RESP and the query buffer",
       "folder": "300-redis-inside-resp-and-the-query-buffer",
       "catalogue": "Tools / Valkey inside",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific, source pinned to Valkey 8.0.0",
-        "template wording in content.md"
-      ],
+      "flags": [],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "claims": [
+        {
+          "route": "/learn/topic/redis-inside-resp-and-the-query-buffer/ideas/list",
+          "location": "content.md > Every argument declares its length; inside wire",
+          "claim": "Commands are arrays of bulk strings, *<count>\\r\\n then $<length>\\r\\n<data>\\r\\n; CRLF terminates every part; prefixed lengths mean the payload is not scanned; a request not starting with * is an inline command",
+          "source": {
+            "title": "Serialization protocol specification",
+            "url": "https://valkey.io/topics/protocol/",
+            "section": "Sending commands to a Valkey server; Bulk strings; Inline commands; High-performance parser"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/networking.c, src/server.h, src/server.c, src/evict.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-resp-and-the-query-buffer/ideas/list",
+          "location": "content.md > Every argument declares its length (old lesson: the 27-byte INCR counter frame)",
+          "claim": "Old claim checked: *2 $4 INCR $7 counter is 27 bytes with CRLFs and is not dispatched before the final CRLF. Correct, but the old 'ASCII only, not binary-safe' framing described the toy parser, not Valkey; replaced by the 133-byte SET img:42 frame",
+          "source": {
+            "title": "src/networking.c parseMultibulk (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/networking.c",
+            "section": "parseMultibulk: Read bulk argument (+2 == trailing CRLF)"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/networking.c, src/server.h, src/server.c, src/evict.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Byte counts computed from the RESP rules",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-resp-and-the-query-buffer/ideas/list",
+          "location": "content.md > One read can hold many commands; experiment 1",
+          "claim": "PROTO_IOBUF_LEN is 16 KB (generic I/O buffer size); PROTO_INLINE_MAX_SIZE 64 KB; PROTO_MBULK_BIG_ARG 32 KB; every complete frame in the buffer is parsed before the next read; the 9.2.2 parser also parses further pipelined commands into a per-client command queue for key prefetching",
+          "source": {
+            "title": "src/server.h and src/networking.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/server.h",
+            "section": "#define PROTO_IOBUF_LEN, PROTO_INLINE_MAX_SIZE, PROTO_MBULK_BIG_ARG; networking.c parseMultibulkBuffer, prefetchCommandQueueKeys, processInputBuffer"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/networking.c, src/server.h, src/server.c, src/evict.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The model assumes every 16 KB read is full and ends on frame boundaries",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-resp-and-the-query-buffer/ideas/list",
+          "location": "content.md > Idle clients share one query buffer",
+          "claim": "Valkey 8.0 introduced a shared query buffer for client reads (#258); a client keeps it only when bytes remain pending (resetSharedQueryBuf); clientsCronResizeQueryBuffer frees a private buffer idle more than 2 s with nothing pending and trims one over 32 KB that is more than twice its recent peak",
+          "source": {
+            "title": "Valkey 8.0.0 release notes; src/networking.c and src/server.c (9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/8.0.0/00-RELEASENOTES",
+            "section": "Introduce shared query buffer for client reads to reduce memory usage (#258); resetSharedQueryBuf; clientsCronResizeQueryBuffer"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/networking.c, src/server.h, src/server.c, src/evict.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-resp-and-the-query-buffer/ideas/list",
+          "location": "content.md > A big argument reserves its length; experiments 2 to 4",
+          "claim": "For a bulk length >= PROTO_MBULK_BIG_ARG the query buffer is trimmed to start at the argument and grown with sdsMakeRoomForNonGreedy to length + 2; readToQueryBuf then reads only the remaining bytes; a buffer holding exactly the argument becomes the string object without a copy",
+          "source": {
+            "title": "src/networking.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/networking.c",
+            "section": "parseMultibulk (PROTO_MBULK_BIG_ARG branch, 'Optimization: if a non-replicated client's buffer contains JUST our bulk element'); readToQueryBuf"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/networking.c, src/server.h, src/server.c, src/evict.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Each connection is taken to hold exactly one big argument at the moment shown",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-resp-and-the-query-buffer/ideas/list",
+          "location": "content.md > Two limits close a client; quiz 3; walkthrough comparison",
+          "claim": "proto-max-bulk-len default 512mb, minimum 1mb, checked on the $ line (Protocol error: invalid bulk length, close after reply); client-query-buffer-limit default 1gb, minimum 1mb, checked after each read on sdslen(querybuf) plus MULTI argv_len_sums; handleQbLimitReached logs 'Closing client that reached max query buffer length' and increments stat_client_qbuf_limit_disconnections (INFO client_query_buffer_limit_disconnections)",
+          "source": {
+            "title": "valkey.conf, src/config.c and src/networking.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/valkey.conf",
+            "section": "ADVANCED CONFIG: client-query-buffer-limit, proto-max-bulk-len; config.c createSizeTConfig client-query-buffer-limit; networking.c readToQueryBuf, handleQbLimitReached, handleParseError"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/networking.c, src/server.h, src/server.c, src/evict.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-resp-and-the-query-buffer/ideas/list",
+          "location": "content.md > Two limits close a client",
+          "claim": "The query buffer limit is 1 GB by default and is an extreme limit against client or server bugs; from Valkey 8.0 an unauthenticated client is limited to 1 MB; the parser also refuses more than 10 arguments and bulk strings over 16384 bytes before AUTH",
+          "source": {
+            "title": "Client handling",
+            "url": "https://valkey.io/topics/clients/",
+            "section": "Query Buffer Hard Limit"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/networking.c, src/server.h, src/server.c, src/evict.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-resp-and-the-query-buffer/ideas/list",
+          "location": "content.md > Query buffers count as used memory; experiment 3",
+          "claim": "freeMemoryGetNotCountedMemory leaves out only replica buffers beyond the backlog and the AOF buffer; processCommand rejects deny-oom commands with -OOM command not allowed when used memory > 'maxmemory'.; maxmemory-policy noeviction is the default and keeps serving reads like GET",
+          "source": {
+            "title": "src/evict.c, src/server.c and valkey.conf (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/evict.c",
+            "section": "freeMemoryGetNotCountedMemory; server.c shared.oomerr and processCommand; valkey.conf MEMORY MANAGEMENT"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/networking.c, src/server.h, src/server.c, src/evict.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "800 MB of keys, maxmemory 2gb and the connection counts are this example's",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-resp-and-the-query-buffer/ideas/list",
+          "location": "content.md > Query buffers count as used memory; walkthrough comparison",
+          "claim": "maxmemory-clients is 0 (disabled) by default; it closes the clients using the most memory first and never primary or replica links; it counts query buffer, output buffer and other client buffers",
+          "source": {
+            "title": "Client handling; valkey.conf (Valkey 9.2.2)",
+            "url": "https://valkey.io/topics/clients/",
+            "section": "Client Eviction"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/networking.c, src/server.h, src/server.c, src/evict.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-resp-and-the-query-buffer/ideas/list",
+          "location": "realworld.json",
+          "claim": "A customer's 2 GB Tair (Redis OSS-compatible) instance with keys under 5% of memory, a 300-connection pool and volatile-lru; output buffers overflowed at 96 MB/s outbound, requests fell through to the database, 2 MB writes at about 50 QPS piled up in query buffers, bandwidth reached 216 MB/s against 192 MB/s, memory went 0% to 100% in 5 minutes and GET and SET timed out from 11:22:02",
+          "source": {
+            "title": "Learn Nearly Everything About Redis Through An Incident (Alibaba Cloud Community)",
+            "url": "https://www.alibabacloud.com/blog/602055",
+            "section": "Simple Review; Theoretical maximum buffer size; Incident replay"
+          },
+          "sourceDate": "13 March 2025",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/networking.c, src/server.h, src/server.c, src/evict.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-resp-and-the-query-buffer/ideas/list",
+          "location": "realworld.json (claim in the source not repeated)",
+          "claim": "The article says query buffer size cannot be modified; that holds for the Tair service it describes, not for Valkey, where client-query-buffer-limit is a modifiable setting",
+          "source": {
+            "title": "valkey.conf and src/config.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/config.c",
+            "section": "createSizeTConfig client-query-buffer-limit (MODIFIABLE_CONFIG)"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/networking.c, src/server.h, src/server.c, src/evict.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "corrected",
+          "confidence": "high"
+        }
+      ],
+      "changes": [
+        "Simulation: the shared byte-count toy (cacheLearningReading, Available ASCII command bytes) replaced by vkiResp.ts (Value per SET, Connections sending, client-query-buffer-limit) with readouts Query buffers all clients, Query buffer per client, Commands per read, Bytes per command frame, Argument path, Clients closed, Used memory, Writes",
+        "Ideas, examples, inside views (raw RESP session, parseMultibulk, readToQueryBuf), explainers, quiz, hook, Try it (four steps) and walkthroughs rewritten from the Valkey protocol and client docs, valkey.conf and src/networking.c, server.h, server.c, evict.c at 9.2.2",
+        "Template sections (Model boundaries, Inspect the operation, Version scope, Model limits) removed; the source pin moved from Valkey 8.0.0 to 9.2.2",
+        "Real system: the made-up 'bounded teaching example' page replaced by Alibaba Cloud's write-up of a Tair (Redis OSS-compatible) instance filled by client buffers"
+      ],
+      "limitations": [
+        "Every connection is taken to be in the middle of exactly one SET at the moment shown, holding one argument's buffer; arrival rate and network speed are not modelled",
+        "Values under 32 KB are taken to arrive with every 16 KB read ending on a frame boundary, so no private buffer is kept; allocator rounding, per-client structures and output buffers are not counted",
+        "800 MB of keys, maxmemory 2gb, the key img:42 and the connection counts are this example's; a client closed at the limit is counted at its full reservation",
+        "The MULTI queue, inline commands, the unauthenticated limits, maxmemory-clients and the 9.2 command queue are described, not modelled"
+      ],
+      "note": "Rebuilt 2026-12-15: the byte-count toy replaced by vkiResp.ts: a 100-byte SET is a 133-byte frame and one 16 KB read holds 123 of them with no private buffer (shared query buffer, Valkey 8.0+); a value of 32 KB or more reserves length + 2 bytes at its $ line, so 300 connections mid 2 MB SET hold 600 MB and 1000 hold 2000 MB, which with 800 MB of keys passes maxmemory 2gb and turns every SET into -OOM; 64 KB values hold 62.5 MB. proto-max-bulk-len 512mb refuses a 600 MB value at the header; client-query-buffer-limit counts bytes received. Real system is Alibaba Cloud's write-up of a 2 GB Tair instance filled by buffers."
     },
     "redis-inside-i-o-threads": {
       "title": "I/O threads",

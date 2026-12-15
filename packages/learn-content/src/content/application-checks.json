@@ -6368,19 +6368,30 @@
     }
   },
   "redis-inside-resp-and-the-query-buffer": {
-    "prompt": "Predict the reading for “Complete parsed commands” at these settings.",
+    "prompt": "Predict the reading for “Query buffers, all clients” at these settings.",
     "inputs": [
       [
-        "Available ASCII command bytes",
-        "25"
+        "Value per SET",
+        "2 MB"
+      ],
+      [
+        "Connections sending",
+        "450"
+      ],
+      [
+        "client-query-buffer-limit",
+        "1gb (default)"
       ]
     ],
-    "format": "Enter the numerical reading.",
-    "answer": "0",
-    "explain": "The default setup reads 0. With the change to Available ASCII command bytes, the modeled reading is 0. An RESP2 array of bulk strings declares an argument count and a byte length for each argument.",
+    "format": "Enter the number of MB.",
+    "answer": "900",
+    "explain": "2 MB is at least 32 KB, so each connection's query buffer is grown to the value plus CRLF, 2097154 bytes, as soon as its $ line is parsed. 450 connections in the middle of a SET hold 450 x 2 MB = 900 MB. No client is near the 1gb limit, and with 800 MB of keys used memory is 1700 MB, under maxmemory.",
     "setup": {
-      "bytes": 25
-    }
+      "value": "2mb",
+      "clients": 450,
+      "limit": "1gb"
+    },
+    "hint": "When does the server reserve room for a big value, and how much?"
   },
   "redis-inside-i-o-threads": {
     "prompt": "Predict the reading for “Modeled batch ms” at these settings.",

@@ -185,6 +185,7 @@ import { vknoisyCycle, vknoisyStats, vknoisyConfig } from './scenarios/vkcNoisy'
 import { vkfailCycle, vkfailStats, vkfailConfig } from './scenarios/vkcFailover'
 import { vksettingsCycle, vksettingsStats, vksettingsConfig } from './scenarios/vkcSettings'
 import { vkreshardCycle, vkreshardStats, vkreshardConfig } from './scenarios/vkcReshard'
+import { vkrespCycle, vkrespStats, vkrespConfig } from './scenarios/vkiResp'
 import { vkaclCycle, vkaclStats, vkaclConfig } from './scenarios/vkuAcl'
 import { vkclusCycle, vkclusStats, vkclusConfig } from './scenarios/vkuCluster'
 import { vksentCycle, vksentStats, vksentConfig } from './scenarios/vkuSentinel'
@@ -261,6 +262,7 @@ const SCENARIOS: Record<string, Scenario<any>> = {
   'redis-cloud-memory-limits-that-hold': cycledScenario({ cycle: vkmemoryCycle, stats: vkmemoryStats, config: vkmemoryConfig }),
   'redis-cloud-backups-and-restore': cycledScenario({ cycle: vkbackupCycle, stats: vkbackupStats, config: vkbackupConfig }),
   'redis-cloud-labs-on-demand': cycledScenario({ cycle: vklabCycle, stats: vklabStats, config: vklabConfig }),
+  'redis-inside-resp-and-the-query-buffer': cycledScenario({ cycle: vkrespCycle, stats: vkrespStats, config: vkrespConfig }),
   'redis-use-acls-and-tls': cycledScenario({ cycle: vkaclCycle, stats: vkaclStats, config: vkaclConfig }),
   'redis-use-cluster-mode-for-clients': cycledScenario({ cycle: vkclusCycle, stats: vkclusStats, config: vkclusConfig }),
   'redis-use-replicas-and-sentinel': cycledScenario({ cycle: vksentCycle, stats: vksentStats, config: vksentConfig }),
