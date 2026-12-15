@@ -185,6 +185,7 @@ import { vknoisyCycle, vknoisyStats, vknoisyConfig } from './scenarios/vkcNoisy'
 import { vkfailCycle, vkfailStats, vkfailConfig } from './scenarios/vkcFailover'
 import { vksettingsCycle, vksettingsStats, vksettingsConfig } from './scenarios/vkcSettings'
 import { vkreshardCycle, vkreshardStats, vkreshardConfig } from './scenarios/vkcReshard'
+import { vkaofCycle, vkaofStats, vkaofConfig } from './scenarios/vkiAof'
 import { vkforkCycle, vkforkStats, vkforkConfig } from './scenarios/vkiFork'
 import { vkarenaCycle, vkarenaStats, vkarenaConfig } from './scenarios/vkiFragmentation'
 import { vksampCycle, vksampStats, vksampConfig } from './scenarios/vkiSampling'
@@ -274,6 +275,7 @@ const SCENARIOS: Record<string, Scenario<any>> = {
   'redis-cloud-memory-limits-that-hold': cycledScenario({ cycle: vkmemoryCycle, stats: vkmemoryStats, config: vkmemoryConfig }),
   'redis-cloud-backups-and-restore': cycledScenario({ cycle: vkbackupCycle, stats: vkbackupStats, config: vkbackupConfig }),
   'redis-cloud-labs-on-demand': cycledScenario({ cycle: vklabCycle, stats: vklabStats, config: vklabConfig }),
+  'redis-inside-aof-and-rewrite': cycledScenario({ cycle: vkaofCycle, stats: vkaofStats, config: vkaofConfig }),
   'redis-inside-rdb-snapshots-and-fork': cycledScenario({ cycle: vkforkCycle, stats: vkforkStats, config: vkforkConfig }),
   'redis-inside-jemalloc-and-fragmentation': cycledScenario({ cycle: vkarenaCycle, stats: vkarenaStats, config: vkarenaConfig }),
   'redis-inside-eviction-by-sampling': cycledScenario({ cycle: vksampCycle, stats: vksampStats, config: vksampConfig }),

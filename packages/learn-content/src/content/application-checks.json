@@ -6691,19 +6691,30 @@
     "hint": "How many writes arrive during a 32 s save, and how many of the 2.1 million pages do they reach at least once?"
   },
   "redis-inside-aof-and-rewrite": {
-    "prompt": "Predict the reading for “Redundant log records” at these settings.",
+    "prompt": "Predict the reading for “Not on disk, worst” at these settings.",
     "inputs": [
       [
-        "Repeated SET writes to x",
-        "5"
+        "appendfsync",
+        "everysec"
+      ],
+      [
+        "Disk fsync time",
+        "1500 ms"
+      ],
+      [
+        "auto-aof-rewrite-percentage",
+        "100"
       ]
     ],
-    "format": "Enter the numerical reading.",
-    "answer": "4",
-    "explain": "The default setup reads 3. With the change to Repeated SET writes to x, the modeled reading is 4. The example replays repeated SET commands to compute final state and emits one final SET per remaining key.",
+    "format": "Enter the number of seconds.",
+    "answer": "3",
+    "explain": "Each fsync now takes 1500 ms, longer than a second, so the fsync thread runs them back to back, one every 1500 ms. It is still under the 2000 ms wait, so nothing stalls. But just before a fsync ends, the disk holds only what the one before it covered: one period plus one fsync, 1.5 + 1.5 = 3 s, or 6000 writes.",
     "setup": {
-      "repeats": 5
-    }
+      "fsync": "everysec",
+      "disk": 1500,
+      "pct": 100
+    },
+    "hint": "How often does a fsync start when each one takes 1500 ms, and what has the disk got just before one ends?"
   },
   "redis-inside-multi-part-aof": {
     "prompt": "Predict the reading for “Recovered x value” at these settings.",

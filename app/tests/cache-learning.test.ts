@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vkaofOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiAof'
 import { vkforkOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiFork'
 import { vkarenaOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiFragmentation'
 import { vksampOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiSampling'
@@ -593,6 +594,21 @@ describe('Redis and Valkey learning examples', () => {
     expect(vkforkOutcome({ ...base, gb: 12 })).toMatchObject({ pageTableText: '24 MB', stallMs: 120, saveS: 48, cowMb: 1739 })
     expect(vkforkOutcome({ ...base, gb: 6 })).toMatchObject({ stallMs: 60, overcommit0: 'allowed' })
     expect(vkforkOutcome({ ...base, rate: 0 })).toMatchObject({ cowMb: 0, stallMs: 80 })
+  })
+  it('postpones the everysec write for 2 s behind a slow fsync, then stalls, and rewrites the AOF at 100% growth (Valkey 9.2.2 aof.c, server.c, valkey.conf)', () => {
+    const base = { fsync: 'everysec', disk: 2, pct: 100 } as const
+    // healthy disk: one background fsync a second, about 1 s not on disk; a 360 MB base doubles every 30 min
+    expect(vkaofOutcome(base)).toMatchObject({ fsyncs: 1, held: 2, stall: 0, delayed: 0, notOnDisk: 1, atRisk: 2000, rewrites: 2, rewriteMin: 30, aofWorst: 720, replay: 3600000 })
+    // a 1500 ms fsync: back to back, still under the 2000 ms wait, but 3 s not on disk
+    expect(vkaofOutcome({ ...base, disk: 1500 })).toMatchObject({ held: 1500, stall: 0, delayed: 0, notOnDisk: 3 })
+    // a 3000 ms fsync: the write gives up after 2000 ms and blocks 1000 ms, 20 times a minute
+    expect(vkaofOutcome({ ...base, disk: 3000 })).toMatchObject({ held: 2000, stall: 1000, replyWait: 1000, delayed: 20, warning: true, notOnDisk: 6 })
+    // always: the main thread fsyncs before replying; no: no stall, the kernel's 30 s
+    expect(vkaofOutcome({ ...base, fsync: 'always' })).toMatchObject({ fsyncs: 500, stall: 2, replyWait: 4, notOnDisk: 0, atRisk: 0 })
+    expect(vkaofOutcome({ ...base, fsync: 'no', disk: 3000 })).toMatchObject({ fsyncs: 0, stall: 0, notOnDisk: 30, atRisk: 60000 })
+    // the rewrite percentage: 200 rewrites once an hour at 1080 MB; 0 never rewrites
+    expect(vkaofOutcome({ ...base, pct: 200 })).toMatchObject({ rewrites: 1, aofWorst: 1080, replay: 7200000 })
+    expect(vkaofOutcome({ ...base, pct: 0 })).toMatchObject({ rewrites: 0, rewriteEvery: null, aofWorst: 17640, replay: 172800000 })
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!

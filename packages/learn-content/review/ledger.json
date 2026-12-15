@@ -51808,24 +51808,241 @@
       "title": "AOF and rewrite",
       "folder": "312-redis-inside-aof-and-rewrite",
       "catalogue": "Tools / Valkey inside",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific, source pinned to Valkey 8.0.0",
-        "template wording in content.md"
-      ],
+      "flags": [],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "claims": [
+        {
+          "route": "/learn/topic/redis-inside-aof-and-rewrite/ideas/list",
+          "location": "old content.md > Replay-equivalent compaction; Worked example",
+          "claim": "Old claim: a rewrite emits one final SET per remaining key and replaying it gives the same state. Partly right: the docs' example (100 increments, 99 entries not needed) supports compaction, but with aof-use-rdb-preamble yes, the default, the new base is written in RDB format, not as SET commands",
+          "source": {
+            "title": "Persistence (Valkey documentation)",
+            "url": "https://valkey.io/topics/persistence/",
+            "section": "Log rewriting"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/aof.c, src/server.c, src/networking.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "corrected",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-aof-and-rewrite/ideas/list",
+          "location": "old content.md > Version scope; Model boundaries; realworld.json",
+          "claim": "Old claims: sources pinned to Valkey 8.0.0; a made-up real-system page ('Bounded teaching example'); 3 Try it steps on a toy counter of redundant records. Replaced: sources now at the 9.2.2 tag, a real system (Render Key Value), 4 steps on the write path and the rewrite trigger",
+          "source": {
+            "title": "valkey-io/valkey tags",
+            "url": "https://api.github.com/repos/valkey-io/valkey/tags",
+            "section": "9.2.2 is the newest stable tag"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/aof.c, src/server.c, src/networking.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "corrected",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-aof-and-rewrite/ideas/list",
+          "location": "content.md > Every write waits in a buffer first; walkthrough baseline",
+          "claim": "feedAppendOnlyFile appends each write command in RESP to aof_buf; beforeSleep calls flushAppendOnlyFile, which write(2)s the buffer and fsyncs by policy before handleClientsWithPendingWrites; with I/O threads and a policy other than always a reply may be sent earlier",
+          "source": {
+            "title": "src/aof.c and src/server.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/aof.c",
+            "section": "feedAppendOnlyFile, flushAppendOnlyFile; server.c beforeSleep; networking.c trySendWriteToIOThreads"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/aof.c, src/server.c, src/networking.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-aof-and-rewrite/ideas/list",
+          "location": "content.md > Every write waits in a buffer first",
+          "claim": "A truncated AOF can happen when the system crashes, but not when only the server crashes while the operating system keeps working",
+          "source": {
+            "title": "valkey.conf (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/valkey.conf",
+            "section": "aof-load-truncated comment"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/aof.c, src/server.c, src/networking.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-aof-and-rewrite/ideas/list",
+          "location": "content.md > Always fsyncs before the reply; explain grid",
+          "claim": "appendfsync always fsyncs (valkey_fsync, fdatasync on Linux) in the main thread before the replies, commands of one pass share a single write and fsync (group commit), and the server exits if the fsync or write fails; the docs call it very slow",
+          "source": {
+            "title": "Persistence (Valkey documentation)",
+            "url": "https://valkey.io/topics/persistence/",
+            "section": "How durable is the append only file; aof.c flushAppendOnlyFile"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/aof.c, src/server.c, src/networking.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The model charges one fsync per event loop pass and a worst reply wait of 2 x the fsync time",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-aof-and-rewrite/ideas/list",
+          "location": "content.md > Everysec hands the fsync to a thread; experiment 1 and 3",
+          "claim": "everysec queues a background fsync once at least 1000 ms passed since the last; the write is postponed while a background fsync runs because write(2) blocks on Linux; the docs say about 1 s can be lost; with appendfsync no Linux normally flushes about every 30 seconds; appendfsync everysec is the default",
+          "source": {
+            "title": "Diagnosing latency issues (Valkey documentation)",
+            "url": "https://valkey.io/topics/latency/",
+            "section": "Latency due to AOF and disk I/O; persistence docs; valkey.conf"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/aof.c, src/server.c, src/networking.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Not on disk, worst is modelled as one fsync period plus one fsync time",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-aof-and-rewrite/ideas/list",
+          "location": "content.md > A slow fsync stalls the main thread; experiment 2; walkthrough changed-setting",
+          "claim": "After 2000 ms of postponing, flushAppendOnlyFile increments aof_delayed_fsync, logs 'Asynchronous AOF fsync is taking too long (disk is busy?). Writing the AOF buffer without waiting for fsync to complete, this may slow down the server.' and writes; fdatasync can take from a few milliseconds to a few seconds, especially with another process doing I/O",
+          "source": {
+            "title": "src/aof.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/aof.c",
+            "section": "flushAppendOnlyFile; latency docs"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/aof.c, src/server.c, src/networking.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The stall is the fsync time past 2000 ms; fsyncs of 1000 ms or more run back to back",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-aof-and-rewrite/ideas/list",
+          "location": "content.md > A slow fsync stalls the main thread; inside view cli",
+          "claim": "INFO persistence fields aof_current_size, aof_base_size, aof_buffer_length, aof_pending_bio_fsync, aof_delayed_fsync; latency events aof-write-pending-fsync, aof-write-active-child, aof-fsync-always; latency-monitor-threshold 0 disables monitoring; LATENCY LATEST",
+          "source": {
+            "title": "INFO (Valkey documentation); Latency monitoring (Valkey documentation)",
+            "url": "https://valkey.io/commands/info/",
+            "section": "Persistence section; https://valkey.io/topics/latency-monitor/ Events and time series"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/aof.c, src/server.c, src/networking.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-aof-and-rewrite/ideas/list",
+          "location": "content.md > A rewrite starts when the AOF has grown; experiment 4; walkthrough comparison",
+          "claim": "serverCron starts a rewrite when no child is active, auto-aof-rewrite-percentage is not 0, aof_current_size > auto-aof-rewrite-min-size and current * 100 / base - 100 >= the percentage, logging 'Starting automatic rewriting of AOF on %lld%% growth'; defaults auto-aof-rewrite-percentage 100 and auto-aof-rewrite-min-size 64mb; 0 disables it; failed rewrites are limited after 3 consecutive failures with delays doubling up to 60 minutes",
+          "source": {
+            "title": "src/server.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/server.c",
+            "section": "serverCron; valkey.conf; aof.c aofRewriteLimited"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/aof.c, src/server.c, src/networking.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-aof-and-rewrite/ideas/list",
+          "location": "walkthrough comparison > Turning it off",
+          "claim": "For a backup, set auto-aof-rewrite-percentage 0, check aof_rewrite_in_progress is 0, copy appenddirname, then restore the percentage",
+          "source": {
+            "title": "Persistence (Valkey documentation)",
+            "url": "https://valkey.io/topics/persistence/",
+            "section": "Backing up AOF persistence"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/aof.c, src/server.c, src/networking.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-aof-and-rewrite/ideas/list",
+          "location": "content.md > A child writes the new base",
+          "claim": "rewriteAppendOnlyFileBackground flushes aof_buf, opens a new INCR file for the parent and forks; the child writes the base (RDB with aof-use-rdb-preamble yes) with rio auto-sync every 4 MB (REDIS_AUTOSYNC_BYTES, aof-rewrite-incremental-fsync yes); BGREWRITEAOF is scheduled while a snapshot child runs; no-appendfsync-on-rewrite yes skips fsync while a child is active, up to 30 s at risk",
+          "source": {
+            "title": "src/aof.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/aof.c",
+            "section": "rewriteAppendOnlyFileBackground, rewriteAppendOnlyFile; valkey.conf; BGREWRITEAOF docs"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/aof.c, src/server.c, src/networking.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-aof-and-rewrite/ideas/list",
+          "location": "content.md > A child writes the new base",
+          "claim": "Redis 6.2 kept the writes made during a rewrite in an in-memory rewrite buffer of 10 MB blocks (AOF_RW_BUF_BLOCK_SIZE); Valkey, forked from Redis 7.2.4, uses the parent's new incremental file instead (inherited from Redis 7.0)",
+          "source": {
+            "title": "src/aof.c (Redis 6.2.0)",
+            "url": "https://github.com/redis/redis/blob/6.2.0/src/aof.c",
+            "section": "AOF rewrite buffer implementation"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/aof.c, src/server.c, src/networking.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-aof-and-rewrite/ideas/list",
+          "location": "realworld.json",
+          "claim": "Render Key Value: new instances run Valkey 8, legacy ones (before 12 February 2025) Redis 6; paid instances have disk-backed persistence on by default, encrypted with AES-256; modes Journal + Snapshot (AOF and RDB), Snapshot only, Off; journal writes once per second via appendfsync everysec, up to the last second lost; Off recommended for caches; mode change restarts for a few seconds, plan upgrade for a minute or two",
+          "source": {
+            "title": "Render Key Value (Render documentation)",
+            "url": "https://render.com/docs/key-value",
+            "section": "Underlying libraries; Data persistence; Changing compute plans"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/aof.c, src/server.c, src/networking.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        }
+      ],
+      "changes": [
+        "Simulation: the shared redundant-records toy replaced by vkiAof.ts (appendfsync; disk fsync time; auto-aof-rewrite-percentage) with readouts Not on disk worst, Stall per fsync, aof_delayed_fsync a minute, Write reply wait, fsync calls a second, AOF size worst, Rewrites an hour, Commands to replay",
+        "Ideas, examples, inside views (INFO persistence, flushAppendOnlyFile, the serverCron trigger), explainers, quiz, hook, Try it (now 4 steps) and walkthroughs rewritten from the Valkey docs and the 9.2.2 source",
+        "Real system: the made-up page replaced by Render Key Value's persistence modes, from Render's documentation",
+        "Shared: 'AOF' added to KEEP and 'FSYNC': 'fsync' to NAMES in packages/learn-engine/src/lib/text.ts for part labels"
+      ],
+      "limitations": [
+        "Every fsync takes exactly the chosen time and write(2) is instant unless it waits behind a fsync; with everysec, fsyncs of 1000 ms or more run back to back and the stall is the fsync time past 2000 ms",
+        "With always each event loop pass pays one fsync and the worst reply wait is taken as 2 x the fsync time; Not on disk, worst is one fsync period plus one fsync time for everysec and the kernel's 30 s for no",
+        "2000 writes a second of about 100 bytes, the 360 MB base and MB as 10^6 bytes are this example's; the rewrite is instant, the base never changes and auto-aof-rewrite-min-size never binds",
+        "The fork, the child's disk load on the parent's fsyncs and no-appendfsync-on-rewrite are described, not modelled; the multi-part AOF files and manifest are left to lesson 313"
+      ],
+      "note": "Rebuilt 2026-12-15: the redundant-records toy replaced by vkiAof.ts: each write waits in aof_buf, is written with one write(2) per event loop pass and fsynced by appendfsync; with everysec a background fsync of 2 ms leaves about 1 s not on disk, a 1500 ms fsync 3 s, and a 3000 ms fsync makes the postponed write give up after 2000 ms and stall the main thread 1000 ms 20 times a minute (aof_delayed_fsync, 'Asynchronous AOF fsync is taking too long'); appendfsync no removes the stall but leaves 30 s; auto-aof-rewrite-percentage 100 rewrites a 360 MB base at 720 MB every 30 minutes, 0 grows the file to 17640 MB a day. Real system is Render Key Value, from Render's documentation."
     },
     "redis-inside-multi-part-aof": {
       "title": "Multi-part AOF",
