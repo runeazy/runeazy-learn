@@ -6327,30 +6327,30 @@
     "hint": "Which does the node check first: whether all keys share one slot, or who owns the slot?"
   },
   "redis-use-acls-and-tls": {
-    "prompt": "Predict the reading for “Allowed commands” at these settings.",
+    "prompt": "Predict the reading for “Keys lost” at these settings.",
     "inputs": [
       [
-        "Client uses the TLS-only endpoint correctly",
-        "Off"
+        "cache-svc rules",
+        "+@read +@write ~cache:*"
       ],
       [
-        "Request SET instead of GET",
+        "Cleanup job sends",
+        "FLUSHALL"
+      ],
+      [
+        "Job has its own user",
         "On"
-      ],
-      [
-        "User ACL permits writes",
-        "Off"
       ]
     ],
-    "format": "Enter the numerical reading.",
+    "format": "Enter the number of the 50000 keys on the node that the cleanup job's mistake deletes.",
     "answer": "0",
-    "explain": "The default setup reads 1. With the change to Client uses the TLS-only endpoint correctly and Request SET instead of GET, the modeled reading is 0. The listener accepts the intended transport and authentication establishes a user; ACL rules then restrict the requested operation.",
+    "explain": "cache-svc's rules would let FLUSHALL through: it is in @write and names no key for ~cache:* to check. But the job now logs in as its own user, cleanup-job, with only +scan +unlink on ~cache:*. FLUSHALL gets NOPERM, one ACL LOG entry names cleanup-job, and no key is lost.",
     "setup": {
-      "tls": false,
-      "write": true,
-      "writer": false
+      "rules": "rw",
+      "mistake": "flushall",
+      "jobUser": true
     },
-    "hint": "Follow the connection through the transport gate first. A command ACL only matters after that gate succeeds."
+    "hint": "Whose rules does the job's command run under when it has a user of its own?"
   },
   "redis-inside-ae-the-event-loop": {
     "prompt": "Predict the reading for “Timer lateness ms” at these settings.",

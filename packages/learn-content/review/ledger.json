@@ -48550,24 +48550,305 @@
       "title": "ACLs and TLS",
       "folder": "298-redis-use-acls-and-tls",
       "catalogue": "Tools / Valkey use",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific",
-        "template wording in content.md"
-      ],
+      "flags": [],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "claims": [
+        {
+          "route": "/learn/topic/redis-use-acls-and-tls/ideas/list",
+          "location": "old content.md > Overview and Transport and command permissions (audit)",
+          "claim": "Old lesson: TLS protects the connection while ACLs authorize commands and keys for an authenticated user; a TLS connection does not make its user a writer",
+          "source": {
+            "title": "TLS (Valkey documentation)",
+            "url": "https://valkey.io/topics/tls/",
+            "section": "Client certificate authentication"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (valkey.conf, src/acl.c, src/commands.def, src/networking.c, src/tls.c, src/server.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported: kept, now in A client certificate can pick the user",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-acls-and-tls/ideas/list",
+          "location": "old content.md > Worked example; old experiments (audit)",
+          "claim": "Old lesson: a read-only user can GET but not SET; a client on the wrong transport is rejected",
+          "source": {
+            "title": "ACL (Valkey documentation)",
+            "url": "https://valkey.io/topics/acl/",
+            "section": "Create and edit user ACLs with the ACL SETUSER command"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (valkey.conf, src/acl.c, src/commands.def, src/networking.c, src/tls.c, src/server.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported: kept as the NOPERM behaviour, but the old 0/1 'Allowed commands' toy replaced by the vkuAcl.ts model",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-acls-and-tls/ideas/list",
+          "location": "old content.md > Model boundaries, Inspect the operation; old realworld.json (audit)",
+          "claim": "Old lesson: template sections and a made-up real-system page (company Valkey, facts 'Bounded teaching example' and 'Linked primary reference')",
+          "source": {
+            "title": "ACL (Valkey documentation)",
+            "url": "https://valkey.io/topics/acl/",
+            "section": "whole page"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (valkey.conf, src/acl.c, src/commands.def, src/networking.c, src/tls.c, src/server.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "corrected: template sections removed; the real system is now Microsoft's Azure Cache for Redis data access policies from its own documentation",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-acls-and-tls/ideas/list",
+          "location": "content.md > Each application gets its own user; walkthrough baseline",
+          "claim": "New connections start as the default user 'on nopass ~* &* +@all'; with nopass they are authenticated without AUTH; a new ACL SETUSER user starts off with -@all, no key patterns and no channels; AUTH <user> <password> switches user; passwords are stored as SHA-256 and ACL GENPASS returns 64 hex characters",
+          "source": {
+            "title": "ACL (Valkey documentation)",
+            "url": "https://valkey.io/topics/acl/",
+            "section": "Configure ACLs with the ACL command; Create and edit user ACLs; How passwords are stored internally"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (valkey.conf, src/acl.c, src/commands.def, src/networking.c, src/tls.c, src/server.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-acls-and-tls/ideas/list",
+          "location": "content.md > Each application gets its own user; scenario config",
+          "claim": "A client starts as DefaultUser and is authenticated only if default is nopass and not disabled (clientSetDefaultAuth); protected mode refuses remote clients while the default user has nopass, so the example's ACL file uses 'user default off resetpass -@all'",
+          "source": {
+            "title": "src/networking.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/networking.c",
+            "section": "clientSetDefaultAuth; clientAcceptHandler"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (valkey.conf, src/acl.c, src/commands.def, src/networking.c, src/tls.c, src/server.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "resetpass is used so that protected mode, which looks only at the nopass flag, does not refuse the remote services",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-acls-and-tls/ideas/list",
+          "location": "content.md > Key patterns check only named keys; experiments 1 and 2; quiz 0",
+          "claim": "ACLSelectorCheckCmd checks the command bit first (ACL_DENIED_CMD), then only the command's key arguments against the patterns (ACL_DENIED_KEY); FLUSHALL and KEYS have no key specs, so a key pattern never stops them or filters the names KEYS and SCAN return",
+          "source": {
+            "title": "src/acl.c and src/commands.def (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/acl.c",
+            "section": "ACLSelectorCheckCmd; FLUSHALL_Keyspecs and KEYS_Keyspecs"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (valkey.conf, src/acl.c, src/commands.def, src/networking.c, src/tls.c, src/server.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-acls-and-tls/ideas/list",
+          "location": "content.md > Categories decide which commands run; Tight rules can break the app; explain grid",
+          "claim": "Categories in the 9.2.2 command table: PING = connection, fast; FLUSHALL = dangerous, keyspace, slow, write (CMD_ALL_DBS); KEYS = dangerous, keyspace, read, slow; SCAN = keyspace, read, slow; UNLINK = fast, keyspace, write; INFO = dangerous, slow; AUTH and HELLO are CMD_NO_AUTH",
+          "source": {
+            "title": "src/commands.def (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/commands.def",
+            "section": "MAKE_CMD entries for ping, flushall, keys, scan, unlink, info, auth, hello"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (valkey.conf, src/acl.c, src/commands.def, src/networking.c, src/tls.c, src/server.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-acls-and-tls/ideas/list",
+          "location": "content.md > Categories decide which commands run",
+          "claim": "Rules apply left to right; dangerous includes FLUSHALL, MIGRATE, RESTORE, SORT, KEYS, CLIENT, DEBUG, INFO, CONFIG, SAVE, REPLICAOF; categories other than @all never include module commands; commands that need no authentication (AUTH, HELLO, RESET) cannot be removed; roles (ACL SETROLE, role=) since Valkey 9.2",
+          "source": {
+            "title": "ACL (Valkey documentation)",
+            "url": "https://valkey.io/topics/acl/",
+            "section": "ACL rules; Command categories; Roles"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (valkey.conf, src/acl.c, src/commands.def, src/networking.c, src/tls.c, src/server.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-acls-and-tls/ideas/list",
+          "location": "content.md > Tight rules can break the app; inside cli; walkthrough baseline",
+          "claim": "ACL DRYRUN simulates a command by a user without side effects, answering OK or the denial reason",
+          "source": {
+            "title": "ACL DRYRUN (Valkey documentation)",
+            "url": "https://valkey.io/commands/acl-dryrun/",
+            "section": "description and examples"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (valkey.conf, src/acl.c, src/commands.def, src/networking.c, src/tls.c, src/server.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-acls-and-tls/ideas/list",
+          "location": "content.md > ACL LOG folds repeats and keeps 128; experiment 4; quiz 2; inside check",
+          "claim": "addACLLogEntry folds a denial into one of the 10 newest entries with the same reason, context, object and username within ACL_LOG_GROUPING_MAX_TIME_DELTA 60000 ms; a key denial's object is the key argument; the log is trimmed to acllog-max-len; INFO acl_access_denied_cmd/_key/_auth/_channel/_db/_tls_cert count every denial; denied commands get -NOPERM",
+          "source": {
+            "title": "src/acl.c and src/server.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/acl.c",
+            "section": "addACLLogEntry; ACLLogMatchEntry; genValkeyInfoStringACLStats; processCommand"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (valkey.conf, src/acl.c, src/commands.def, src/networking.c, src/tls.c, src/server.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The ACL LOG page says a key entry's object is 'the key pattern'; the 9.2.2 source logs the key argument itself, and the lesson follows the source",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-acls-and-tls/ideas/list",
+          "location": "content.md > ACL LOG folds repeats and keeps 128",
+          "claim": "acllog-max-len 128 is the default; requirepass only sets the default user's password; new users get no Pub/Sub channels by default (resetchannels)",
+          "source": {
+            "title": "valkey.conf (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/valkey.conf",
+            "section": "SECURITY: ACL LOG, aclfile, requirepass, the Pub/Sub channel default"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (valkey.conf, src/acl.c, src/commands.def, src/networking.c, src/tls.c, src/server.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-acls-and-tls/ideas/list",
+          "location": "content.md > ACL LOG folds repeats and keeps 128",
+          "claim": "ACL LOG fields: count (events within a 60 second period), reason (command, key, channel, database, auth, tls-cert), context, object, username, age-seconds, client-info, entry-id, timestamps",
+          "source": {
+            "title": "ACL LOG (Valkey documentation)",
+            "url": "https://valkey.io/commands/acl-log/",
+            "section": "Reply; fields"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (valkey.conf, src/acl.c, src/commands.def, src/networking.c, src/tls.c, src/server.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-acls-and-tls/ideas/list",
+          "location": "content.md > A client certificate can pick the user; explain grid",
+          "claim": "port 0 with tls-port accepts TLS only; tls-auth-clients defaults to requiring a valid client certificate (no and optional also exist), which does not by itself log the client in as a user; tls-auth-clients-user CN or URI (default off) logs the client in as the matching enabled user, otherwise it stays the default user and the ACL LOG gets a tls-cert entry",
+          "source": {
+            "title": "TLS (Valkey documentation) and valkey.conf (Valkey 9.2.2)",
+            "url": "https://valkey.io/topics/tls/",
+            "section": "TLS listening port; Client certificate authentication; valkey.conf TLS/SSL"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (valkey.conf, src/acl.c, src/commands.def, src/networking.c, src/tls.c, src/server.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "That tls-auth-clients-user arrived in Valkey 9.0 is inferred from valkey.conf: present at tag 9.0.0, absent at 8.1.4",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-acls-and-tls/ideas/list",
+          "location": "realworld.json",
+          "claim": "Azure Cache for Redis offers access keys or Microsoft Entra; with Entra the user is the identity's object ID and the password a token from MSAL for https://redis.azure.com/.default, re-sent with AUTH before expiry; Entra works over TLS 1.2 or higher only; built-in policies Data Owner, Data Contributor, Data Reader; enabling Entra reboots nodes, up to 30 minutes; disabling access keys terminates all connections",
+          "source": {
+            "title": "Use Microsoft Entra for cache authentication (Microsoft Learn)",
+            "url": "https://learn.microsoft.com/en-us/azure/azure-cache-for-redis/cache-azure-active-directory-for-authentication",
+            "section": "Prerequisites and limitations; Enable Microsoft Entra authentication; Microsoft Entra client workflow"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (valkey.conf, src/acl.c, src/commands.def, src/networking.c, src/tls.c, src/server.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-acls-and-tls/ideas/list",
+          "location": "realworld.json",
+          "claim": "Custom data access policies are Redis ACL permission strings, with examples '+@all allkeys', '+@read ~*' and '+@read +set ~Az*'; not supported on Enterprise tiers; the service is being retired in favour of Azure Managed Redis",
+          "source": {
+            "title": "Configure custom data access policies (Microsoft Learn)",
+            "url": "https://learn.microsoft.com/en-us/azure/azure-cache-for-redis/cache-configure-role-based-access-control",
+            "section": "Specify permissions; Limitations; retirement notice"
+          },
+          "sourceDate": "Last updated 2026-08-18",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (valkey.conf, src/acl.c, src/commands.def, src/networking.c, src/tls.c, src/server.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-acls-and-tls/ideas/list",
+          "location": "realworld.json",
+          "claim": "Commands disabled for customers include ACL, BGSAVE, CONFIG, DEBUG, MIGRATE, REPLICAOF, SAVE, SHUTDOWN; FLUSHALL and FLUSHDB are also blocked with active geo-replication; the non-TLS port is disabled by default for new caches",
+          "source": {
+            "title": "How to configure Azure Cache for Redis (Microsoft Learn)",
+            "url": "https://learn.microsoft.com/en-us/azure/azure-cache-for-redis/cache-configure",
+            "section": "Redis commands not supported in Azure Cache for Redis; Access Ports"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (valkey.conf, src/acl.c, src/commands.def, src/networking.c, src/tls.c, src/server.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-acls-and-tls/ideas/list",
+          "location": "realworld.json",
+          "claim": "Basic, Standard and Premium caches use port 6380 for TLS and 6379 for non-TLS connections",
+          "source": {
+            "title": "Azure Cache for Redis development FAQs (Microsoft Learn)",
+            "url": "https://learn.microsoft.com/en-us/azure/azure-cache-for-redis/cache-development-faq",
+            "section": "What do the Azure Cache for Redis configuration options do (ports)"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (valkey.conf, src/acl.c, src/commands.def, src/networking.c, src/tls.c, src/server.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        }
+      ],
+      "changes": [
+        "Simulation: the shared cacheLearning toy (an 'Allowed commands' 0 or 1 from three switches) replaced by vkuAcl.ts: cache-svc's ACL rules (+@all ~*, +@read +@write ~cache:*, with -@dangerous, with +@connection -@dangerous), the cleanup job's mistake (FLUSHALL, UNLINK of 20000 session keys, KEYS *) and whether the job has its own user; readouts Keys lost, Keys cache-svc may name, Health checks denied/s, Denied in one minute, ACL LOG entries, Newest denial, Session keys left, Session names listed",
+        "Ideas, examples, explainers, hook, guesses, quiz, Try it (now 4 steps), walkthroughs and both inside views rewritten from the Valkey ACL, ACL LOG, ACL DRYRUN and TLS pages, valkey.conf and src/acl.c, src/commands.def and src/networking.c at 9.2.2",
+        "Template sections (Model boundaries, Inspect the operation, Model limits) removed",
+        "Real system: the made-up teaching page replaced by Microsoft's Azure Cache for Redis data access policies with Microsoft Entra, from Microsoft Learn"
+      ],
+      "limitations": [
+        "Readouts cover one minute; a minute of PING denials is one ACL LOG entry with count 1200; with 20000 key denials the log is taken as simply full at 128 and the refolding of PING entries among them is not tracked",
+        "The 30000 and 20000 keys, 2000 commands a second, 20 connections with one PING each per second and the job's single mistake are this example's",
+        "The TLS handshake, the login service's own user and the operator's admin user always succeed; tls-auth-clients-user is described, not modelled",
+        "What a client library does after a failed health check is not modelled; roles, selectors, %R~/%W~ and database permissions are described, not modelled"
+      ],
+      "note": "Rebuilt 2026-12-15: the shared toy replaced by vkuAcl.ts. At the defaults (+@all ~*) the job's FLUSHALL deletes all 50000 keys with an empty ACL LOG; +@read +@write ~cache:* cuts what cache-svc may name to 30000 keys but FLUSHALL still deletes 50000 (no key arguments, in @write) and PING health checks are denied 20 a second (1200 a minute, one entry); +@read +@write +@connection -@dangerous ~cache:* loses 0 keys with 1 ACL LOG entry; 20000 denied UNLINKs of different keys leave 128 entries (acllog-max-len). Real system: Azure Cache for Redis data access policies (Microsoft Learn)."
     },
     "redis-inside-ae-the-event-loop": {
       "title": "ae: the event loop",

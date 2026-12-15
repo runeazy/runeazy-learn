@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vkaclOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuAcl'
 import { vkclusOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuCluster'
 import { vksentOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuSentinel'
 import { vkpersistOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuPersistence'
@@ -353,6 +354,23 @@ describe('Redis and Valkey learning examples', () => {
     expect(vkclusOutcome({ ...base, keys: 'hot', shards: 6 })).toMatchObject({ busiestShare: 100, busiestLoad: 30000, slotsInUse: 1, moved: 8191 })
     expect(vkclusOutcome({ ...base, shards: 6 })).toMatchObject({ busiestShare: 16.7, busiestLoad: 5022 })
     expect(vkclusOutcome({ ...base, shards: 3 })).toMatchObject({ moved: 0, movedFirst: 0, busiestShare: 33.4 })
+  })
+  it('lets FLUSHALL past a key pattern, denies PING without @connection and keeps 128 ACL LOG entries (Valkey 9.2.2 acl.c, commands.def)', () => {
+    const base = { rules: 'all', mistake: 'flushall', jobUser: false } as const
+    // +@all ~*: the job's FLUSHALL deletes all 50000 keys and nothing is denied
+    expect(vkaclOutcome(base)).toMatchObject({ lost: 50000, sessionsLeft: 0, appMayName: 50000, denied: 0, logEntries: 0 })
+    // ~cache:* does not stop FLUSHALL (no key arguments, in @write); PING is not in @read or @write
+    expect(vkaclOutcome({ ...base, rules: 'rw' })).toMatchObject({ lost: 50000, appMayName: 30000, healthDenied: 20, denied: 1200, logEntries: 1, newest: 'ping by cache-svc' })
+    // -@dangerous refuses FLUSHALL and KEYS; +@connection gives PING back
+    expect(vkaclOutcome({ ...base, rules: 'nodanger' })).toMatchObject({ lost: 0, healthDenied: 20, logEntries: 2 })
+    expect(vkaclOutcome({ ...base, rules: 'least' })).toMatchObject({ lost: 0, healthDenied: 0, denied: 1, logEntries: 1, reason: 'command' })
+    // 20000 key denials of different keys do not fold: the log keeps acllog-max-len 128; SCAN still lists the names
+    expect(vkaclOutcome({ ...base, rules: 'least', mistake: 'unlink' })).toMatchObject({ lost: 0, denied: 20000, logEntries: 128, logFull: true, reason: 'key', namesListed: 20000 })
+    expect(vkaclOutcome({ ...base, mistake: 'unlink' })).toMatchObject({ lost: 20000, sessionsLeft: 0, logEntries: 0 })
+    // KEYS * is in @read: a key pattern does not filter the names it returns
+    expect(vkaclOutcome({ ...base, rules: 'rw', mistake: 'keys' })).toMatchObject({ lost: 0, namesListed: 20000 })
+    // the job's own user (~cache:* +scan +unlink) refuses FLUSHALL whatever cache-svc may do
+    expect(vkaclOutcome({ ...base, jobUser: true })).toMatchObject({ lost: 0, jobAs: 'cleanup-job', newest: 'flushall by cleanup-job' })
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!
