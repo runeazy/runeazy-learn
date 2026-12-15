@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vkbacklogOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiBacklog'
 import { vkmaofOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiManifest'
 import { vkaofOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiAof'
 import { vkforkOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiFork'
@@ -626,6 +627,20 @@ describe('Redis and Valkey learning examples', () => {
     expect(vkmaofOutcome({ ...base, cut: 'child', fails: 4 })).toMatchObject({ open: 6, incrListed: 6, filesInDir: 8, loaded: 7, delay: 2 })
     expect([0, 2, 3, 4, 5, 6].map((fails) => vkmaofOutcome({ ...base, fails }).delay)).toEqual([0, 0, 1, 2, 4, 8])
     expect(vkmaofOutcome({ ...base, fails: 12 }).delay).toBe(60)
+  })
+  it('resyncs partially while the missed stream fits the backlog and loops full syncs past the replica output buffer limit (Valkey 9.2.2 replication.c, networking.c)', () => {
+    const base = { cut: 4, backlog: 10, dual: false }
+    expect(vkbacklogOutcome(base)).toMatchObject({ type: 'partial', reply: '+CONTINUE', missed: 8, covers: 5, sent: 8, backInSync: 4.1, fullPerHour: 0 })
+    // 60 MB missed, 10 MB kept: full sync; over the 64 MB soft limit from 32 s, dropped 60 s later, 97 s after PSYNC
+    expect(vkbacklogOutcome({ ...base, cut: 30 })).toMatchObject({ type: 'looping', reply: '+FULLRESYNC', primaryPeak: 184, dropAt: 97, fullPerHour: 31, backInSync: null })
+    // dual channel: the replica buffers the 220 MB itself and the one full sync completes
+    expect(vkbacklogOutcome({ ...base, cut: 30, dual: true })).toMatchObject({ type: 'full', primaryPeak: 0, replicaPeak: 220, sent: 8220, backInSync: 145, fullPerHour: 1 })
+    // 64 MB covers 32 s: the same cut resyncs 60 MB
+    expect(vkbacklogOutcome({ ...base, cut: 30, backlog: 64 })).toMatchObject({ type: 'partial', sent: 60, backInSync: 30.6 })
+    // a replica limit below repl-backlog-size is raised to it: 128 MB lets the full sync after a 120 s cut finish
+    expect(vkbacklogOutcome({ cut: 120, backlog: 128, dual: false })).toMatchObject({ type: 'full', soft: 128, primaryPeak: 220, backInSync: 235 })
+    expect(vkbacklogOutcome({ ...base, cut: 5 })).toMatchObject({ type: 'partial', sent: 10 })
+    expect(vkbacklogOutcome({ ...base, cut: 6 }).type).toBe('looping')
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!

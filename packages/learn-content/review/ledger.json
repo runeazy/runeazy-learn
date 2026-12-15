@@ -52288,24 +52288,191 @@
       "title": "Replication and the backlog",
       "folder": "314-redis-inside-replication-and-the-backlog",
       "catalogue": "Tools / Valkey inside",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific, source pinned to Valkey 8.0.0",
-        "template wording in content.md"
-      ],
+      "flags": [],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "claims": [
+        {
+          "route": "/learn/topic/redis-inside-replication-and-the-backlog/ideas/list",
+          "location": "content.md > A replication ID and an offset name a dataset; explain grid",
+          "claim": "Every primary has a replication ID marking one history and an offset that grows per byte of stream; the (ID, offset) pair identifies one dataset version; a restarted-from-scratch primary or promoted replica takes a new ID; a promoted replica keeps the old one as secondary ID valid up to the switch offset",
+          "source": {
+            "title": "Replication (Valkey documentation)",
+            "url": "https://valkey.io/topics/replication/",
+            "section": "How Valkey replication works; Replication ID explained; Partial sync after restarts and failovers"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/replication.c, src/networking.c, src/config.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The docs say the offset grows even with no replica connected, but replication.c notes it does not grow while no backlog exists (after repl-backlog-ttl); the lesson leaves that clause out",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-replication-and-the-backlog/ideas/list",
+          "location": "content.md > PSYNC asks for the bytes after its offset; inside view psync",
+          "claim": "primaryTryPartialResynchronization accepts replid, or replid2 up to second_replid_offset, and an offset within repl_backlog->offset .. offset + histlen; replies +CONTINUE <replid> and sends the backlog, else full resync with +FULLRESYNC <replid> <offset>; a replica with no cached primary sends PSYNC ? -1; shiftReplicationId sets second_replid_offset to the offset + 1",
+          "source": {
+            "title": "src/replication.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/replication.c",
+            "section": "primaryTryPartialResynchronization, replicationSetupReplicaForFullResync, replicaSendPsyncCommand, shiftReplicationId"
+          },
+          "sourceDate": "tag 9.2.2 as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/replication.c, src/networking.c, src/config.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-replication-and-the-backlog/ideas/list",
+          "location": "content.md > The backlog keeps only the last bytes; hook; experiments 0 and 3",
+          "claim": "repl-backlog-size defaults to 10mb (createLongLongConfig 10 * 1024 * 1024); allocated only once a replica connects; repl-backlog-ttl 3600; freeing the backlog also changes the replication ID; replicas never free it for timeout. Redis's default 1mb is mentioned for comparison",
+          "source": {
+            "title": "valkey.conf and src/config.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/valkey.conf",
+            "section": "REPLICATION: repl-backlog-size, repl-backlog-ttl; replicationCron backlog free"
+          },
+          "sourceDate": "tag 9.2.2 as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/replication.c, src/networking.c, src/config.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Redis's 1mb default read from redis.conf at Redis 7.2.4, the release Valkey forked from (https://raw.githubusercontent.com/redis/redis/7.2.4/redis.conf)",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-replication-and-the-backlog/ideas/list",
+          "location": "content.md > A full sync sends a snapshot and buffers writes; walkthrough changed-setting",
+          "claim": "Full sync: a background process makes an RDB snapshot while the primary buffers new writes; repl-diskless-sync yes is the default and repl-diskless-sync-delay 5 s; repl-diskless-load disabled stores the snapshot to a temporary file first; Valkey 9.2 forkless full sync exists but forkless-policy defaults to require-fork",
+          "source": {
+            "title": "Replication (Valkey documentation); valkey.conf (9.2.2); Forkless operations",
+            "url": "https://valkey.io/topics/replication/",
+            "section": "Full synchronization; repl-diskless-sync, repl-diskless-sync-delay, repl-diskless-load; https://valkey.io/topics/forkless/"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/replication.c, src/networking.c, src/config.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-replication-and-the-backlog/ideas/list",
+          "location": "content.md > The replica output buffer can end a full sync; inside view cob; experiment 1",
+          "claim": "client-output-buffer-limit replica 256mb 64mb 60 default; a client is dropped at the hard limit or when the soft limit stays reached for the soft seconds; replica limits below repl-backlog-size are raised to it; the replica's usage is the shared replication buffer from its position to the end",
+          "source": {
+            "title": "valkey.conf and src/networking.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/networking.c",
+            "section": "client-output-buffer-limit; checkClientOutputBufferLimits, getClientOutputBufferMemoryUsage"
+          },
+          "sourceDate": "tag 9.2.2 as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/replication.c, src/networking.c, src/config.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-replication-and-the-backlog/ideas/list",
+          "location": "content.md > The replica output buffer can end a full sync; walkthrough comparison",
+          "claim": "repl-throttling-enabled (Valkey 9.2, default no) slows write clients when a replica's output buffer heads for its limit; throttled clients carry the h flag in CLIENT LIST; the hard limit still disconnects",
+          "source": {
+            "title": "Replication (Valkey documentation)",
+            "url": "https://valkey.io/topics/replication/",
+            "section": "Replication throttling; valkey.conf repl-throttling-enabled"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/replication.c, src/networking.c, src/config.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-replication-and-the-backlog/ideas/list",
+          "location": "content.md > Dual channel replication buffers on the replica; experiment 2",
+          "claim": "Dual-channel replication since Valkey 8.0: snapshot on one connection, the replica accumulates the stream on the other; dual-channel-replication-enabled no by default, needed on both sides, and the primary needs repl-diskless-sync; the replica's local buffer is capped by its replica hard limit, after which data accumulates on the primary",
+          "source": {
+            "title": "Replication (Valkey documentation); valkey.conf (9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/valkey.conf",
+            "section": "Dual-channel replication; dual-channel-replication-enabled"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/replication.c, src/networking.c, src/config.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-replication-and-the-backlog/ideas/list",
+          "location": "inside view info; walkthrough baseline",
+          "claim": "INFO replication fields master_replid, master_replid2, master_repl_offset, second_repl_offset, repl_backlog_active, repl_backlog_size, repl_backlog_first_byte_offset, repl_backlog_histlen; INFO stats sync_full, sync_partial_ok, sync_partial_err, client_output_buffer_limit_disconnections",
+          "source": {
+            "title": "INFO (Valkey documentation)",
+            "url": "https://valkey.io/commands/info/",
+            "section": "replication and stats sections"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/replication.c, src/networking.c, src/config.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-replication-and-the-backlog/ideas/list",
+          "location": "realworld.json",
+          "claim": "Twilio's billing system kept in-flight balances in an in-memory Redis cluster with one master and replicas across data centers; on 18 July 2013 at 1:35 AM PDT all replicas lost the master and requested full synchronization at once; extreme load; services failed at 2:39; a restart read an incorrect configuration file, recovered from a non-existent AOF, dropped all balance data and booted as a slave of itself; repeated card charges; balances restored from double bookkeeping; restarts on the master disabled and recoveries by pivoting a slave; 1.4% of customers affected",
+          "source": {
+            "title": "Billing Incident Post-Mortem: Breakdown, Analysis and Root Cause (Twilio blog)",
+            "url": "https://www.twilio.com/en-us/blog/company/communications/billing-incident-post-mortem-breakdown-analysis-and-root-cause-html",
+            "section": "Timeline; Root Cause; What We're Doing About It"
+          },
+          "sourceDate": "2013-07 (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/replication.c, src/networking.c, src/config.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-replication-and-the-backlog/ideas/list",
+          "location": "realworld.json walk step 2",
+          "claim": "Redis 2.8.0, released 22 November 2013, was the first stable release with PSYNC (2.8 RC1 is dated 18 July 2013); PSYNC is listed since 2.8.0 in the Valkey command reference",
+          "source": {
+            "title": "Redis 2.8 release notes; PSYNC (Valkey documentation)",
+            "url": "https://raw.githubusercontent.com/redis/redis/2.8/00-RELEASENOTES",
+            "section": "Redis 2.8.0 release date; https://valkey.io/commands/psync/"
+          },
+          "sourceDate": "2013-11-22",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/replication.c, src/networking.c, src/config.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Twilio's post does not name the Redis version it ran",
+          "verdict": "supported",
+          "confidence": "high"
+        }
+      ],
+      "changes": [
+        "Simulation: the shared backlog toy (offset 50/60/70 and an identity toggle) replaced by vkiBacklog.ts (Link cut, repl-backlog-size, dual-channel-replication-enabled) with readouts Resync type, Sent to the replica, Back in sync after, Backlog covers, Offset still in backlog, Replica buffer peak, Full syncs an hour, Snapshot sent",
+        "Audit of the old text: the ID plus offset rule, the finite backlog and the secondary ID were right and are kept; the made-up 100-byte example, the template sections, the 8.0.0 version pin and the unnamed real-system page are replaced; the full sync, the replica output buffer limit and dual-channel replication were missing and are added",
+        "Ideas, explainers, inside views (INFO, primaryTryPartialResynchronization, checkClientOutputBufferLimits), quiz, hook, Try it (4 steps) and walkthroughs rewritten from the Valkey 9.2.2 docs and source; real system is Twilio's 2013 billing incident"
+      ],
+      "limitations": [
+        "The 2 MB a second stream, the 8000 MB snapshot at 100 MB a second, the 30 s load and the instant reconnect are this example's; the replication ID is taken to match",
+        "Buffering for a full sync starts after the 5 s diskless delay and the replica reads none of it until the snapshot is loaded; a dropped sync retries every 115 s",
+        "Fork cost, copy-on-write memory, several replicas syncing at once, repl-timeout, replication throttling and compression are described, not modelled; with dual channel the replica's own buffer limit is never reached at this rate"
+      ],
+      "note": "Rebuilt 2026-12-15 on Valkey 9.2.2: a replica that reconnects after a cut sends PSYNC with its replication ID and offset; a 4 s cut misses 8 MB, inside the default 10mb backlog, and resyncs partially (+CONTINUE). A 30 s cut misses 60 MB: +FULLRESYNC, an 8000 MB snapshot, and the stream buffered on the primary passes the replica soft limit of 64 MB for 60 s, so the replica is dropped at 97 s and the full sync repeats 31 times an hour. Dual-channel replication moves the 220 MB to the replica and the sync completes at 145 s; a 64mb backlog turns the same cut into a 60 MB partial resync. Real system: Twilio's 18 July 2013 billing incident, from Twilio's post-mortem."
     },
     "redis-inside-how-sentinel-fails-over": {
       "title": "How Sentinel fails over",

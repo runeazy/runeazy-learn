@@ -6743,24 +6743,30 @@
     "hint": "Which INCR file did this rewrite open, and which files had the swap turned into HISTORY but not yet deleted?"
   },
   "redis-inside-replication-and-the-backlog": {
-    "prompt": "Predict the reading for “Full sync required” at these settings.",
+    "prompt": "Predict the reading for “Sent to the replica” at these settings.",
     "inputs": [
       [
-        "Replica last applied byte offset",
-        "80"
+        "Link cut",
+        "12 s"
       ],
       [
-        "Replication history identity matches",
+        "repl-backlog-size",
+        "32 MB"
+      ],
+      [
+        "dual-channel-replication-enabled",
         "Off"
       ]
     ],
-    "format": "Enter the numerical reading.",
-    "answer": "1",
-    "explain": "The default setup reads 0. With the change to Replica last applied byte offset and Replication history identity matches, the modeled reading is 1. The backlog retains a finite suffix of a replication stream.",
+    "format": "Enter the size in MB.",
+    "answer": "24",
+    "explain": "12 s at 2 MB of stream a second is 24 MB missed. The backlog keeps the newest 32 MB, so the replica's PSYNC offset is still inside it: the primary answers +CONTINUE and sends just those 24 MB, no snapshot.",
     "setup": {
-      "last": 80,
-      "sameId": false
-    }
+      "cut": 12,
+      "backlog": 32,
+      "dual": false
+    },
+    "hint": "How many MB did the replica miss, and does the backlog still hold all of them?"
   },
   "redis-inside-how-sentinel-fails-over": {
     "prompt": "Predict the reading for “Promoted replicas” at these settings.",
