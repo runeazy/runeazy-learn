@@ -6639,24 +6639,30 @@
     "hint": "Fewer samples per eviction: does the pool find old keys more or less often than at 5?"
   },
   "redis-inside-jemalloc-and-fragmentation": {
-    "prompt": "Predict the reading for “Resident arena bytes” at these settings.",
+    "prompt": "Predict the reading for “used_memory_rss” at these settings.",
     "inputs": [
       [
-        "Live ten-byte values",
-        "4"
+        "Deletes",
+        "1 key in 16, spread out"
       ],
       [
-        "Pack live allocations into early slots",
+        "activedefrag",
         "On"
+      ],
+      [
+        "active-defrag-cycle-max",
+        "25"
       ]
     ],
-    "format": "Enter the numerical reading.",
-    "answer": "64",
-    "explain": "The default setup reads 128. With the change to Live ten-byte values and Pack live allocations into early slots, the modeled reading is 64. The invented arena has four sixteen-byte slots in each sixty-four-byte page.",
+    "format": "Enter the memory in MiB.",
+    "answer": "4096",
+    "explain": "Deleting 1 key in 16 leaves 60 of 64 values in every slab: 256 MiB of holes in 3840 MiB of data. That passes active-defrag-ignore-bytes 100mb, but 256 / 3840 = 6.7% is under active-defrag-threshold-lower 10, so defrag never starts and every 4 KiB page stays: 4096 MiB.",
     "setup": {
-      "live": 4,
-      "packed": true
-    }
+      "deletes": "few",
+      "activedefrag": true,
+      "cycleMax": 25
+    },
+    "hint": "Defrag needs both thresholds. What percentage of the 3840 MiB allocated are the 256 MiB of holes?"
   },
   "redis-inside-rdb-snapshots-and-fork": {
     "prompt": "Predict the reading for “Extra fork pages” at these settings.",

@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vkarenaOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiFragmentation'
 import { vksampOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiSampling'
 import { vksdsOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiSds'
 import { vkqlistOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiQuicklist'
@@ -562,6 +563,19 @@ describe('Redis and Valkey learning examples', () => {
     expect(vksampOutcome({ ...base, policy: 'allkeys-lfu', decay: 0 })).toMatchObject({ fresh: 295, hitRate: 59, lowestCounter: 5, tiedAtLowest: 500 })
     expect(vksampOutcome({ ...base, policy: 'allkeys-lfu', decay: 0, samples: 64 }).fresh).toBe(479)
     expect(vksampOutcome({ ...base, policy: 'allkeys-lfu', decay: 2 })).toMatchObject({ match: 86, tiedAtLowest: 299 })
+  })
+  it('keeps RSS at the pages held, starts defrag only above both thresholds and paces it by active-defrag-cycle-max (Valkey 9.2.2 defrag.c, allocator_defrag.c)', () => {
+    const base = { deletes: 'half', activedefrag: false, cycleMax: 25 } as const
+    // half the 64-byte values deleted, spread out: every slab keeps 32 of 64, no page goes back
+    expect(vkarenaOutcome(base)).toMatchObject({ used: 2048, rss: 4096, memRatio: 2, fragBytes: 2048, fragPct: 100, perSlab: 32, cpu: 0, returned: 0 })
+    // activedefrag at 100% fragmentation runs at the cap: 25%, 32 s, 75000 of 100000 commands a second left
+    expect(vkarenaOutcome({ ...base, activedefrag: true })).toMatchObject({ started: true, cpu: 25, seconds: 32, movedMiB: 1024, rss: 2048, memRatio: 1, capacity: 75000, behind: 0 })
+    expect(vkarenaOutcome({ ...base, activedefrag: true, cycleMax: 75 })).toMatchObject({ cpu: 75, seconds: 10.7, capacity: 25000, behind: 35000 })
+    expect(vkarenaOutcome({ ...base, activedefrag: true, cycleMax: 5 })).toMatchObject({ cpu: 5, seconds: 160, behind: 0 })
+    // 1 key in 16: 256 MiB passes ignore-bytes 100mb but 6.7% is under threshold-lower 10
+    expect(vkarenaOutcome({ ...base, deletes: 'few', activedefrag: true })).toMatchObject({ used: 3840, fragBytes: 256, fragPct: 6.7, started: false, cpu: 0, rss: 4096 })
+    // the oldest half frees whole slabs: nothing to defrag
+    expect(vkarenaOutcome({ ...base, deletes: 'oldest', activedefrag: true })).toMatchObject({ rss: 2048, fragBytes: 0, started: false, reason: 'no fragmentation' })
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!

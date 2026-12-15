@@ -51421,24 +51421,195 @@
       "title": "jemalloc and fragmentation",
       "folder": "310-redis-inside-jemalloc-and-fragmentation",
       "catalogue": "Tools / Valkey inside",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific, source pinned to Valkey 8.0.0",
-        "template wording in content.md"
-      ],
+      "flags": [],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "claims": [
+        {
+          "route": "/learn/topic/redis-inside-jemalloc-and-fragmentation/ideas/list",
+          "location": "content.md > Deleted keys leave holes in slabs; walkthrough baseline",
+          "claim": "jemalloc manages small objects in slabs with a bitmap of regions in use; with 4 KiB pages and a 16-byte quantum the small size classes are 8, 16, 32, 48, 64, 80 ... up to 14 KiB; a slab is the least common multiple of page and region size, so the 64-byte class is one 4 KiB page of 64 regions; Valkey 9.2.2 bundles jemalloc 5.3.0",
+          "source": {
+            "title": "jemalloc manual and deps/jemalloc/src/sc.c (Valkey 9.2.2)",
+            "url": "https://jemalloc.net/jemalloc.3.html",
+            "section": "IMPLEMENTATION NOTES, Table 1 Size classes; sc.c slab_size(); deps/jemalloc/VERSION"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/defrag.c, src/allocator_defrag.c, src/server.c, src/object.c, deps/jemalloc), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "One allocation per key, all in the 64-byte class",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-jemalloc-and-fragmentation/ideas/list",
+          "location": "content.md > RSS counts pages not bytes; inside cli; quiz 0",
+          "claim": "mem_fragmentation_ratio is used_memory_rss / used_memory and includes other process overheads; allocator_frag_ratio (allocator_active / allocator_allocated) is the true external fragmentation; active_defrag_running is the CPU percentage defrag intends to use; active_defrag_hits counts reallocations",
+          "source": {
+            "title": "INFO (Valkey docs)",
+            "url": "https://valkey.io/commands/info/",
+            "section": "memory and stats sections"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/defrag.c, src/allocator_defrag.c, src/server.c, src/object.c, deps/jemalloc), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "used_memory_rss is taken equal to allocator_active",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-jemalloc-and-fragmentation/ideas/list",
+          "location": "content.md > RSS counts pages not bytes; walkthrough baseline",
+          "claim": "Valkey will not always return memory to the OS when keys are removed; fill 5 GB, remove 2 GB and RSS probably stays near 5 GB; freed chunks are reused for new keys; provision for peak memory; the fragmentation ratio is unreliable after a large peak",
+          "source": {
+            "title": "Memory optimization (Valkey docs)",
+            "url": "https://valkey.io/topics/memory-optimization/",
+            "section": "Memory allocation"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/defrag.c, src/allocator_defrag.c, src/server.c, src/object.c, deps/jemalloc), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-jemalloc-and-fragmentation/ideas/list",
+          "location": "content.md > Only empty slabs go back",
+          "claim": "MEMORY PURGE attempts to purge dirty pages so they can be reclaimed, jemalloc only; jemalloc opt.dirty_decay_ms defaults to 10 s; jemalloc-bg-thread yes is the Valkey default",
+          "source": {
+            "title": "MEMORY PURGE (Valkey docs); jemalloc manual; valkey.conf 9.2.2",
+            "url": "https://valkey.io/commands/memory-purge/",
+            "section": "MEMORY PURGE; opt.dirty_decay_ms; ACTIVE DEFRAGMENTATION section"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/defrag.c, src/allocator_defrag.c, src/server.c, src/object.c, deps/jemalloc), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Emptied slabs are taken as purged already; Valkey's own jemalloc build options were not checked",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-jemalloc-and-fragmentation/ideas/list",
+          "location": "content.md > Active defrag moves live values; inside decide",
+          "claim": "makeDefragDecision moves a region only when its bin has at least 2 non-full slabs and the slab is not full, and either the slab is under 1/8 full or not fuller than the non-full average + 12.5% (UTILIZATION_THRESHOLD_FACTOR_MILLI 125); moved values are allocated with MALLOCX_TCACHE_NONE; defrag needs the bundled jemalloc and pauses while a child process is active",
+          "source": {
+            "title": "src/allocator_defrag.c and src/defrag.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/allocator_defrag.c",
+            "section": "makeDefragDecision; allocatorDefragAlloc; activeDefragTimeProc (hasActiveChildProcess)"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/defrag.c, src/allocator_defrag.c, src/server.c, src/object.c, deps/jemalloc), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The model packs live regions perfectly into the fewest slabs",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-jemalloc-and-fragmentation/ideas/list",
+          "location": "content.md > The CPU cap sets the pace; experiments 1 and 2; walkthrough changed-setting",
+          "claim": "CPU target = INTERPOLATE(frag_pct, threshold-lower, threshold-upper, cycle-min, cycle-max) limited to [cycle-min, cycle-max], raised but not lowered during a scan unless the configuration changes; timer runs last at least active-defrag-cycle-us and the delay is sized to hit the target; checked from databasesCron",
+          "source": {
+            "title": "src/defrag.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/defrag.c",
+            "section": "updateDefragCpuPercent; computeDefragCycleUs; computeDelayMs; monitorActiveDefrag"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/defrag.c, src/allocator_defrag.c, src/server.c, src/object.c, deps/jemalloc), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The scan rate of 256 MiB per CPU second, 100000 commands a second of capacity and 60000 sent are this example's",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-jemalloc-and-fragmentation/ideas/list",
+          "location": "content.md > Two thresholds decide when it starts; experiment 3; application check",
+          "claim": "Defrag starts only when frag_pct >= active-defrag-threshold-lower and frag_bytes >= active-defrag-ignore-bytes; frag_bytes are free regions in existing small-bin slabs and frag_pct is frag_bytes / allocated * 100",
+          "source": {
+            "title": "src/defrag.c and src/allocator_defrag.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/allocator_defrag.c",
+            "section": "getAllocatorFragmentation; allocatorDefragGetFragSmallbins; updateDefragCpuPercent"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/defrag.c, src/allocator_defrag.c, src/server.c, src/object.c, deps/jemalloc), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-jemalloc-and-fragmentation/ideas/list",
+          "location": "content.md sources; scene config",
+          "claim": "activedefrag no, active-defrag-ignore-bytes 100mb, active-defrag-threshold-lower 10, active-defrag-threshold-upper 100, active-defrag-cycle-min 1, active-defrag-cycle-max 25 (CPU percent), active-defrag-max-scan-fields 1000, active-defrag-cycle-us 500, jemalloc-bg-thread yes; all modifiable at run time",
+          "source": {
+            "title": "valkey.conf and src/config.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/valkey.conf",
+            "section": "ACTIVE DEFRAGMENTATION; config.c standardConfig table"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/defrag.c, src/allocator_defrag.c, src/server.c, src/object.c, deps/jemalloc), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-jemalloc-and-fragmentation/ideas/list",
+          "location": "walkthrough baseline step 5; inside cli",
+          "claim": "MEMORY DOCTOR reports high allocator fragmentation when allocator_frag > 1.1 and allocator_frag_bytes > 10 MB and suggests enabling activedefrag",
+          "source": {
+            "title": "src/object.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/object.c",
+            "section": "getMemoryDoctorReport"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/defrag.c, src/allocator_defrag.c, src/server.c, src/object.c, deps/jemalloc), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-jemalloc-and-fragmentation/ideas/list",
+          "location": "realworld.json; content.md sources",
+          "claim": "Mesh paper section 6.2.2: Redis 4.0.2 as an LRU cache of at most 100 MB, 700,000 keys of 240-byte values then 170,000 keys of 492 bytes, 7.5 s; jemalloc with activedefrag and Mesh both reduce the heap by 39%; insertion 1.76 s vs 1.72 s; Mesh spends 0.23 s meshing, longest pause 22 ms, activedefrag 1.49 s (5.5x); measured with mstat in a memory cgroup",
+          "source": {
+            "title": "Mesh: Compacting Memory Management for C/C++ Applications (Powers, Tench, Berger, McGregor)",
+            "url": "https://arxiv.org/abs/1902.04738",
+            "section": "6.2.2 Redis; 6.1 Experimental setup; 1 Introduction"
+          },
+          "sourceDate": "arXiv v2, 16 Feb 2019",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/defrag.c, src/allocator_defrag.c, src/server.c, src/object.c, deps/jemalloc), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Redis 4.0.2 behaviour, not Valkey; the paper's description of the trigger (once a second) is Redis 4.0's",
+          "verdict": "supported",
+          "confidence": "high"
+        }
+      ],
+      "changes": [
+        "Audit: the old lesson's claims (used_memory, allocator statistics and RSS measure different things; freed allocations need not return pages to the OS; not every page can be compacted; defragmentation has a cost) were supported by the Valkey docs and kept; its arena of four 16-byte slots per 64-byte page was invented and did not describe jemalloc, and was replaced",
+        "Simulation: the shared toy arena replaced by vkiFragmentation.ts (Deletes: half spread out, the oldest half, 1 key in 16; activedefrag; active-defrag-cycle-max) with readouts used_memory, used_memory_rss, mem_fragmentation_ratio, allocator_frag_ratio, Fragmented bytes, Fragmentation percent, active_defrag_running, Defrag time, Memory moved, Main thread for commands, Commands falling behind",
+        "Ideas, examples, inside views (valkey-cli, updateDefragCpuPercent, makeDefragDecision), explainers, quiz, hook, four Try it steps and walkthroughs rewritten from valkey.conf, src/defrag.c, src/allocator_defrag.c, the INFO and memory optimization docs and the jemalloc manual (Valkey 9.2.2, jemalloc 5.3.0)",
+        "Real system: the made-up teaching page replaced by the Mesh paper's measurement of Redis 4.0.2 active defrag (UMass Amherst)",
+        "Part label JEMALLOC SLABS: JEMALLOC added to NAMES in packages/learn-engine/src/lib/text.ts"
+      ],
+      "limitations": [
+        "One size class (64 bytes) and one allocation per key; real keys use several allocations of different classes",
+        "used_memory_rss is taken equal to allocator_active: no code, stack or buffer overhead, and emptied slabs are taken as already purged by jemalloc",
+        "The defrag run packs live regions perfectly; its scan rate (256 MiB per CPU second), the 100000 commands a second of main-thread capacity and the app's 60000 a second are this example's; the CPU target is reached exactly",
+        "The oldest half is assumed to occupy exactly the first half of the slabs",
+        "The real system is a 2019 measurement of Redis 4.0.2, before the Valkey fork; Valkey 9.2.2's trigger and pacing differ"
+      ],
+      "note": "Rebuilt 2026-12-15: the invented arena replaced by vkiFragmentation.ts: 4096 MiB of 64-byte values in jemalloc's 4 KiB slabs of 64 regions; deleting half spread out leaves used_memory 2048 MiB in used_memory_rss 4096 MiB (ratio 2.00), deleting the oldest half frees whole slabs (RSS 2048 MiB), activedefrag at the default cap of 25% packs them in 32 s with 75000 of 60000 commands a second still served, a cap of 75 finishes in 10.7 s but 35000 commands a second fall behind, and 1 key in 16 (256 MiB, 6.7%) stays under active-defrag-threshold-lower 10. Real system is the Mesh paper (UMass Amherst) measuring Redis 4.0.2 active defrag."
     },
     "redis-inside-rdb-snapshots-and-fork": {
       "title": "RDB snapshots and fork",
