@@ -6665,24 +6665,30 @@
     "hint": "Defrag needs both thresholds. What percentage of the 3840 MiB allocated are the 256 MiB of holes?"
   },
   "redis-inside-rdb-snapshots-and-fork": {
-    "prompt": "Predict the reading for “Extra fork pages” at these settings.",
+    "prompt": "Predict the reading for “Copy-on-write memory” at these settings.",
     "inputs": [
       [
-        "Distinct parent pages modified",
-        "3"
+        "Dataset in memory",
+        "8 GB"
       ],
       [
-        "Snapshot child still references old pages",
-        "On"
+        "App writes per second",
+        "50000/s"
+      ],
+      [
+        "Memory pages",
+        "4 kB pages"
       ]
     ],
-    "format": "Enter the numerical reading.",
-    "answer": "3",
-    "explain": "The default setup reads 2. With the change to Distinct parent pages modified, the modeled reading is 3. The example preserves four original page identities for the snapshot child.",
+    "format": "Enter the number of MB.",
+    "answer": "4372",
+    "explain": "The 8 GB save lasts 32 s, so the app writes 1.6 million random keys during it. In this model each write dirties one of the 2097152 pages of 4 kB, and many land on pages already copied: 1 - e^(-1.6M / 2.1M) = 53% of the pages, 4372 MB.",
     "setup": {
-      "writes": 3,
-      "active": true
-    }
+      "gb": 8,
+      "rate": 50000,
+      "pages": "small"
+    },
+    "hint": "How many writes arrive during a 32 s save, and how many of the 2.1 million pages do they reach at least once?"
   },
   "redis-inside-aof-and-rewrite": {
     "prompt": "Predict the reading for “Redundant log records” at these settings.",

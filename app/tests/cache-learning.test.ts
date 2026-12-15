@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vkforkOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiFork'
 import { vkarenaOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiFragmentation'
 import { vksampOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiSampling'
 import { vksdsOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiSds'
@@ -576,6 +577,22 @@ describe('Redis and Valkey learning examples', () => {
     expect(vkarenaOutcome({ ...base, deletes: 'few', activedefrag: true })).toMatchObject({ used: 3840, fragBytes: 256, fragPct: 6.7, started: false, cpu: 0, rss: 4096 })
     // the oldest half frees whole slabs: nothing to defrag
     expect(vkarenaOutcome({ ...base, deletes: 'oldest', activedefrag: true })).toMatchObject({ rss: 2048, fragBytes: 0, started: false, reason: 'no fragmentation' })
+  })
+  it('copies page tables at fork and pages on write, doubles memory with huge pages and copies nothing forkless (Valkey 9.2.2 latency, admin and forkless docs)', () => {
+    const base = { gb: 8, rate: 10000, pages: 'small' } as const
+    // 8 GB: 16 MB of page tables, 80 ms here; 320000 writes in a 32 s save copy 14% of the 4 kB pages
+    expect(vkforkOutcome(base)).toMatchObject({ pageTableText: '16 MB', stallMs: 80, saveS: 32, writes: 320000, copiedPct: 14, cowMb: 1159, peakMb: 9367, leftMb: 5993, overcommit0: 'fails: needs 8192 MB free' })
+    // more writes land on pages already copied: 78%, not ten times 14%
+    expect(vkforkOutcome({ ...base, rate: 100000 })).toMatchObject({ copiedPct: 78, cowMb: 6411, leftMb: 741, stallMs: 80 })
+    expect(vkforkOutcome({ ...base, rate: 50000 })).toMatchObject({ copiedPct: 53, cowMb: 4372 })
+    // huge pages: 512 times smaller page tables, but every 2 MB page is copied and the host runs out
+    expect(vkforkOutcome({ ...base, pages: 'huge' })).toMatchObject({ pageTableText: '32 kB', stallMs: 0.2, copiedPct: 100, cowMb: 8192, peakMb: 16384, leftMb: -1024, swapping: true })
+    // Valkey 9.2 forkless save: no fork, no copies, 4 bytes per key
+    expect(vkforkOutcome({ ...base, pages: 'forkless' })).toMatchObject({ stallMs: 0, cowMb: 0, metadataMb: 32, peakMb: 8224, method: 'forkless', overcommit0: 'no fork needed' })
+    // the stall grows with the dataset, not the writes
+    expect(vkforkOutcome({ ...base, gb: 12 })).toMatchObject({ pageTableText: '24 MB', stallMs: 120, saveS: 48, cowMb: 1739 })
+    expect(vkforkOutcome({ ...base, gb: 6 })).toMatchObject({ stallMs: 60, overcommit0: 'allowed' })
+    expect(vkforkOutcome({ ...base, rate: 0 })).toMatchObject({ cowMb: 0, stallMs: 80 })
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!
