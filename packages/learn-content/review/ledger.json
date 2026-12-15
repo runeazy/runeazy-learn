@@ -51213,24 +51213,209 @@
       "title": "Eviction by sampling",
       "folder": "309-redis-inside-eviction-by-sampling",
       "catalogue": "Tools / Valkey inside",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific, source pinned to Valkey 8.0.0",
-        "template wording in content.md"
-      ],
+      "flags": [],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "claims": [
+        {
+          "route": "/learn/topic/redis-inside-eviction-by-sampling/ideas/list",
+          "location": "old content.md > Overview",
+          "claim": "(old lesson) Sampling can choose a victim without inspecting every key but can miss the globally oldest resident",
+          "source": {
+            "title": "Key eviction (Valkey docs)",
+            "url": "https://valkey.io/topics/lru-cache/",
+            "section": "Approximated LRU algorithm"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 source (src/evict.c, src/lrulfu.c, src/config.c, src/hashtable.c, src/object.c, src/valkey-cli.c), valkey.conf and the Valkey docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-eviction-by-sampling/ideas/list",
+          "location": "old content.md > Candidate selection, Worked example; old experiments",
+          "claim": "(old lesson) Candidates are taken in a fixed reproducible order d, c, b, a and the oldest of the first N is evicted",
+          "source": {
+            "title": "src/evict.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/evict.c",
+            "section": "evictionPoolPopulate; performEvictions"
+          },
+          "sourceDate": "tag 9.2.2 as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/evict.c, src/lrulfu.c, src/config.c, src/hashtable.c, src/object.c, src/valkey-cli.c), valkey.conf and the Valkey docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Not how Valkey samples: it takes maxmemory-samples entries from a random cursor in the hash table and keeps a pool of 16 between evictions; replaced by a model of that",
+          "verdict": "corrected",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-eviction-by-sampling/ideas/list",
+          "location": "old content.md > Version scope; old realworld",
+          "claim": "(old lesson) Source pinned to Valkey 8.0.0; real system a made-up 'Bounded teaching example'",
+          "source": {
+            "title": "GitHub tags of valkey-io/valkey",
+            "url": "https://github.com/valkey-io/valkey/tags",
+            "section": "9.2.2 is the newest stable tag"
+          },
+          "sourceDate": "tag 9.2.2 as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/evict.c, src/lrulfu.c, src/config.c, src/hashtable.c, src/object.c, src/valkey-cli.c), valkey.conf and the Valkey docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Re-cited at 9.2.2, where the LRU/LFU logic moved to src/lrulfu.c; real system replaced by antirez's account of Redis's eviction",
+          "verdict": "corrected",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-eviction-by-sampling/ideas/list",
+          "location": "content.md > Sampling instead of sorting; explain; inside pool",
+          "claim": "One 24-bit field per key; over maxmemory Valkey samples maxmemory-samples keys (default 5, range 1 to 64) from a random cursor in one hash table and scores them; higher score is the better victim",
+          "source": {
+            "title": "src/evict.c, src/hashtable.c, src/config.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/evict.c",
+            "section": "evictionPoolPopulate; hashtableSampleEntries; createIntConfig maxmemory-samples"
+          },
+          "sourceDate": "tag 9.2.2 as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/evict.c, src/lrulfu.c, src/config.c, src/hashtable.c, src/object.c, src/valkey-cli.c), valkey.conf and the Valkey docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The model samples uniformly without repeats from all resident keys",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-eviction-by-sampling/ideas/list",
+          "location": "content.md > The pool remembers good candidates; experiment 0 and 1; walkthrough baseline",
+          "claim": "EVPOOL_SIZE 16, entries sorted ascending by score, a key enters if there is room or it beats the worst; the best existing entry is evicted, missing keys are ghosts; random policies skip the pool",
+          "source": {
+            "title": "src/evict.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/evict.c",
+            "section": "EVPOOL_SIZE; evictionPoolPopulate; performEvictions"
+          },
+          "sourceDate": "tag 9.2.2 as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/evict.c, src/lrulfu.c, src/config.c, src/hashtable.c, src/object.c, src/valkey-cli.c), valkey.conf and the Valkey docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-eviction-by-sampling/ideas/list",
+          "location": "content.md > More samples cost more CPU; experiment 2; walkthrough comparison",
+          "claim": "5 good enough, 10 approximates true LRU very closely but costs more CPU, 3 faster but not very accurate, maximum 64; maxmemory-eviction-tenacity 10 bounds eviction time",
+          "source": {
+            "title": "valkey.conf (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/valkey.conf",
+            "section": "MEMORY MANAGEMENT"
+          },
+          "sourceDate": "tag 9.2.2 as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/evict.c, src/lrulfu.c, src/config.c, src/hashtable.c, src/object.c, src/valkey-cli.c), valkey.conf and the Valkey docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-eviction-by-sampling/ideas/list",
+          "location": "content.md > The LRU clock counts seconds; explain timeline",
+          "claim": "LRU: 24-bit last access in seconds (LRU_CLOCK_RESOLUTION 1000 ms), wraps after 194 days; OBJECT IDLETIME errors under an LFU policy",
+          "source": {
+            "title": "src/lrulfu.c and src/object.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/lrulfu.c",
+            "section": "LRU; objectCommand idletime"
+          },
+          "sourceDate": "tag 9.2.2 as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/evict.c, src/lrulfu.c, src/config.c, src/hashtable.c, src/object.c, src/valkey-cli.c), valkey.conf and the Valkey docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-eviction-by-sampling/ideas/list",
+          "location": "content.md > The LFU counter grows logarithmically; inside lfu",
+          "claim": "LFU: 16 bits of minutes and an 8-bit counter; LFU_INIT_VAL 5; increment probability 1/((counter-5)*lfu-log-factor+1); default factor 10 gives 10 at 100 hits, 18 at 1000, 142 at 100K, 255 at 1M",
+          "source": {
+            "title": "src/lrulfu.c and valkey.conf (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/lrulfu.c",
+            "section": "LFULogIncr; LFU section of valkey.conf"
+          },
+          "sourceDate": "tag 9.2.2 as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/evict.c, src/lrulfu.c, src/config.c, src/hashtable.c, src/object.c, src/valkey-cli.c), valkey.conf and the Valkey docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-eviction-by-sampling/ideas/list",
+          "location": "content.md > Decay decides who looks new; experiment 3; walkthrough changed-setting",
+          "claim": "LFUDecay subtracts one per lfu-decay-time minutes elapsed (default 1, 0 never decays), applied when the key is read or sampled; the score is 255 minus the counter",
+          "source": {
+            "title": "src/lrulfu.c and src/object.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/lrulfu.c",
+            "section": "LFUDecay; lrulfu_getIdleness; objectGetIdleness"
+          },
+          "sourceDate": "tag 9.2.2 as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/evict.c, src/lrulfu.c, src/config.c, src/hashtable.c, src/object.c, src/valkey-cli.c), valkey.conf and the Valkey docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-eviction-by-sampling/ideas/list",
+          "location": "realworld.json",
+          "claim": "Redis sampled 3 keys, later 5; Redis 3.0 added a pool of 16; 10 samples almost as accurate as true LRU; LFU in 24 bits with counter starting at 5, OBJECT FREQ, 255 at about 1M hits",
+          "source": {
+            "title": "Random notes on improving the Redis LRU algorithm (antirez)",
+            "url": "https://antirez.com/news/109",
+            "section": "whole post"
+          },
+          "sourceDate": "2016 (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 source (src/evict.c, src/lrulfu.c, src/config.c, src/hashtable.c, src/object.c, src/valkey-cli.c), valkey.conf and the Valkey docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The post describes halving high counters on decay; Valkey 9.2.2 subtracts one per period, and the lesson teaches the 9.2.2 code",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-eviction-by-sampling/ideas/list",
+          "location": "inside ops; walkthrough comparison",
+          "claim": "valkey-cli --lru-test <keys> runs an 80-20 cache workload of pipelined SET and GET and prints hits and misses each second; INFO stats has evicted_keys, keyspace_hits, keyspace_misses, total_eviction_exceeded_time",
+          "source": {
+            "title": "src/valkey-cli.c (Valkey 9.2.2) and INFO (Valkey docs)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/valkey-cli.c",
+            "section": "LRUTestMode; INFO stats"
+          },
+          "sourceDate": "tag 9.2.2 as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 source (src/evict.c, src/lrulfu.c, src/config.c, src/hashtable.c, src/object.c, src/valkey-cli.c), valkey.conf and the Valkey docs, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        }
+      ],
+      "changes": [
+        "Simulation: the shared fixed-order toy replaced by vkiSampling.ts (maxmemory-policy, maxmemory-samples, lfu-decay-time) running the Valkey docs' test: 1000 keys, a 500-key burst, the real pool insertion rules of evict.c and the LFU decay of lrulfu.c; readouts Evicted as true LRU would, Hit rate after the burst, New keys evicted, Recent keys evicted, Keys sampled per eviction, Sampling work vs default, Lowest LFU counter, Keys tied at the lowest",
+        "Ideas, examples, inside views (pool, LFU counter, valkey-cli), explainers, quiz, hook, four Try it steps and walkthroughs rewritten from the Valkey 9.2.2 source, valkey.conf and the Valkey docs",
+        "Real system: the made-up teaching model replaced by Redis's own eviction history, from antirez's 2016 post",
+        "Template sections (Model limits, Version scope, Inspect the operation) removed; source re-pinned from 8.0.0 to 9.2.2"
+      ],
+      "limitations": [
+        "Samples are drawn uniformly without repeats from all resident keys; Valkey scans contiguous buckets from a random cursor in one hash table, so its samples can be correlated",
+        "One standalone database, keys of equal size, one eviction per new key; the random generator is seeded so every run is the same",
+        "Each old key was written once and read once, so its LFU counter is 6, and the minute clock is the second divided by 60; real counters depend on traffic and on when keys are sampled",
+        "CPU is shown only as keys looked at per eviction; eviction time limits (maxmemory-eviction-tenacity), lazy freeing and latency are described, not modelled"
+      ],
+      "note": "Rebuilt 2026-12-15 against Valkey 9.2.2: the fixed-order toy replaced by vkiSampling.ts. In the docs' test (1000 keys, 500 new) allkeys-lru with the default 5 samples evicts what true LRU would on 86% of evictions (93% hits afterwards); 1 sample equals allkeys-random (39%, 113 new keys evicted); 10 samples 94% for twice the work; allkeys-lfu matches 75% at lfu-decay-time 1 because 659 keys tie at counter 0, and with decay 0 the burst evicts 295 of its own new keys (counter 5 below 6). Real system is Redis's eviction history from antirez's 2016 post."
     },
     "redis-inside-jemalloc-and-fragmentation": {
       "title": "jemalloc and fragmentation",

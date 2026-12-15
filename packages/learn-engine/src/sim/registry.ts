@@ -185,6 +185,7 @@ import { vknoisyCycle, vknoisyStats, vknoisyConfig } from './scenarios/vkcNoisy'
 import { vkfailCycle, vkfailStats, vkfailConfig } from './scenarios/vkcFailover'
 import { vksettingsCycle, vksettingsStats, vksettingsConfig } from './scenarios/vkcSettings'
 import { vkreshardCycle, vkreshardStats, vkreshardConfig } from './scenarios/vkcReshard'
+import { vksampCycle, vksampStats, vksampConfig } from './scenarios/vkiSampling'
 import { vksdsCycle, vksdsStats, vksdsConfig } from './scenarios/vkiSds'
 import { vkqlistCycle, vkqlistStats, vkqlistConfig } from './scenarios/vkiQuicklist'
 import { vkexpCycle, vkexpStats, vkexpConfig } from './scenarios/vkiExpiry'
@@ -271,6 +272,7 @@ const SCENARIOS: Record<string, Scenario<any>> = {
   'redis-cloud-memory-limits-that-hold': cycledScenario({ cycle: vkmemoryCycle, stats: vkmemoryStats, config: vkmemoryConfig }),
   'redis-cloud-backups-and-restore': cycledScenario({ cycle: vkbackupCycle, stats: vkbackupStats, config: vkbackupConfig }),
   'redis-cloud-labs-on-demand': cycledScenario({ cycle: vklabCycle, stats: vklabStats, config: vklabConfig }),
+  'redis-inside-eviction-by-sampling': cycledScenario({ cycle: vksampCycle, stats: vksampStats, config: vksampConfig }),
   'redis-inside-sds-strings': cycledScenario({ cycle: vksdsCycle, stats: vksdsStats, config: vksdsConfig }),
   'redis-inside-quicklist': cycledScenario({ cycle: vkqlistCycle, stats: vkqlistStats, config: vkqlistConfig }),
   'redis-inside-expiry-lazy-and-active': cycledScenario({ cycle: vkexpCycle, stats: vkexpStats, config: vkexpConfig }),

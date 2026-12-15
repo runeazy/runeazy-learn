@@ -392,6 +392,7 @@
     "./sim/scenarios/vkiQuicklist": "./src/sim/scenarios/vkiQuicklist.ts",
     "./sim/scenarios/vkiRehash": "./src/sim/scenarios/vkiRehash.ts",
     "./sim/scenarios/vkiResp": "./src/sim/scenarios/vkiResp.ts",
+    "./sim/scenarios/vkiSampling": "./src/sim/scenarios/vkiSampling.ts",
     "./sim/scenarios/vkiSds": "./src/sim/scenarios/vkiSds.ts",
     "./sim/scenarios/vkiSkiplist": "./src/sim/scenarios/vkiSkiplist.ts",
     "./sim/scenarios/vkuAcl": "./src/sim/scenarios/vkuAcl.ts",

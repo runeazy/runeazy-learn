@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vksampOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiSampling'
 import { vksdsOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiSds'
 import { vkqlistOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiQuicklist'
 import { vkexpOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiExpiry'
@@ -544,6 +545,23 @@ describe('Redis and Valkey learning examples', () => {
     // past 1 MB growth adds 1 MB: a 3.5 MiB class, not the 5 MiB doubling would give
     expect(vksdsOutcome({ len: 2097152, write: 'append', ttl: true })).toMatchObject({ grows: 9, sdsAlloc: 3670016, free: 1572854 })
     expect(vksdsOutcome({ len: 2097152, write: 'set', ttl: true }).sdsAlloc).toBe(2621440)
+  })
+  it('evicts by sampling maxmemory-samples keys into a pool of 16, and lfu-decay-time 0 lets a burst evict its own new keys (Valkey 9.2.2 evict.c, lrulfu.c)', () => {
+    const base = { policy: 'allkeys-lru', samples: 5, decay: 1 } as const
+    // 1000 keys, key j read at second j; 500 new keys force 500 evictions; true LRU evicts keys 1 to 500
+    expect(vksampOutcome(base)).toMatchObject({ trueLru: 428, match: 86, recent: 72, fresh: 0, hitRate: 93, perEviction: 5, cost: 1, pool: 16 })
+    // one sample: the pool evicts each key as it enters, the same victims as allkeys-random
+    expect(vksampOutcome({ ...base, samples: 1 })).toMatchObject({ match: 39, fresh: 113, hitRate: 70 })
+    expect(vksampOutcome({ ...base, policy: 'allkeys-random' })).toMatchObject({ match: 39, fresh: 113, pool: 0, perEviction: 0 })
+    // more samples get closer to true LRU for more work per eviction
+    expect(vksampOutcome({ ...base, samples: 3 })).toMatchObject({ match: 76, hitRate: 88 })
+    expect(vksampOutcome({ ...base, samples: 10 })).toMatchObject({ match: 94, hitRate: 97, cost: 2 })
+    expect(vksampOutcome({ ...base, samples: 64 })).toMatchObject({ match: 99, cost: 12.8 })
+    // LFU: old keys read once sit at 6 and decay one per minute; new keys start at 5
+    expect(vksampOutcome({ ...base, policy: 'allkeys-lfu' })).toMatchObject({ match: 75, fresh: 0, lowestCounter: 0, tiedAtLowest: 659 })
+    expect(vksampOutcome({ ...base, policy: 'allkeys-lfu', decay: 0 })).toMatchObject({ fresh: 295, hitRate: 59, lowestCounter: 5, tiedAtLowest: 500 })
+    expect(vksampOutcome({ ...base, policy: 'allkeys-lfu', decay: 0, samples: 64 }).fresh).toBe(479)
+    expect(vksampOutcome({ ...base, policy: 'allkeys-lfu', decay: 2 })).toMatchObject({ match: 86, tiedAtLowest: 299 })
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!

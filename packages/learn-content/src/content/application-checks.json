@@ -6613,11 +6613,30 @@
     "hint": "What share of expired keys does the cycle accept at effort 5, and of how many keys?"
   },
   "redis-inside-eviction-by-sampling": {
-    "prompt": "A cache samples keys A and B. Their idle times are 8 s and 30 s. An unsampled key C has been idle for 90 s. If the policy evicts the longest-idle sampled candidate, which key goes?",
-    "format": "Enter A, B or C.",
-    "answer": "B",
-    "explain": "B has the longest idle time among the two sampled keys. The globally oldest key C was outside this sample.",
-    "hint": "Draw a boundary around the sampled candidates. Compare idle times only inside that boundary."
+    "prompt": "Predict the reading for “Evicted as true LRU would” at these settings.",
+    "inputs": [
+      [
+        "maxmemory-policy",
+        "allkeys-lru"
+      ],
+      [
+        "maxmemory-samples",
+        "3"
+      ],
+      [
+        "lfu-decay-time",
+        "1 min"
+      ]
+    ],
+    "format": "Enter a percentage, without the % sign.",
+    "answer": "76",
+    "explain": "Each eviction scores only 3 random keys, so the pool of 16 sees fewer old keys and recent keys are evicted more often: 378 of the 500 evicted keys are from the oldest half that true LRU would evict, 76%, against 86% at the default 5 samples.",
+    "setup": {
+      "policy": "allkeys-lru",
+      "samples": 3,
+      "decay": 1
+    },
+    "hint": "Fewer samples per eviction: does the pool find old keys more or less often than at 5?"
   },
   "redis-inside-jemalloc-and-fragmentation": {
     "prompt": "Predict the reading for “Resident arena bytes” at these settings.",
