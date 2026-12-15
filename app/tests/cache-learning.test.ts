@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vkskipOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiSkiplist'
 import { vkpackOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiPacked'
 import { vkdictOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiRehash'
 import { vkcmdOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiCommands'
@@ -476,6 +477,21 @@ describe('Redis and Valkey learning examples', () => {
     // strings: a listpack up to set-max-listpack-entries 128, then a hashtable
     expect(vkpackOutcome({ ...base, kind: 'text' })).toMatchObject({ encoding: 'listpack', listpackRaw: 2607, bytes: 3072 })
     expect(vkpackOutcome({ ...base, kind: 'text', count: 150 })).toMatchObject({ encoding: 'hashtable', buckets: 32, bytes: 6848, conversions: 'listpack to hashtable' })
+  })
+  it('passes about 3 skiplist nodes per level at p = 1/4, jumps a deep LIMIT offset with spans since 8.0 and walks it at 7.2.4 (Valkey t_zset.c 9.1.5, fbtree 9.2.2)', () => {
+    const base = { command: 'zadd', members: 1000000, version: 'v91' } as const
+    // 1000000 members: about 10 levels, 3 nodes per level, the blog's 50.3 B of index per member
+    expect(vkskipOutcome(base)).toMatchObject({ encoding: 'skiplist', levels: 10, visited: 30, lookups: 1, perMember: 50.3, wholeMb: 50.3 })
+    expect(vkskipOutcome({ ...base, command: 'zscore' })).toMatchObject({ visited: 0, lookups: 1 })
+    // LIMIT 500000 10: span jump on 9.1.5, a level-0 walk on 7.2.4, a rank seek in the 9.2.2 B+ tree
+    expect(vkskipOutcome({ ...base, command: 'page' })).toMatchObject({ visited: 39, offsetBy: 'span jump', lookups: 0 })
+    expect(vkskipOutcome({ ...base, command: 'page', version: 'v72' })).toMatchObject({ visited: 500009, offsetBy: 'walk at level 0', perMember: null, v72Range: [56.3, 58.8] })
+    expect(vkskipOutcome({ ...base, command: 'page', version: 'v92' })).toMatchObject({ encoding: 'btree', height: 4, visited: 5, perMember: 32 })
+    // 50000000 members: 13 levels, 48 nodes for the page; the B+ tree has 5 levels and 1600 MB of index
+    expect(vkskipOutcome({ ...base, command: 'page', members: 50000000 })).toMatchObject({ levels: 13, visited: 48, wholeMb: 2515 })
+    expect(vkskipOutcome({ ...base, members: 50000000, version: 'v92' })).toMatchObject({ height: 5, visited: 5, wholeMb: 1600 })
+    // up to zset-max-listpack-entries 128 the set is one listpack, read entry by entry
+    expect(vkskipOutcome({ ...base, command: 'page', members: 100 })).toMatchObject({ encoding: 'listpack', visited: 59, lookups: 0 })
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!

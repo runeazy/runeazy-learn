@@ -50221,24 +50221,194 @@
       "title": "Skiplists for sorted sets",
       "folder": "306-redis-inside-skiplists-for-sorted-sets",
       "catalogue": "Tools / Valkey inside",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific, source pinned to Valkey 8.0.0",
-        "template wording in content.md"
-      ],
+      "flags": [],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "claims": [
+        {
+          "route": "/learn/topic/redis-inside-skiplists-for-sorted-sets/ideas/list",
+          "location": "content.md > One set and two structures",
+          "claim": "A large sorted set is a hashtable mapping members to skiplist nodes plus a skiplist ordered by score then member; since 9.1 the member is embedded in the node; ZSCORE uses only the hashtable",
+          "source": {
+            "title": "src/t_zset.c (Valkey 9.1.5)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.1.5/src/t_zset.c",
+            "section": "file header; zslCreateNode; zsetScore; zsetRank"
+          },
+          "sourceDate": "9.1.5 tag, read 2026-12-15",
+          "implementationVersion": "Valkey 9.1.5 source (src/t_zset.c, src/server.h, valkey.conf), 7.2.4 and 9.2.2 source and release notes, Valkey docs and blog, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-skiplists-for-sorted-sets/ideas/list",
+          "location": "content.md > One set and two structures",
+          "claim": "zset-max-listpack-entries 128 and zset-max-listpack-value 64 (also 7.2.4 and 9.2.2); a listpack set is searched entry by entry",
+          "source": {
+            "title": "valkey.conf (Valkey 9.1.5)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.1.5/valkey.conf",
+            "section": "ADVANCED CONFIG"
+          },
+          "sourceDate": "9.1.5 tag, read 2026-12-15",
+          "implementationVersion": "Valkey 9.1.5 source (src/t_zset.c, src/server.h, valkey.conf), 7.2.4 and 9.2.2 source and release notes, Valkey docs and blog, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The model counts average listpack entries compared",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-skiplists-for-sorted-sets/ideas/list",
+          "location": "content.md > Each level keeps a quarter of the nodes; experiment 0",
+          "claim": "zslRandomLevel gives one more level with probability 0.25 from the leading zeros of a 64-bit random number (since 9.0; 7.2.4 used random() against ZSKIPLIST_P 0.25), up to ZSKIPLIST_MAXLEVEL 32",
+          "source": {
+            "title": "src/t_zset.c and src/server.h (Valkey 9.1.5; 7.2.4)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.1.5/src/t_zset.c",
+            "section": "zslRandomLevel; ZSKIPLIST_MAXLEVEL"
+          },
+          "sourceDate": "9.1.5 tag, read 2026-12-15",
+          "implementationVersion": "Valkey 9.1.5 source (src/t_zset.c, src/server.h, valkey.conf), 7.2.4 and 9.2.2 source and release notes, Valkey docs and blog, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Height modelled as ceil(log4 N) and 3 nodes passed per level, the average for p = 1/4",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-skiplists-for-sorted-sets/ideas/list",
+          "location": "content.md > Spans count the members a link skips",
+          "claim": "Each level stores a forward pointer and a span; the level 0 span stores the node height; zslGetRank walks forward from the node along its highest levels and subtracts from the length; ZRANGE by index uses zslGetElementByRank (also in 7.2.4)",
+          "source": {
+            "title": "src/t_zset.c (Valkey 9.1.5)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.1.5/src/t_zset.c",
+            "section": "zslGetNodeSpanAtLevel; zslGetRank; zslGetElementByRankFromNode"
+          },
+          "sourceDate": "9.1.5 tag, read 2026-12-15",
+          "implementationVersion": "Valkey 9.1.5 source (src/t_zset.c, src/server.h, valkey.conf), 7.2.4 and 9.2.2 source and release notes, Valkey docs and blog, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-skiplists-for-sorted-sets/ideas/list",
+          "location": "content.md > A deep page jumps with spans; experiments 1 and 2; walkthrough changed-setting",
+          "claim": "7.2.4 genericZrangebyscoreCommand walked the LIMIT offset at level 0; from 8.0 zslNthInRange walks only offsets under ZSKIPLIST_MAX_SEARCH (10) and otherwise jumps with spans",
+          "source": {
+            "title": "00-RELEASENOTES (Valkey 8.0.0) and src/t_zset.c (7.2.4, 9.1.5)",
+            "url": "https://github.com/valkey-io/valkey/blob/8.0.0/00-RELEASENOTES",
+            "section": "Optimize ZRANGE offset location from linear search to skip list jump (Redis#12450)"
+          },
+          "sourceDate": "8.0.0 and 9.1.5 tags, read 2026-12-15",
+          "implementationVersion": "Valkey 9.1.5 source (src/t_zset.c, src/server.h, valkey.conf), 7.2.4 and 9.2.2 source and release notes, Valkey docs and blog, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The page is -inf +inf, offset half the set, count 10",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-skiplists-for-sorted-sets/ideas/list",
+          "location": "content.md > A deep page jumps with spans",
+          "claim": "The ZRANGE and ZRANGEBYSCORE pages warn that a large offset can add up to O(N) time complexity",
+          "source": {
+            "title": "ZRANGEBYSCORE (Valkey docs)",
+            "url": "https://valkey.io/commands/zrangebyscore/",
+            "section": "LIMIT"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.1.5 source (src/t_zset.c, src/server.h, valkey.conf), 7.2.4 and 9.2.2 source and release notes, Valkey docs and blog, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "True for listpack sets and for 7.2.4; since 8.0 skiplist and B+ tree sets find the offset in O(log N). The lesson says so.",
+          "verdict": "partly",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-skiplists-for-sorted-sets/ideas/list",
+          "location": "content.md > Every member pays for its own node; experiment 0",
+          "claim": "A skiplist node is an 8 B score, 8 B backward pointer and 16 B per level at 1.33 levels on average, about 37 B before the member; measured 50.3 B per member for 5 million 20-byte members",
+          "source": {
+            "title": "From Skiplists to B+ Trees (Valkey blog)",
+            "url": "https://valkey.io/blog/from-skiplist-to-b+tree/",
+            "section": "Memory overhead; Memory efficiency"
+          },
+          "sourceDate": "2026-11-16",
+          "implementationVersion": "Valkey 9.1.5 source (src/t_zset.c, src/server.h, valkey.conf), 7.2.4 and 9.2.2 source and release notes, Valkey docs and blog, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Whole-set memory is members x the measured per-member figure",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-skiplists-for-sorted-sets/ideas/list",
+          "location": "content.md > Every member pays for its own node",
+          "claim": "Embedding the member in the skiplist node in 9.1 saves 6 to 8.5 B per member for 10 to 40 byte members",
+          "source": {
+            "title": "Valkey 9.1 memory efficiency (Valkey blog)",
+            "url": "https://valkey.io/blog/9.1-memory-efficiency/",
+            "section": "Optimizing Sorted Sets to Reduce Overhead"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.1.5 source (src/t_zset.c, src/server.h, valkey.conf), 7.2.4 and 9.2.2 source and release notes, Valkey docs and blog, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "7.2.4's figure is 50.3 B plus that range",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-skiplists-for-sorted-sets/ideas/list",
+          "location": "content.md > Wide nodes replaced the skiplist; experiment 3; walkthrough comparison",
+          "claim": "Valkey 9.2 backs large sorted sets with fbtree, NODE_SIZE 61, 512-byte leaves and 2048-byte inner nodes with child_sizes; OBJECT ENCODING btree; 32.0 B (random) and 28.5 B (sequential) per member; ZADD update +105%, ZREM +76%, ZCOUNT +27%, ZRANK +19%, ZSCORE +2%",
+          "source": {
+            "title": "00-RELEASENOTES and src/fbtree_internal.h (Valkey 9.2.2); From Skiplists to B+ Trees",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/fbtree_internal.h",
+            "section": "#4359; NODE_SIZE; Benchmarks"
+          },
+          "sourceDate": "9.2.2 tag and blog 2026-11-16",
+          "implementationVersion": "Valkey 9.1.5 source (src/t_zset.c, src/server.h, valkey.conf), 7.2.4 and 9.2.2 source and release notes, Valkey docs and blog, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "B+ tree height modelled as ceil(log61 N) with full nodes",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-skiplists-for-sorted-sets/ideas/list",
+          "location": "realworld.json",
+          "claim": "Momento runs Raider.IO's leaderboards on Momento Cache with Valkey; 50 million member ZADD test: 4.83 GB on 8.0 vs 3.77 GB on 8.1.1, 1.06 GB at 10 million vs 0.77 GB, 94 s vs 87 s; 8.1 hashtable cuts 20 to 30 B per key",
+          "source": {
+            "title": "How Valkey 8.1 Handles 50 Million Sorted Set Inserts (Valkey blog)",
+            "url": "https://valkey.io/blog/50-million-zsets/",
+            "section": "About Momento and Raider.IO; Memory Usage; Throughput"
+          },
+          "sourceDate": "2025-10-02",
+          "implementationVersion": "Valkey 9.1.5 source (src/t_zset.c, src/server.h, valkey.conf), 7.2.4 and 9.2.2 source and release notes, Valkey docs and blog, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        }
+      ],
+      "changes": [
+        "Simulation: the shared fixed-tower skiplist toy replaced by vkiSkiplist.ts (command: ZSCORE, ZADD, ZRANK or a deep ZRANGEBYSCORE LIMIT page; members 100 to 50000000; Valkey 7.2.4, 9.1.5 or 9.2.2) with readouts Nodes visited, Index height, Encoding, Offset found by, Hashtable lookups, Index bytes per member, Index memory whole set",
+        "Ideas, examples, inside views, explainers, quiz, hook, Try it and walkthroughs rewritten from src/t_zset.c 9.1.5, 7.2.4 and the 9.2.2 fbtree, the 8.0 and 9.2 release notes and the Valkey blog",
+        "Old claims checked: the fixed power-of-two towers and 3/4/1 link counts were a made-up fixture, replaced by random levels at p = 1/4; 'some sorted-set encodings' made concrete (listpack, skiplist, btree); source moved from 8.0.0 to 9.1.5 with 9.2's B+ tree stated",
+        "Real system: the made-up teaching model replaced by Momento's Raider.IO leaderboards and its 50 million member benchmark, from Momento's post on the Valkey blog"
+      ],
+      "limitations": [
+        "Skiplist height is ceil(log4 N) and a search passes 3 nodes per level, the average for p = 1/4; real levels are random, and ZRANK from the node is counted like a search from the head",
+        "B+ tree height is ceil(log61 N) with full nodes; searching inside a node and SIMD feature checks are not counted",
+        "Per-member bytes are the Valkey blog's measured 50.3 B and 32.0 B (random inserts); 7.2.4 adds the 9.1 blog's 6 to 8.5 B; the hashtable and member strings are left out",
+        "The page is ZRANGEBYSCORE -inf +inf with LIMIT at half the set and count 10; listpack steps are average entries compared"
+      ],
+      "implementationVersion": "Valkey 9.1.5 source (src/t_zset.c, src/server.h, valkey.conf), 7.2.4 and 9.2.2 source and release notes, Valkey docs and blog, as read 2026-12-15",
+      "note": "Rebuilt 2026-12-15: the fixed-tower toy replaced by vkiSkiplist.ts: a Valkey 9.1.5 sorted set is a hashtable plus a skiplist with a 1 in 4 chance per extra level (10 levels, about 30 nodes for a ZADD into 1000000 members), spans give ranks, a LIMIT 500000 10 page jumps with spans since 8.0 (39 nodes) where 7.2.4 walked 500009, and Valkey 9.2.2's fbtree B+ tree needs 4 levels, 5 nodes and 32.0 B per member instead of 50.3 B. The ZRANGE/ZRANGEBYSCORE O(N) offset warning is recorded as partly true (listpack and 7.2.4 only). Real system is Momento's Raider.IO leaderboards and its 50 million member test."
     },
     "redis-inside-sds-strings": {
       "title": "SDS strings",

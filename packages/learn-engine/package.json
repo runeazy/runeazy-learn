@@ -390,6 +390,7 @@
     "./sim/scenarios/vkiPacked": "./src/sim/scenarios/vkiPacked.ts",
     "./sim/scenarios/vkiRehash": "./src/sim/scenarios/vkiRehash.ts",
     "./sim/scenarios/vkiResp": "./src/sim/scenarios/vkiResp.ts",
+    "./sim/scenarios/vkiSkiplist": "./src/sim/scenarios/vkiSkiplist.ts",
     "./sim/scenarios/vkuAcl": "./src/sim/scenarios/vkuAcl.ts",
     "./sim/scenarios/vkuBigKeys": "./src/sim/scenarios/vkuBigKeys.ts",
     "./sim/scenarios/vkuCluster": "./src/sim/scenarios/vkuCluster.ts",

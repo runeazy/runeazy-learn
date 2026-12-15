@@ -6529,19 +6529,30 @@
     }
   },
   "redis-inside-skiplists-for-sorted-sets": {
-    "prompt": "Predict the reading for “Traversed forward links” at these settings.",
+    "prompt": "Predict the reading for “Nodes visited” at these settings.",
     "inputs": [
       [
-        "Target member number",
-        "12"
+        "Command",
+        "ZRANGEBYSCORE, page in the middle"
+      ],
+      [
+        "Members",
+        "50000000"
+      ],
+      [
+        "Valkey version",
+        "Valkey 9.1.5 skiplist"
       ]
     ],
-    "format": "Enter the numerical reading.",
-    "answer": "2",
-    "explain": "The default setup reads 3. With the change to Target member number, the modeled reading is 2. The example builds sixteen ordered members with deterministic tower heights based on powers of two, then follows forward links from high levels to low levels.",
+    "format": "Enter the number of nodes.",
+    "answer": "48",
+    "explain": "50000000 members need about 13 skiplist levels at one node in four per level. The offset of 25000000 is 10 or more, so zslNthInRange jumps to the rank with spans, about 3 nodes per level, 39, then follows level 0 for the other 9 members of the page: 48.",
     "setup": {
-      "target": 12
-    }
+      "command": "page",
+      "members": "50000000",
+      "version": "v91"
+    },
+    "hint": "How many levels do 50000000 members need, and does the offset get walked or jumped?"
   },
   "redis-inside-sds-strings": {
     "prompt": "Predict the reading for “Buffer growth operations” at these settings.",
