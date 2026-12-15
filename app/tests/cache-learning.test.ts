@@ -10,6 +10,8 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vkstreamOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuStreams'
+import { vkzsetOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuSorted'
 
 const topic = (family: string) => Object.entries(CACHE_LEARNING_TOPICS).find(([, value]) => value === family)![0] as CacheLearningTopic
 
@@ -81,6 +83,39 @@ describe('Redis and Valkey learning examples', () => {
     expect(cacheLearningReading(topic('sentinel'), { votes: 2, eligible: true })).toMatchObject({ value: 0, detail: 'Down quorum; no majority' })
     expect(cacheLearningReading(topic('sentinel'), { votes: 3, eligible: true }).value).toBe(1)
     expect(cacheLearningReading(topic('sentinel'), { votes: 5, eligible: false }).value).toBe(0)
+  })
+  it('locks out a user whose blocked attempts are recorded, caps the window with a script, and turns a listpack into a btree past 128 members (rolling-rate-limiter, Valkey 9.2.2 t_zset.c)', () => {
+    const base = { rate: 60, record: true, read: 'zrange' } as const
+    // 60 a minute against 100 in 60 s: all allowed, a 60-member listpack, the whole window read back each time
+    expect(vkzsetOutcome(base)).toMatchObject({ kept: 60, allowed: 60, blocked: 0, encoding: 'listpack', reply: 60, sent: 3600, lockedOut: false })
+    // 300 a minute in one MULTI: every attempt is added, so the window never drops to 100 and nothing gets through
+    expect(vkzsetOutcome({ ...base, rate: 300 })).toMatchObject({ kept: 300, allowed: 0, blocked: 300, encoding: 'btree', reply: 300, sent: 90000, over: 200, lockedOut: true })
+    // the script adds only allowed attempts: the window stays at the limit and 100 a minute get through
+    expect(vkzsetOutcome({ ...base, rate: 300, record: false })).toMatchObject({ kept: 100, allowed: 100, blocked: 200, encoding: 'listpack', reply: 100, sent: 30000, runsAs: 'EVAL, 1 script' })
+    // ZCARD returns one integer per check
+    expect(vkzsetOutcome({ rate: 300, record: false, read: 'zcard' })).toMatchObject({ kept: 100, reply: 1, sent: 300 })
+    // exactly at the limit is still allowed; 120 locks out but 120 members is still a listpack; 150 passes 128
+    expect(vkzsetOutcome({ ...base, rate: 90 })).toMatchObject({ allowed: 90, blocked: 0 })
+    expect(vkzsetOutcome({ ...base, rate: 120 })).toMatchObject({ allowed: 0, kept: 120, encoding: 'listpack' })
+    expect(vkzsetOutcome({ ...base, rate: 150, read: 'zcard' })).toMatchObject({ kept: 150, encoding: 'btree', reply: 1 })
+    expect(vkzsetOutcome({ ...base, rate: 600, record: false })).toMatchObject({ kept: 100, allowed: 100, blocked: 500, encoding: 'listpack' })
+  })
+  it('redelivers a crashed consumer\'s entries after min-idle-time, loses them to MAXLEN ~ trimming first and claims from a slow consumer too soon (Valkey XAUTOCLAIM, Dapr issue 4599)', () => {
+    const base = { fault: 'crash', idle: 60, maxlen: 10000 } as const
+    // 100 XADDs a second: MAXLEN ~ 10000 keeps c2's batch 100 s, so c1 claims all 10 at 60 s
+    expect(vkstreamOutcome(base)).toMatchObject({ window: 100, redelivered: 10, waited: 60, deliveryCount: 2, lost: 0, deletedIds: 0, c2Ack: null })
+    // MAXLEN ~ 5000 keeps it 50 s: trimmed while pending, XAUTOCLAIM returns 10 deleted IDs
+    expect(vkstreamOutcome({ ...base, maxlen: 5000 })).toMatchObject({ window: 50, redelivered: 0, lost: 10, deletedIds: 10, waited: null, deliveryCount: 1 })
+    // claiming at 30 s comes first; a claim exactly at the trim still finds the entries
+    expect(vkstreamOutcome({ ...base, maxlen: 5000, idle: 30 })).toMatchObject({ redelivered: 10, lost: 0, waited: 30 })
+    expect(vkstreamOutcome({ ...base, maxlen: 5000, idle: 50 })).toMatchObject({ redelivered: 10, lost: 0 })
+    // a live consumer needing 45 s is claimed from at 30 s: processed twice, its XACK replies 0
+    expect(vkstreamOutcome({ ...base, maxlen: 5000, idle: 30, fault: 'slow' })).toMatchObject({ twice: 10, c2Ack: 0, lost: 0 })
+    expect(vkstreamOutcome({ ...base, maxlen: 5000, idle: 60, fault: 'slow' })).toMatchObject({ twice: 0, c2Ack: 10, redelivered: 0, deletedIds: 0 })
+    // XCLAIM to itself with JUSTID every min-idle-time / 2 keeps the entries from being claimed
+    expect(vkstreamOutcome({ ...base, maxlen: 5000, idle: 30, fault: 'keepalive' })).toMatchObject({ twice: 0, c2Ack: 10, redelivered: 0, keepalives: 2 })
+    // trimmed while c2 still works: the next keep-alive drops the IDs from the PEL, so c2's XACK replies 0
+    expect(vkstreamOutcome({ ...base, maxlen: 1000, fault: 'keepalive' })).toMatchObject({ keepaliveDropped: true, c2Ack: 0, lost: 0 })
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!

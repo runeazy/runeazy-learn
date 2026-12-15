@@ -185,6 +185,8 @@ import { vknoisyCycle, vknoisyStats, vknoisyConfig } from './scenarios/vkcNoisy'
 import { vkfailCycle, vkfailStats, vkfailConfig } from './scenarios/vkcFailover'
 import { vksettingsCycle, vksettingsStats, vksettingsConfig } from './scenarios/vkcSettings'
 import { vkreshardCycle, vkreshardStats, vkreshardConfig } from './scenarios/vkcReshard'
+import { vkstreamCycle, vkstreamStats, vkstreamConfig } from './scenarios/vkuStreams'
+import { vkzsetCycle, vkzsetStats, vkzsetConfig } from './scenarios/vkuSorted'
 import { cbregionCycle, cbregionStats, cbregionConfig } from './scenarios/cbdRegions'
 import { cbbuyCycle, cbbuyStats, cbbuyConfig } from './scenarios/cbdBuy'
 import { cbcoloCycle, cbcoloStats, cbcoloConfig } from './scenarios/cbdColo'
@@ -244,6 +246,8 @@ const SCENARIOS: Record<string, Scenario<any>> = {
   'redis-cloud-memory-limits-that-hold': cycledScenario({ cycle: vkmemoryCycle, stats: vkmemoryStats, config: vkmemoryConfig }),
   'redis-cloud-backups-and-restore': cycledScenario({ cycle: vkbackupCycle, stats: vkbackupStats, config: vkbackupConfig }),
   'redis-cloud-labs-on-demand': cycledScenario({ cycle: vklabCycle, stats: vklabStats, config: vklabConfig }),
+  'redis-use-streams': cycledScenario({ cycle: vkstreamCycle, stats: vkstreamStats, config: vkstreamConfig }),
+  'redis-use-sorted-sets': cycledScenario({ cycle: vkzsetCycle, stats: vkzsetStats, config: vkzsetConfig }),
   ...Object.fromEntries((Object.keys(CLOUD_BUILD_TOPICS) as (keyof typeof CLOUD_BUILD_TOPICS)[]).map((id) => [id, cloudBuildingScenario(id)])),
   // Rebuilt from their sources: these two override the shared cloud-building model.
   'cloud-build-erasure-coding': cycledScenario({ cycle: ecCycle, stats: ecStats, config: ecConfig }),

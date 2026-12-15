@@ -44789,47 +44789,431 @@
       "title": "Sorted sets",
       "folder": "284-redis-use-sorted-sets",
       "catalogue": "Tools / Valkey use",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific",
-        "template wording in content.md"
-      ],
+      "flags": [],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "claims": [
+        {
+          "route": "/learn/topic/redis-use-sorted-sets/ideas/list",
+          "location": "old content.md > Score and member ordering; Worked example (moved out: leaderboard ranks are lesson 350's)",
+          "claim": "Ordering is by score, then lexicographically by member when scores tie; REV reverses ties too; ZRANK is zero-based; ZADD of an existing member updates its score instead of adding a copy; the Amy, Ben, Cam arithmetic",
+          "source": {
+            "title": "Sorted Sets (Valkey docs); ZRANGE",
+            "url": "https://valkey.io/topics/sorted-sets/",
+            "section": "Sorted Sets; Updating the score: leaderboards; ZRANGE Common behavior and options"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (valkey.conf, src/t_zset.c, 00-RELEASENOTES), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Audit of the old lesson: these claims were correct; they were removed because lesson 350 teaches leaderboard ranks and ties",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-sorted-sets/ideas/list",
+          "location": "old content.md > Model boundaries; old realworld.json",
+          "claim": "The stage runs a bounded teaching example; the real system was 'Valkey, Bounded teaching example' with no named system",
+          "source": {
+            "title": "Sorted Sets (Valkey docs)",
+            "url": "https://valkey.io/topics/sorted-sets/",
+            "section": "whole page"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (valkey.conf, src/t_zset.c, 00-RELEASENOTES), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Template text with no source behind it; replaced by a model of a documented use (sliding window rate limiter) and a named real system (ClassDojo)",
+          "verdict": "corrected",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-sorted-sets/ideas/list",
+          "location": "content.md > One member per request; Trim the old then count; experiment 1; walkthrough baseline",
+          "claim": "Rate limiters, a sliding-window rate limiter, are a listed sorted-set use; ZADD O(log(N)) per item; ZREMRANGEBYSCORE O(log(N)+M) with M removed, min and max inclusive, replies with the number removed; ZCARD O(1); EXPIRE deletes the key after the timeout",
+          "source": {
+            "title": "Sorted Sets; ZADD; ZREMRANGEBYSCORE; ZCARD; EXPIRE (Valkey docs)",
+            "url": "https://valkey.io/commands/zremrangebyscore/",
+            "section": "Complexity; Reply; Sorted Sets use cases"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (valkey.conf, src/t_zset.c, 00-RELEASENOTES), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-sorted-sets/ideas/list",
+          "location": "content.md > A full ZRANGE returns every member; experiment 4; quiz 2",
+          "claim": "ZRANGE O(log(N)+M) with M returned, -1 is the last element; the docs advise caution with ZRANGE on large replies (tens of thousands or more)",
+          "source": {
+            "title": "ZRANGE; Sorted Sets Performance (Valkey docs)",
+            "url": "https://valkey.io/commands/zrange/",
+            "section": "Complexity; Index ranges; Performance"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (valkey.conf, src/t_zset.c, 00-RELEASENOTES), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-sorted-sets/ideas/list",
+          "location": "content.md > Blocked requests still count; A script adds only allowed requests; inside script",
+          "claim": "The commands of a MULTI are serialized and executed sequentially as a single isolated operation; Valkey guarantees a script's atomic execution and blocks all server activities while it runs; scripts use KEYS, ARGV and server.call()",
+          "source": {
+            "title": "Transactions; Introduction to Eval Scripts (Valkey docs)",
+            "url": "https://valkey.io/topics/eval-intro/",
+            "section": "Script execution; Transactions Usage"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (valkey.conf, src/t_zset.c, 00-RELEASENOTES), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-sorted-sets/ideas/list",
+          "location": "content.md > Past 128 members the encoding changes; experiment 2; inside encoding; quiz 3",
+          "claim": "zset-max-listpack-entries 128 and zset-max-listpack-value 64 defaults; zsetAdd converts to OBJ_ENCODING_BTREE when length + 1 > entries or the member is longer than value; zremrangeGenericCommand deletes from the ordered index without converting back and deletes an emptied key; Valkey 9.2 backs large sorted sets with a B+ tree, OBJECT ENCODING btree, skiplist in 9.1 and earlier",
+          "source": {
+            "title": "valkey.conf, src/t_zset.c and 00-RELEASENOTES (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/t_zset.c",
+            "section": "zsetAdd; zremrangeGenericCommand; valkey.conf ADVANCED CONFIG; release notes 'Large sorted sets are now backed by a B+ tree'"
+          },
+          "sourceDate": "9.2.2 tag, released 2026-12-09",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (valkey.conf, src/t_zset.c, 00-RELEASENOTES), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-sorted-sets/ideas/list",
+          "location": "content.md > Past 128 members the encoding changes",
+          "claim": "Small aggregate types use up to 10 times less memory, 5 times on average; OBJECT ENCODING lists btree, skiplist (the old name) and listpack for sorted sets",
+          "source": {
+            "title": "Memory optimization; OBJECT ENCODING (Valkey docs)",
+            "url": "https://valkey.io/topics/memory-optimization/",
+            "section": "Special encoding of small aggregate data types"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (valkey.conf, src/t_zset.c, 00-RELEASENOTES), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-sorted-sets/ideas/list",
+          "location": "realworld.json; content.md > Blocked requests still count; walkthroughs",
+          "claim": "ClassDojo's push notification limiter: distributed, rolling window, minimum gap; token bucket race with two round trips; one sorted set per user scored by microsecond times; ZREMRANGEBYSCORE, ZRANGE 0 -1, ZADD and a TTL in one MULTI; blocked actions still count; examples 10 per minute or 2 per 3 seconds and interval 60000 with maxInInterval 100",
+          "source": {
+            "title": "Better Rate Limiting With Redis Sorted Sets (ClassDojo Engineering)",
+            "url": "https://engineering.classdojo.com/blog/2015/02/06/rolling-rate-limiter/",
+            "section": "whole post"
+          },
+          "sourceDate": "6 February 2015",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (valkey.conf, src/t_zset.c, 00-RELEASENOTES), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-sorted-sets/ideas/list",
+          "location": "realworld.json; inside session",
+          "claim": "rolling-rate-limiter today: multi() of zRemRangeByScore(key, 0, now - interval), zAdd(key, now, uuid()), zRangeWithScores(key, 0, -1), expire(key, ttl); blocked if more than maxInInterval timestamps; README: all actions blocked while a user keeps exceeding the rate",
+          "source": {
+            "title": "rolling-rate-limiter README and src/index.ts (GitHub)",
+            "url": "https://github.com/peterkhayes/rolling-rate-limiter",
+            "section": "Method of operation; BaseRedisRateLimiter.getTimestamps"
+          },
+          "sourceDate": "master branch as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (valkey.conf, src/t_zset.c, 00-RELEASENOTES), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-sorted-sets/ideas/list",
+          "location": "realworld.json walk 'What it costs'; walkthrough comparison",
+          "claim": "Figma: the sliding window log keeps counting after the limit, which extends a ban; it stores a value for every request, 500 a day for 10000 users could mean 5000000 values; Figma chose counters per minute in a hash",
+          "source": {
+            "title": "An alternative approach to rate limiting (Figma blog)",
+            "url": "https://www.figma.com/blog/an-alternative-approach-to-rate-limiting/",
+            "section": "Sliding window log; Sliding window counters"
+          },
+          "sourceDate": "12 April 2017",
+          "implementationVersion": "Valkey 9.2 docs and the 9.2.2 source (valkey.conf, src/t_zset.c, 00-RELEASENOTES), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        }
+      ],
+      "changes": [
+        "Simulation: the shared cacheLearning ordering toy replaced by vkuSorted.ts (Requests per minute; Record blocked requests; Read the window with ZRANGE 0 -1 or ZCARD) with readouts Members kept, Allowed / min, Blocked / min, Encoding, Reply per check, Members sent / min",
+        "Ideas, examples, inside views, explainers, quiz, hook, Try it (now 4 steps) and walkthroughs rewritten around a sliding window rate limiter from the Valkey docs and the Valkey 9.2.2 source; the leaderboard rank and tie content (correct) left to lesson 350",
+        "Real system: the made-up teaching model replaced by ClassDojo's push notification rate limiter (rolling-rate-limiter), from ClassDojo's engineering post and the module's source, with Figma's comparison"
+      ],
+      "limitations": [
+        "One user sends at a steady, evenly spaced rate; readings are the steady state after the first minute, in which the first 100 attempts are allowed in every mode",
+        "The key starts empty, so a window that turned btree earlier and stays btree after trimming is described, not modelled; members are 36-character UUIDs, so only the count decides the encoding",
+        "Members sent / min counts members (or the one integer) returned, not bytes; command costs in microseconds, network time, memory in bytes and rolling-rate-limiter's minDifference are not modelled",
+        "The EVAL script is this example's; ClassDojo's module uses MULTI only"
+      ],
+      "note": "Rebuilt 2026-12-15: the ordering toy replaced by vkuSorted.ts: a sliding window limiter (100 in 60 s) on one sorted set per user. At 60 a minute 60 members, all allowed; at 300 a minute the MULTI records blocked attempts, so the window holds 300, nothing gets through and the key turns btree; a script that adds only allowed attempts keeps it at 100 and lets 100 a minute through; ZCARD instead of ZRANGE 0 -1 cuts the reply from 100 members to 1 integer. Audit: the old ordering and rank claims were correct and are left to lesson 350; the template model and made-up real-system page were replaced. Real system is ClassDojo's rolling-rate-limiter. Valkey 9.2 replaced the skiplist with a B+ tree (OBJECT ENCODING btree)."
     },
     "redis-use-streams": {
       "title": "Streams",
       "folder": "285-redis-use-streams",
       "catalogue": "Tools / Valkey use",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific",
-        "template wording in content.md"
-      ],
+      "flags": [],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "claims": [
+        {
+          "route": "/learn/topic/redis-use-streams/ideas/list",
+          "location": "old content.md > Delivery and pending state; Worked example",
+          "claim": "Audit of the old lesson: XADD appends, XREADGROUP delivers through a group and records the entry as pending, XACK clears the pending reference without deleting the stream entry, and a claim moves a pending entry to another consumer without acknowledging it",
+          "source": {
+            "title": "XREADGROUP, XACK and XCLAIM (Valkey docs)",
+            "url": "https://valkey.io/commands/xreadgroup/",
+            "section": "Differences between XREAD and XREADGROUP; XACK description; XCLAIM description"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/t_stream.c), Dapr components-contrib v1.19.4, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-streams/ideas/list",
+          "location": "old content.md > Operational decisions",
+          "claim": "Audit of the old lesson: entries may be delivered again around failures, and trimming can remove data a slow consumer still expects; kept and made concrete (MAXLEN ~ trims pending entries, XAUTOCLAIM returns them as deleted IDs)",
+          "source": {
+            "title": "XREADGROUP (Valkey docs)",
+            "url": "https://valkey.io/commands/xreadgroup/",
+            "section": "What happens when a pending message is deleted?"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/t_stream.c), Dapr components-contrib v1.19.4, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-streams/ideas/list",
+          "location": "old content.md > Model boundaries; old realworld.json; old scene.json",
+          "claim": "Audit of the old lesson: the real-system page (company Valkey, 'Bounded teaching example'), the template sections and the two-toggle toy with a pending count of 0 or 1 described no real system or mechanism; replaced",
+          "source": {
+            "title": "Valkey Streams introduction",
+            "url": "https://valkey.io/topics/streams-intro/",
+            "section": "whole page"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/t_stream.c), Dapr components-contrib v1.19.4, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "corrected",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-streams/ideas/list",
+          "location": "content.md > A group gives each entry to one consumer; explain sequence",
+          "claim": "XREADGROUP with > returns only entries never delivered to another consumer of the group; the group keeps the last delivered ID; a consumer is created the first time it is named; each group gets every entry",
+          "source": {
+            "title": "XREADGROUP (Valkey docs) and Valkey Streams introduction",
+            "url": "https://valkey.io/commands/xreadgroup/",
+            "section": "Consumer groups in 30 seconds; Differences between XREAD and XREADGROUP; Consumer groups"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/t_stream.c), Dapr components-contrib v1.19.4, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-streams/ideas/list",
+          "location": "content.md > An entry stays pending until XACK; walkthrough baseline",
+          "claim": "Each delivered entry is recorded in the PEL with owner, idle time (ms since last delivery) and delivery count; XACK takes the group and IDs, removes them and replies with the number actually removed; nothing is redelivered unless a consumer claims; a consumer reads its own pending entries with ID 0",
+          "source": {
+            "title": "XACK and XPENDING (Valkey docs)",
+            "url": "https://valkey.io/commands/xack/",
+            "section": "Reply; XPENDING Extended form; Streams introduction Recovering from permanent failures"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/t_stream.c), Dapr components-contrib v1.19.4, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-streams/ideas/list",
+          "location": "content.md > XAUTOCLAIM takes entries idle too long; experiment 1; inside commands",
+          "claim": "XAUTOCLAIM key group consumer min-idle-time start [COUNT count] [JUSTID], since 6.2.0; COUNT defaults to 100 and at most COUNT x 10 PEL entries are scanned; cursor 0-0 at the end; claiming resets idle time and increments the delivery count unless JUSTID; the source skips an entry when this_idle < minidle",
+          "source": {
+            "title": "XAUTOCLAIM (Valkey docs) and src/t_stream.c (Valkey 9.2.2)",
+            "url": "https://valkey.io/commands/xautoclaim/",
+            "section": "description and Reply; xautoclaimCommand (count = 100, attempts_factor = 10)"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/t_stream.c), Dapr components-contrib v1.19.4, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-streams/ideas/list",
+          "location": "content.md > MAXLEN trims entries nobody acknowledged; experiments 2 and 3; walkthrough changed-setting",
+          "claim": "Valkey does not prevent trimming or XDEL from deleting entries present in a PEL; the PEL keeps the ID and reads return nil; XAUTOCLAIM deletes such IDs from the PEL and returns them as the third reply element (added in 7.0.0)",
+          "source": {
+            "title": "XREADGROUP and XAUTOCLAIM (Valkey docs)",
+            "url": "https://valkey.io/commands/xautoclaim/",
+            "section": "XREADGROUP: What happens when a pending message is deleted?; XAUTOCLAIM History"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/t_stream.c), Dapr components-contrib v1.19.4, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "This example's batch is trimmed after MAXLEN / 100 s; the extra entries a node can keep are ignored",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-streams/ideas/list",
+          "location": "content.md > MAXLEN trims entries nobody acknowledged",
+          "claim": "MAXLEN ~ trims only whole macro nodes, so the stream keeps at least the threshold and at most a few tens more; with ~ and no LIMIT at most 100 x entries per node are trimmed per call; stream-node-max-bytes 4096 and stream-node-max-entries 100",
+          "source": {
+            "title": "XTRIM and XADD (Valkey docs), valkey.conf and src/t_stream.c (Valkey 9.2.2)",
+            "url": "https://valkey.io/commands/xtrim/",
+            "section": "Nearly exact trimming; valkey.conf stream-node-max-bytes; streamTrim, streamTrimByLength"
+          },
+          "sourceDate": "9.2.2 tag as of 2026-12-15",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/t_stream.c), Dapr components-contrib v1.19.4, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-streams/ideas/list",
+          "location": "content.md > A short min-idle-time steals live work; experiment 4; walkthrough comparison",
+          "claim": "Claiming checks only idle time since the last delivery, so a slow but live consumer's entries can be claimed and processed twice; the later XACK replies 0",
+          "source": {
+            "title": "XCLAIM and XACK (Valkey docs)",
+            "url": "https://valkey.io/commands/xclaim/",
+            "section": "description (multiple processing is possible and unavoidable in the general case); XACK Reply"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/t_stream.c), Dapr components-contrib v1.19.4, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The slow consumer's 45 s and instant processing by c1 are this example's",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-streams/ideas/list",
+          "location": "content.md > Claiming your own entries resets idle time; realworld walk",
+          "claim": "XCLAIM resets the idle time and with JUSTID does not increment the retry counter; Dapr's component resets held entries with XCLAIM to the same consumer, min-idle-time 0, JUSTID, every entryKeepAliveInterval (default processingTimeout / 2)",
+          "source": {
+            "title": "XCLAIM (Valkey docs) and dapr/components-contrib pull request 4601",
+            "url": "https://github.com/dapr/components-contrib/pull/4601",
+            "section": "XCLAIM Command options JUSTID; PR description The change"
+          },
+          "sourceDate": "PR merged 2026-09-21",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/t_stream.c), Dapr components-contrib v1.19.4, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-streams/ideas/list",
+          "location": "content.md > XAUTOCLAIM takes entries idle too long",
+          "claim": "The delivery counter can detect entries that consumers cannot process; moving them to another stream is how streams implement the dead letter concept",
+          "source": {
+            "title": "Valkey Streams introduction",
+            "url": "https://valkey.io/topics/streams-intro/",
+            "section": "Claiming and the delivery counter"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/t_stream.c), Dapr components-contrib v1.19.4, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-streams/ideas/list",
+          "location": "realworld.json",
+          "claim": "Dapr's Redis Streams pub/sub component: XADD with approximate MAXLEN (maxLenApprox), XGROUP CREATE ... 0 MKSTREAM ignoring BUSYGROUP, consumerID used as group and consumer name, XREADGROUP > with COUNT queueDepth (100), concurrency 10, reclaim every redeliverInterval (15s) with XPENDING and XCLAIM for entries idle >= processingTimeout (60s), XACK of IDs no longer in the stream; tested against Redis 6, 7 and Valkey 8, 9",
+          "source": {
+            "title": "Redis Streams pub/sub component: Dapr docs (Spec metadata fields), the component's redis.go and common/component/redis/redis.go (components-contrib v1.19.4)",
+            "url": "https://github.com/dapr/components-contrib/blob/v1.19.4/common/component/redis/redis.go",
+            "section": "settings defaults (ProcessingTimeout 60 s, RedeliverInterval 15 s, QueueDepth 100, Concurrency 10, keep-alive ProcessingTimeout / 2); the component's Publish, CreateConsumerGroup, pollNewMessagesLoop and reclaimPendingMessages; docs page Supported servers and versions"
+          },
+          "sourceDate": "v1.19.4 tag; docs last modified 2026-12-14",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/t_stream.c), Dapr components-contrib v1.19.4, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-streams/ideas/list",
+          "location": "realworld.json",
+          "claim": "Issue 4599: idle time starts at XREADGROUP but the handler deadline when a worker dequeues; with queueDepth 8, concurrency 6, processingTimeout 10s and 6 s handlers, 2 of 8 messages were delivered twice, concurrently, with no crash; the fix brought duplicates to 0 and kept orphan recovery",
+          "source": {
+            "title": "dapr/components-contrib issue 4599 and pull request 4601",
+            "url": "https://github.com/dapr/components-contrib/issues/4599",
+            "section": "Actual Behavior; Steps to Reproduce; PR Results"
+          },
+          "sourceDate": "issue opened 2026-09-18",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/t_stream.c), Dapr components-contrib v1.19.4, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        }
+      ],
+      "changes": [
+        "Simulation: the shared two-toggle toy (cacheLearningReading) replaced by vkuStreams.ts (Consumer c2: crashes, slow, slow with keep-alive; min-idle-time; MAXLEN ~) with readouts Redelivered entries, Wait before redelivery, Delivery count, Entries lost to trimming, Retention window, XAUTOCLAIM deleted IDs, XACK reply from c2, Processed twice",
+        "Ideas, examples, inside views (valkey-cli session, valkey-py consumer loop), explainers, quiz, hook, four Try it steps and walkthroughs rewritten from the Valkey stream command docs, the streams introduction, valkey.conf and src/t_stream.c (9.2.2); template sections removed",
+        "Real system: the made-up teaching model replaced by Dapr's Redis Streams pub/sub component, from its docs, its source and issue 4599 / pull request 4601"
+      ],
+      "limitations": [
+        "100 XADDs a second, c2's batch of 10, its 45 s and c1 processing instantly are this example's; entries are taken to fill a node at 100 entries, not 4096 bytes",
+        "c2's batch is trimmed once MAXLEN newer entries exist; the up to 99 extra entries a whole-node trim can keep are ignored, so a claim exactly at that moment still finds the entries",
+        "XAUTOCLAIM runs exactly when the entries reach min-idle-time; a real claimer checks every few seconds (Dapr every redeliverInterval, 15s)",
+        "The group keeps up with the producer, so trimming of never-delivered entries, consumer lag and XINFO GROUPS lag going NULL are described, not modelled"
+      ],
+      "note": "Rebuilt 2026-12-15: the two-toggle pending-count toy replaced by vkuStreams.ts: c2 reads 10 entries and crashes, they stay pending until c1's XAUTOCLAIM claims them after min-idle-time (10 redelivered at 60 s, delivery count 2); MAXLEN ~ 5000 at 100 XADDs a second keeps them only 50 s, so the claim finds 10 deleted IDs (lost); a 30 s min-idle-time claims first; a slow c2 (45 s) is claimed from at 30 s and 10 entries are processed twice, which an XCLAIM JUSTID keep-alive prevents. Real system is Dapr's Redis Streams pub/sub component and its 2026 keep-alive fix."
     },
     "redis-use-keys-ttls-and-scan": {
       "title": "Keys, TTLs and SCAN",

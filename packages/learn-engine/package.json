@@ -384,6 +384,8 @@
     "./sim/scenarios/vkcSettings": "./src/sim/scenarios/vkcSettings.ts",
     "./sim/scenarios/vkcTenancy": "./src/sim/scenarios/vkcTenancy.ts",
     "./sim/scenarios/vkcUpgrade": "./src/sim/scenarios/vkcUpgrade.ts",
+    "./sim/scenarios/vkuSorted": "./src/sim/scenarios/vkuSorted.ts",
+    "./sim/scenarios/vkuStreams": "./src/sim/scenarios/vkuStreams.ts",
     "./sim/scenarios/webDelivery": "./src/sim/scenarios/webDelivery.ts",
     "./sim/scenarios/zones": "./src/sim/scenarios/zones.ts",
     "./sim/types": "./src/sim/types.ts",

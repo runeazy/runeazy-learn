@@ -5938,45 +5938,56 @@
     "hint": "Write one row for each distinct member after all the adds. Which retries introduce a previously unseen member?"
   },
   "redis-use-sorted-sets": {
-    "prompt": "Predict the reading for “Ben leaderboard rank” at these settings.",
+    "prompt": "Predict the reading for “Members kept” at these settings.",
     "inputs": [
       [
-        "Ben score",
-        "20"
+        "Requests per minute",
+        "150"
       ],
       [
-        "Use ascending order",
-        "Off"
+        "Record blocked requests",
+        "On"
+      ],
+      [
+        "Read the window with",
+        "ZCARD"
       ]
     ],
-    "format": "Enter the numerical reading.",
-    "answer": "2",
-    "explain": "The default setup reads 3. With the change to Ben score, the modeled reading is 2. Ordering is by score and then by member bytes when scores tie.",
+    "format": "Enter the number of members in the window key.",
+    "answer": "150",
+    "explain": "Every attempt is added inside the MULTI, blocked or not, and ZREMRANGEBYSCORE removes only what is older than 60 s. At a steady 150 a minute the window holds the last 60 s of attempts: 150 members. ZCARD changes only the reply, and 150 is past 128, so the key is a btree.",
     "setup": {
-      "score": 20,
-      "ascending": false
-    }
+      "rate": 150,
+      "record": true,
+      "read": "zcard"
+    },
+    "hint": "Which attempts does the trim remove, and are blocked attempts added?"
   },
   "redis-use-streams": {
-    "prompt": "Predict the reading for “Pending group entries” at these settings.",
+    "prompt": "Predict the reading for “Redelivered entries” at these settings.",
     "inputs": [
       [
-        "Owner acknowledges the entry",
-        "On"
+        "Consumer c2",
+        "Crashes at 0 s"
       ],
       [
-        "B claims after the idle threshold",
-        "On"
+        "min-idle-time",
+        "90 s"
+      ],
+      [
+        "MAXLEN ~",
+        "8000"
       ]
     ],
-    "format": "Enter the numerical reading.",
+    "format": "Enter the number of entries.",
     "answer": "0",
-    "explain": "The default setup reads 1. With the change to Owner acknowledges the entry and B claims after the idle threshold, the modeled reading is 0. XADD appends an entry, XREADGROUP delivers it through a group and XACK clears its pending reference.",
+    "explain": "At 100 XADDs a second, MAXLEN ~ 8000 keeps c2's batch for 80 s. c1 claims only entries idle for 90 s, so when it gets there the entries are trimmed: XAUTOCLAIM deletes the 10 IDs from the PEL and returns them as deleted, and nothing is redelivered.",
     "setup": {
-      "ack": true,
-      "claim": true
+      "fault": "crash",
+      "idle": 90,
+      "maxlen": 8000
     },
-    "hint": "Follow the entry through delivery and acknowledgment. Is there still a pending entry for the idle-claim step to reassign?"
+    "hint": "How many seconds of entries does the stream keep, and when does c1 claim?"
   },
   "redis-use-keys-ttls-and-scan": {
     "prompt": "Predict the reading for “Processed live entries” at these settings.",
