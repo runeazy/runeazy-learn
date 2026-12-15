@@ -53006,24 +53006,225 @@
       "title": "The cluster bus and gossip",
       "folder": "317-redis-inside-the-cluster-bus-and-gossip",
       "catalogue": "Tools / Valkey inside",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific, source pinned to Valkey 8.0.0",
-        "template wording in content.md"
-      ],
+      "flags": [],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "claims": [
+        {
+          "route": "/learn/topic/redis-inside-the-cluster-bus-and-gossip/ideas/list",
+          "location": "old content.md (all ideas)",
+          "claim": "Old lesson: cluster nodes exchange membership and health over a cluster bus, and dissemination alone is not a consensus decision",
+          "source": {
+            "title": "Valkey Cluster specification",
+            "url": "https://valkey.io/topics/cluster-spec/",
+            "section": "Heartbeat and gossip messages; Failure detection"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (src/cluster_legacy.c, src/cluster_legacy.h, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The old toy forwarded one update around a ring of four peers, one hop a round; Valkey gossip is not a ring and the old model had no PFAIL, failure reports or epochs",
+          "verdict": "partly supported: correct in general, but the model did not show Valkey's mechanism; replaced",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-the-cluster-bus-and-gossip/ideas/list",
+          "location": "old content.md > Version scope",
+          "claim": "Old lesson pinned its sources to Valkey 8.0.0",
+          "source": {
+            "title": "valkey-io/valkey tags",
+            "url": "https://api.github.com/repos/valkey-io/valkey/tags",
+            "section": "tag list"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (src/cluster_legacy.c, src/cluster_legacy.h, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "corrected: outdated, the newest stable tag is 9.2.2 and the lesson now cites it",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-the-cluster-bus-and-gossip/ideas/list",
+          "location": "content.md > Every node pings over a second port; walkthrough baseline",
+          "claim": "Cluster bus port is the client port + 10000 (CLUSTER_PORT_INCR, cluster-port 0); nodes ping a few random nodes each second and every node not heard from in half NODE_TIMEOUT; cluster-node-timeout defaults to 15000",
+          "source": {
+            "title": "Valkey Cluster specification; valkey.conf; src/cluster_legacy.c",
+            "url": "https://valkey.io/topics/cluster-spec/",
+            "section": "Heartbeat and gossip messages; valkey.conf CLUSTER section; clusterCron"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (src/cluster_legacy.c, src/cluster_legacy.h, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-the-cluster-bus-and-gossip/ideas/list",
+          "location": "content.md > Every node pings over a second port; explain header grid",
+          "claim": "The clusterMsg header is 2256 bytes (offset of data, static_assert), including the 2048-byte myslots bitmap (CLUSTER_SLOTS / 8), sender and replicaof names of 40 bytes, currentEpoch and configEpoch",
+          "source": {
+            "title": "src/cluster_legacy.h (9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/cluster_legacy.h",
+            "section": "clusterMsg and its static_asserts"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (src/cluster_legacy.c, src/cluster_legacy.h, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-the-cluster-bus-and-gossip/ideas/list",
+          "location": "content.md > Gossip sections carry news about other nodes; inside ping",
+          "claim": "Each gossip entry is 104 bytes (clusterMsgDataGossip); clusterSendPing adds nodes * cluster-message-gossip-perc / 100 entries (default 10, hidden config), at least 3, at most nodes - 2, plus every node in PFAIL",
+          "source": {
+            "title": "src/cluster_legacy.c and src/config.c (9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/cluster_legacy.c",
+            "section": "clusterSendPing; createIntConfig cluster-message-gossip-perc"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (src/cluster_legacy.c, src/cluster_legacy.h, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-the-cluster-bus-and-gossip/ideas/list",
+          "location": "content.md > PFAIL is the opinion of one node; explain timeline",
+          "claim": "PFAIL when a ping is pending longer than NODE_TIMEOUT; the link is reconnected after half the node timeout without reply; CLUSTER NODES shows PFAIL as fail?",
+          "source": {
+            "title": "Valkey Cluster specification; CLUSTER NODES",
+            "url": "https://valkey.io/topics/cluster-spec/",
+            "section": "Failure detection; CLUSTER NODES flags"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (src/cluster_legacy.c, src/cluster_legacy.h, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The model flags PFAIL at exactly the timeout on every primary that cannot reach P1",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-the-cluster-bus-and-gossip/ideas/list",
+          "location": "content.md > Failure reports from a majority make FAIL; experiments 1-3; inside reports",
+          "claim": "Failure reports are added only from voting primaries (primaries with slots), deleted when the sender gossips the node healthy, valid NODE_TIMEOUT * 2 (CLUSTER_FAIL_REPORT_VALIDITY_MULT 2); FAIL needs size / 2 + 1 reports counting itself, logs Marking node ... as failing (quorum reached) and broadcasts FAIL",
+          "source": {
+            "title": "src/cluster_legacy.c (9.2.2); Valkey Cluster specification",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/cluster_legacy.c",
+            "section": "clusterProcessGossipSection; markNodeAsFailingIfNeeded; clusterNodeCleanupFailureReports"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (src/cluster_legacy.c, src/cluster_legacy.h, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The model takes the reports to arrive within half the node timeout, the worst case of the regular pings",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-the-cluster-bus-and-gossip/ideas/list",
+          "location": "content.md > A new epoch for every election; inside election",
+          "claim": "A replica of a FAIL primary increments currentEpoch, sends FAILOVER_AUTH_REQUEST and wins with size / 2 + 1 votes; a primary votes once per epoch (lastVoteEpoch); in 9.2.2 delay = min(node_timeout / 30, 500) ms, auth time = now + delay + random % delay + rank * 2 * delay + failed-primary rank * delay, and the best ranked replica starts at once",
+          "source": {
+            "title": "src/cluster_legacy.c (9.2.2); Valkey Cluster specification",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/cluster_legacy.c",
+            "section": "clusterHandleReplicaFailover; clusterGetFailedPrimaryRank; myselfIsBestRankedReplica; Replica election and promotion"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (src/cluster_legacy.c, src/cluster_legacy.h, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The vote round trip is not counted; the second shard takes its worst case, 3 x delay",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-the-cluster-bus-and-gossip/ideas/list",
+          "location": "content.md > A new epoch for every election; experiment 2",
+          "claim": "A node that reaches fewer than size / 2 + 1 primaries sets cluster_state fail (I am part of a minority partition), whatever cluster-require-full-coverage says",
+          "source": {
+            "title": "src/cluster_legacy.c (9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/cluster_legacy.c",
+            "section": "clusterUpdateState; clusterLogFailReason"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (src/cluster_legacy.c, src/cluster_legacy.h, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-the-cluster-bus-and-gossip/ideas/list",
+          "location": "content.md > Heartbeats grow with the square of the cluster; walkthrough comparison",
+          "claim": "Specification example: 100 nodes with a 60 s node timeout send 330 pings a second; suggested maximum size about 1000 nodes",
+          "source": {
+            "title": "Valkey Cluster specification",
+            "url": "https://valkey.io/topics/cluster-spec/",
+            "section": "Heartbeat and gossip messages; Key distribution model"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (src/cluster_legacy.c, src/cluster_legacy.h, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The model takes every pair to exchange one PING and one PONG per half timeout, or one ping a second per node if more, and leaves out ping extensions and TCP overhead",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-the-cluster-bus-and-gossip/ideas/list",
+          "location": "inside cli; walkthrough comparison",
+          "claim": "CLUSTER INFO has cluster_current_epoch, cluster_nodes_pfail, cluster_voting_nodes_pfail and cluster_stats_bytes_sent / received (added in Valkey 9.1)",
+          "source": {
+            "title": "CLUSTER INFO (Valkey docs)",
+            "url": "https://valkey.io/commands/cluster-info/",
+            "section": "Fields"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (src/cluster_legacy.c, src/cluster_legacy.h, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-inside-the-cluster-bus-and-gossip/ideas/list",
+          "location": "realworld.json",
+          "claim": "Roblox: up to 1,000 nodes possible, empirical limit 400 to 500 because gossip consumes CPU and network past a few hundred nodes; 400-node limit per cluster; federation behind a client reverse proxy; largest deployment over 6,000 nodes on over 15 clusters; 1.38B QPS peak; dual-write migration; 10x surge from Grow a Garden; plans a multitenant service on Valkey",
+          "source": {
+            "title": "How Roblox's Cache Sustained 1.38B QPS Beyond Redis Limits (Roblox)",
+            "url": "https://about.roblox.com/newsroom/2026/03/roblox-cache-sustained-138b-qps-beyond-redis-limits",
+            "section": "whole post"
+          },
+          "sourceDate": "24 March 2026",
+          "implementationVersion": "Valkey 9.2.2 docs and source (src/cluster_legacy.c, src/cluster_legacy.h, src/config.c, valkey.conf), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        }
+      ],
+      "changes": [
+        "Simulation: the shared ring-gossip toy (rounds, isolate peer three) replaced by vkiGossip.ts (nodes in the cluster, cluster-node-timeout, fault: none, P1 crashes, P1 unreachable from one primary only, P1 and P2 crash at once) with readouts Failure reports, FAIL by worst case, Votes for R1, Failover, Cluster epoch, Cluster state, Slots unserved, Pings per second, Gossip entries per ping, Gossip read per node, Bus traffic per node",
+        "Ideas, Try it (4 steps), explainers, learn steps, walkthroughs, quiz, guesses, hook and inside views rewritten from the Valkey cluster specification, CLUSTER INFO and CLUSTER NODES docs and the 9.2.2 source; template sections (Model boundaries, Inspect the operation, Version scope, Model limits) removed",
+        "Real system: the made-up Valkey page replaced by Roblox's federated caching service and its 400-node cluster limit, from Roblox's engineering post",
+        "Source version moved from Valkey 8.0.0 to the 9.2.2 tag"
+      ],
+      "limitations": [
+        "Every primary that cannot reach P1 flags it PFAIL at exactly cluster-node-timeout; reports are taken to reach the counting node within half the timeout, the worst case of the regular pings, so FAIL is shown at 1.5 x the timeout",
+        "The vote round trip is not counted; the first replica is promoted at FAIL, the second shard's replica after its worst-case delay of 3 x min(timeout / 30, 500 ms)",
+        "Heartbeat traffic assumes each pair exchanges one PING and one PONG per half timeout (or one ping per node a second if more often), a 2256-byte header plus 104 bytes per gossip entry, without ping extensions, FAIL and Pub/Sub messages or TCP overhead",
+        "Each primary has exactly one replica and slots are spread evenly; the starting epoch 6 matches the CLUSTER INFO docs example and is this example's"
+      ],
+      "note": "Rebuilt 2026-12-15: the ring-gossip toy replaced by vkiGossip.ts: nodes ping over the cluster bus (client port + 10000) with a 2256-byte header and 104-byte gossip entries for 10 percent of the nodes, at least 3, plus every PFAIL node; a primary flagged PFAIL after cluster-node-timeout is marked FAIL once reports from a majority of primaries arrive (2 of 3 at the defaults, FAIL by 22.5 s worst case), one broken link gives 1 report and no FAIL, two of three primaries crashing leaves a minority and 10923 slots unserved, and at 400 nodes the same crashes fail over in epochs 7 and 8 while each node reads 4256 gossip entries a second. Real system is Roblox's federated cache with its 400-node limit per cluster."
     },
     "k8s-cloud-a-control-plane-per-customer": {
       "title": "A control plane per customer",

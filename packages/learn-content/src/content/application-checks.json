@@ -6821,24 +6821,30 @@
     "hint": "How long does the snapshot take, and what is written to those slots while it runs?"
   },
   "redis-inside-the-cluster-bus-and-gossip": {
-    "prompt": "Predict the reading for “Peers with the update” at these settings.",
+    "prompt": "Predict the reading for “FAIL by, worst case” at these settings.",
     "inputs": [
       [
-        "Logical gossip rounds",
-        "2"
+        "Nodes in the cluster",
+        "6"
       ],
       [
-        "Isolate peer three",
-        "Off"
+        "cluster-node-timeout",
+        "8 s"
+      ],
+      [
+        "Fault",
+        "Primary P1 crashes"
       ]
     ],
-    "format": "Enter the numerical reading.",
-    "answer": "3",
-    "explain": "The default setup reads 4. With the change to Logical gossip rounds, the modeled reading is 3. The example forwards one monotonically versioned membership update around four peers in logical rounds.",
+    "format": "Enter the number of seconds.",
+    "answer": "12",
+    "explain": "P2 and P3 flag P1 PFAIL once a ping has been pending for the 8 s node timeout. Their two reports are a majority of the 3 primaries; in this model a report reaches the counting node within half the timeout at worst, 4 s, so P1 is marked FAIL by 12 s.",
     "setup": {
-      "rounds": 2,
-      "partition": false
-    }
+      "nodes": 6,
+      "timeout": 8,
+      "fault": "crash"
+    },
+    "hint": "PFAIL comes at the node timeout. How long, at worst, until the other primary's report arrives?"
   },
   "k8s-cloud-a-control-plane-per-customer": {
     "prompt": "Predict the reading for “DB size” at these settings.",

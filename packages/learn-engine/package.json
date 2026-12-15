@@ -391,6 +391,7 @@
     "./sim/scenarios/vkiExpiry": "./src/sim/scenarios/vkiExpiry.ts",
     "./sim/scenarios/vkiFork": "./src/sim/scenarios/vkiFork.ts",
     "./sim/scenarios/vkiFragmentation": "./src/sim/scenarios/vkiFragmentation.ts",
+    "./sim/scenarios/vkiGossip": "./src/sim/scenarios/vkiGossip.ts",
     "./sim/scenarios/vkiIoThreads": "./src/sim/scenarios/vkiIoThreads.ts",
     "./sim/scenarios/vkiManifest": "./src/sim/scenarios/vkiManifest.ts",
     "./sim/scenarios/vkiPacked": "./src/sim/scenarios/vkiPacked.ts",

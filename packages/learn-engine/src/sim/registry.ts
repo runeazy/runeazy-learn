@@ -185,6 +185,7 @@ import { vknoisyCycle, vknoisyStats, vknoisyConfig } from './scenarios/vkcNoisy'
 import { vkfailCycle, vkfailStats, vkfailConfig } from './scenarios/vkcFailover'
 import { vksettingsCycle, vksettingsStats, vksettingsConfig } from './scenarios/vkcSettings'
 import { vkreshardCycle, vkreshardStats, vkreshardConfig } from './scenarios/vkcReshard'
+import { vkgossipCycle, vkgossipStats, vkgossipConfig } from './scenarios/vkiGossip'
 import { vkslotCycle, vkslotStats, vkslotConfig } from './scenarios/vkiSlots'
 import { vksentinCycle, vksentinStats, vksentinConfig } from './scenarios/vkiSentinel'
 import { vkbacklogCycle, vkbacklogStats, vkbacklogConfig } from './scenarios/vkiBacklog'
@@ -279,6 +280,7 @@ const SCENARIOS: Record<string, Scenario<any>> = {
   'redis-cloud-memory-limits-that-hold': cycledScenario({ cycle: vkmemoryCycle, stats: vkmemoryStats, config: vkmemoryConfig }),
   'redis-cloud-backups-and-restore': cycledScenario({ cycle: vkbackupCycle, stats: vkbackupStats, config: vkbackupConfig }),
   'redis-cloud-labs-on-demand': cycledScenario({ cycle: vklabCycle, stats: vklabStats, config: vklabConfig }),
+  'redis-inside-the-cluster-bus-and-gossip': cycledScenario({ cycle: vkgossipCycle, stats: vkgossipStats, config: vkgossipConfig }),
   'redis-inside-cluster-16-384-hash-slots': cycledScenario({ cycle: vkslotCycle, stats: vkslotStats, config: vkslotConfig }),
   'redis-inside-how-sentinel-fails-over': cycledScenario({ cycle: vksentinCycle, stats: vksentinStats, config: vksentinConfig }),
   'redis-inside-replication-and-the-backlog': cycledScenario({ cycle: vkbacklogCycle, stats: vkbacklogStats, config: vkbacklogConfig }),

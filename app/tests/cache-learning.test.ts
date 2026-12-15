@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vkgossipOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiGossip'
 import { vkslotOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiSlots'
 import { vksentinOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiSentinel'
 import { vkbacklogOutcome } from '@runeazy/learn-engine/sim/scenarios/vkiBacklog'
@@ -678,6 +679,24 @@ describe('Redis and Valkey learning examples', () => {
     expect(vkslotOutcome({ ...base, writes: 20, obuf: '1gb' })).toMatchObject({ peakMb: 320, failed: false, slotsD: 1365, jobS: 17.4 })
     // legacy MIGRATE buffers nothing but finishes each slot with its own SETSLOT NODE
     expect(vkslotOutcome({ ...base, writes: 20, method: 'legacy' })).toMatchObject({ peakMb: 0, failed: false, handovers: 1365, slotsD: 1365, jobS: null })
+  })
+  it('turns PFAIL into FAIL only with failure reports from a majority of primaries, and counts heartbeat gossip growing with the square of the cluster (Valkey 9.2.2 cluster_legacy.c)', () => {
+    const base = { nodes: 6, timeout: 15, fault: 'crash' } as const
+    // 3 primaries: P2 and P3 report P1, 2 of 2 needed; FAIL by 1.5 x the timeout; R1 wins epoch 7 with 2 votes
+    expect(vkgossipOutcome(base)).toMatchObject({ primaries: 3, needed: 2, reports: 2, detected: true, failBy: 22.5, votes: 2, epoch: 7, pings: 6, entries: 3, bytes: 2568, busKb: 5.1, down: false })
+    // one broken link: a single report is no majority
+    expect(vkgossipOutcome({ ...base, fault: 'partial' })).toMatchObject({ reports: 1, detected: false, failBy: null, votes: 0, epoch: 6 })
+    // two of three primaries crash: the survivor is a minority, 10923 slots unserved
+    expect(vkgossipOutcome({ ...base, fault: 'two' })).toMatchObject({ reports: 1, detected: false, down: true, unserved: 10923 })
+    expect(vkgossipOutcome({ ...base, nodes: 8, fault: 'two' })).toMatchObject({ down: true, unserved: 8192 })
+    expect(vkgossipOutcome({ ...base, nodes: 10, fault: 'two' })).toMatchObject({ detected: true, secondBy: 24, epoch: 8 })
+    // 400 nodes: both shards fail over, but each node reads 4256 gossip entries a second
+    expect(vkgossipOutcome({ ...base, nodes: 400, fault: 'two' })).toMatchObject({ needed: 101, reports: 198, epoch: 8, pings: 21280, entries: 40, bytes: 6416, busKb: 683, gossipPerNode: 4256, down: false })
+    // the specification's example: 100 nodes, 60 s timeout, 330 pings a second
+    expect(vkgossipOutcome({ nodes: 100, timeout: 60, fault: 'none' })).toMatchObject({ pings: 330, entries: 10, reports: 0 })
+    expect(vkgossipOutcome({ nodes: 400, timeout: 60, fault: 'crash' })).toMatchObject({ gossipPerNode: 1064, busKb: 171, failBy: 90 })
+    expect(vkgossipOutcome({ nodes: 1000, timeout: 15, fault: 'none' })).toMatchObject({ gossipPerNode: 26640, entries: 100 })
+    expect(vkgossipOutcome({ ...base, timeout: 1 })).toMatchObject({ delayMs: 33, failBy: 1.5 })
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!
