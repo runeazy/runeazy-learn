@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vkpersistOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuPersistence'
 import { vkevictOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuEviction'
 import { vkscanOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuScan'
 import { vkbigOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuBigKeys'
@@ -302,6 +303,22 @@ describe('Redis and Valkey learning examples', () => {
     // the rate changes when the pool empties, not how many writes it takes
     expect(vkevictOutcome({ ...base, rate: 1600 })).toMatchObject({ accepted: 25000, oomAt: 15.6 })
     expect(vkevictOutcome({ policy: 'volatile-ttl', ttlPct: 20, rate: 500 })).toMatchObject({ oom: 5000, oomAt: 50 })
+  })
+  it('loses the writes since the last save point or fsync and loads the AOF when both are on (Valkey persistence docs, valkey.conf 9.2.2)', () => {
+    const base = { mode: 'rdb', fsync: 'everysec', rate: 1000 } as const
+    // default save points: at 1000 writes a second 60 10000 fires first, every 60 s
+    expect(vkpersistOutcome(base)).toMatchObject({ snapshotEvery: 60, lost: 60000, loads: 'dump.rdb', restart: 30, forksPerHour: 60, fsyncs: 0 })
+    // at 50 a second 10000 changes take 200 s; at 1 a second the 300 100 point wins
+    expect(vkpersistOutcome({ ...base, rate: 50 })).toMatchObject({ snapshotEvery: 200, lost: 10000, savePoint: 'save 60 10000' })
+    expect(vkpersistOutcome({ ...base, rate: 1 })).toMatchObject({ snapshotEvery: 300, lost: 300, savePoint: 'save 300 100' })
+    // AOF everysec: about 1 s lost; the restart loads the RDB base and replays an hour of commands
+    expect(vkpersistOutcome({ ...base, mode: 'aof' })).toMatchObject({ lost: 1000, fsyncs: 1, replay: 3600000, restart: 48, loads: 'appendonlydir', forksPerHour: 0 })
+    // always: nothing acknowledged lost, an fsync per write; no: the kernel's 30 s
+    expect(vkpersistOutcome({ ...base, mode: 'aof', fsync: 'always' })).toMatchObject({ lost: 0, fsyncs: 1000 })
+    expect(vkpersistOutcome({ ...base, mode: 'aof', fsync: 'no' })).toMatchObject({ lost: 30000, fsyncs: 0 })
+    // both on: the AOF wins at restart and snapshots still fork
+    expect(vkpersistOutcome({ ...base, mode: 'both', fsync: 'no' })).toMatchObject({ lost: 30000, loads: 'appendonlydir', forksPerHour: 60, restart: 48 })
+    expect(vkpersistOutcome({ ...base, mode: 'none' })).toMatchObject({ lost: null, loads: 'nothing', restart: 0, forksPerHour: 0 })
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!

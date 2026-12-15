@@ -6249,24 +6249,30 @@
     "hint": "How fast does the pool of keys with a TTL shrink, and when is it empty?"
   },
   "redis-use-choosing-rdb-aof-or-both": {
-    "prompt": "Predict the reading for “Recovered write prefix” at these settings.",
+    "prompt": "Predict the reading for “Writes lost on power loss” at these settings.",
     "inputs": [
       [
-        "Available persistence mode",
-        "RDB and AOF"
+        "Persistence",
+        "RDB snapshots only"
       ],
       [
-        "Durable AOF through write",
-        "5"
+        "appendfsync",
+        "everysec"
+      ],
+      [
+        "Writes a second",
+        "50"
       ]
     ],
-    "format": "Enter the numerical reading.",
-    "answer": "5",
-    "explain": "The default setup reads 2. With the change to Available persistence mode, the modeled reading is 5. A crash can recover only the usable durable history in the selected files.",
+    "format": "Enter the number of writes.",
+    "answer": "10000",
+    "explain": "With the default save points, 60 10000 needs 200 s to collect 10000 changes at 50 writes a second, sooner than 300 100 fires at 300 s. A snapshot comes every 200 s, so a power cut just before the next one loses 200 x 50 = 10000 acknowledged writes. appendfsync has no effect with the AOF off.",
     "setup": {
-      "mode": "both",
-      "durable": 5
-    }
+      "mode": "rdb",
+      "fsync": "everysec",
+      "rate": 50
+    },
+    "hint": "Which save point is met first at 50 writes a second: when are both its seconds and its changes reached?"
   },
   "redis-use-replicas-and-sentinel": {
     "prompt": "Predict the reading for “Promoted replicas” at these settings.",

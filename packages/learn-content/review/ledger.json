@@ -47861,24 +47861,225 @@
       "title": "Choosing RDB, AOF or both",
       "folder": "295-redis-use-choosing-rdb-aof-or-both",
       "catalogue": "Tools / Valkey use",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific",
-        "template wording in content.md"
-      ],
+      "flags": [],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "claims": [
+        {
+          "route": "/learn/topic/redis-use-choosing-rdb-aof-or-both/ideas/list",
+          "location": "old content.md > Durable recovery prefix",
+          "claim": "Audit of the old lesson: when both RDB and AOF are enabled the AOF is preferred at restart because it holds the more complete history",
+          "source": {
+            "title": "Persistence (Valkey documentation)",
+            "url": "https://valkey.io/topics/persistence/",
+            "section": "Interactions between AOF and RDB persistence"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/server.c, src/rdb.c, src/aof.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Kept, now tied to loadDataFromDisk in src/server.c",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-choosing-rdb-aof-or-both/ideas/list",
+          "location": "old content.md > Worked example; Model boundaries; Inspect the operation",
+          "claim": "Audit of the old lesson: abstract 'durable prefix' counts of six writes, template sections and a made-up real-system page; no save points, no appendfsync policies, no restart cost",
+          "source": {
+            "title": "Persistence (Valkey documentation)",
+            "url": "https://valkey.io/topics/persistence/",
+            "section": "whole page"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/server.c, src/rdb.c, src/aof.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Not wrong, but not a Valkey mechanism a learner can operate; replaced by a model of save points and appendfsync",
+          "verdict": "corrected: replaced by a model of save points, appendfsync policies and restart loading",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-choosing-rdb-aof-or-both/ideas/list",
+          "location": "content.md > Snapshots follow the save points; explain grid; quiz 0; application check",
+          "claim": "Default save points 3600 1, 300 100, 60 10000; a save fires when at least <changes> keys changed and more than <seconds> passed since the last save; the log line '%d changes in %d seconds. Saving...'",
+          "source": {
+            "title": "valkey.conf and src/server.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/valkey.conf",
+            "section": "SNAPSHOTTING; serverCron save point loop; initServerConfig appendServerSaveParams"
+          },
+          "sourceDate": "9.2.2 tag",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/server.c, src/rdb.c, src/aof.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The model fires a point after max(seconds, changes / rate) and ignores the snapshot's own run time",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-choosing-rdb-aof-or-both/ideas/list",
+          "location": "content.md > A crash loses the writes since the snapshot; experiment 1; walkthrough baseline",
+          "claim": "RDB alone: be prepared to lose the latest minutes of data after a stop without a correct shutdown; a fork child writes a temporary file renamed when complete; shutdown saves a final snapshot when save points exist",
+          "source": {
+            "title": "Persistence (Valkey documentation); src/server.c prepareForShutdown",
+            "url": "https://valkey.io/topics/persistence/",
+            "section": "RDB disadvantages; Snapshotting, How it works; Saving the final RDB snapshot before exiting"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/server.c, src/rdb.c, src/aof.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Worst case counted: a power cut just before the next snapshot",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-choosing-rdb-aof-or-both/ideas/list",
+          "location": "content.md > Everysec loses about one second; experiment 2",
+          "claim": "appendfsync everysec is the default; fsync runs in a background thread, so about one second of writes can be lost; flushAppendOnlyFile postpones a write up to 2000 ms while a background fsync is still running ('Asynchronous AOF fsync is taking too long')",
+          "source": {
+            "title": "Persistence (Valkey documentation); src/aof.c (9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/aof.c",
+            "section": "How durable is the append only file?; flushAppendOnlyFile"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/server.c, src/rdb.c, src/aof.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The model counts exactly 1 s; the 2 s case is described",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-choosing-rdb-aof-or-both/ideas/list",
+          "location": "content.md > Always syncs before the reply; experiment 3; quiz 2",
+          "claim": "appendfsync always fsyncs before sending the replies, one write and one fsync per batch of commands (group commit); very slow in practice",
+          "source": {
+            "title": "Persistence (Valkey documentation)",
+            "url": "https://valkey.io/topics/persistence/",
+            "section": "How durable is the append only file?"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/server.c, src/rdb.c, src/aof.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The model counts one fsync per write, as if no writes shared an event-loop pass; '10 per pass' in the bars explainer is this example's",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-choosing-rdb-aof-or-both/ideas/list",
+          "location": "content.md > No leaves the flush to the kernel; experiment 4",
+          "claim": "appendfsync no never fsyncs; Linux normally flushes about every 30 seconds; valkey.conf: the AOF loses a single write if only the process fails and the OS keeps running",
+          "source": {
+            "title": "Persistence (Valkey documentation); valkey.conf (9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/valkey.conf",
+            "section": "How durable is the append only file?; APPEND ONLY MODE"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/server.c, src/rdb.c, src/aof.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The model counts exactly 30 s",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-choosing-rdb-aof-or-both/ideas/list",
+          "location": "content.md > The AOF wins at restart; experiment 4; walkthrough changed-setting",
+          "claim": "With appendonly yes, loadDataFromDisk loads the AOF and never dump.rdb; aof-use-rdb-preamble yes makes the base file RDB format; with no AOF files the server starts empty and creates a base file ('Creating AOF base file ... on server start'); changing appendonly in the file and restarting can lose data; switch with CONFIG SET appendonly yes, CONFIG REWRITE, and wait for aof_rewrite_in_progress 0",
+          "source": {
+            "title": "src/server.c, src/aof.c, valkey.conf (9.2.2); Persistence (Valkey documentation)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/server.c",
+            "section": "loadDataFromDisk; aofOpenIfNeededOnServerStart; How I can switch to AOF"
+          },
+          "sourceDate": "9.2.2 tag",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/server.c, src/rdb.c, src/aof.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-choosing-rdb-aof-or-both/ideas/list",
+          "location": "walkthrough comparison; content.md overview",
+          "claim": "No persistence is sometimes used when caching (save \"\"); both methods for safety comparable to PostgreSQL; RDB files can be copied while the server runs; copy snapshots off the machine at least daily; FLUSHALL can be undone from the AOF if no rewrite happened",
+          "source": {
+            "title": "Persistence (Valkey documentation)",
+            "url": "https://valkey.io/topics/persistence/",
+            "section": "No persistence; Ok, so what should I use?; Backing up Valkey data; AOF advantages"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/server.c, src/rdb.c, src/aof.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-choosing-rdb-aof-or-both/ideas/list",
+          "location": "inside.json state and switch",
+          "claim": "INFO persistence fields rdb_changes_since_last_save, rdb_bgsave_in_progress, rdb_last_save_time, rdb_last_bgsave_status, aof_enabled, aof_rewrite_in_progress, aof_rewrite_scheduled, aof_last_bgrewrite_status",
+          "source": {
+            "title": "src/server.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/server.c",
+            "section": "genValkeyInfoString persistence section"
+          },
+          "sourceDate": "9.2.2 tag",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/server.c, src/rdb.c, src/aof.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-choosing-rdb-aof-or-both/ideas/list",
+          "location": "realworld.json",
+          "claim": "GitLab.com runs 12 sets of Redis instances; the caches (about 60 GB) have no persistence; Sidekiq queues, shared state and sessions save RDB every 900 s if at least 1 key changed, so up to 15 minutes of writes if all 3 nodes fail; replication is asynchronous and WAIT is not used",
+          "source": {
+            "title": "A survival guide for SREs to working with Redis at GitLab (GitLab runbooks)",
+            "url": "https://runbooks.gitlab.com/redis/redis-survival-guide-for-sres/",
+            "section": "Architecture; Persistence Guarantees"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/server.c, src/rdb.c, src/aof.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "GitLab runs Redis, not Valkey; the persistence choices carry over",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-choosing-rdb-aof-or-both/ideas/list",
+          "location": "realworld.json walk step 4",
+          "claim": "Snapshots are not configured with save but taken on secondaries by the gitlab-redis-backup cookbook, on a primary only without a healthy secondary; alert redisRdbSaveDelayed; restore by starting Redis with dump.rdb in its directory",
+          "source": {
+            "title": "Redis RDB Snapshots (GitLab runbooks)",
+            "url": "https://runbooks.gitlab.com/redis/redis-rdb-snapshots/",
+            "section": "Redis RDB Snapshots; Restoring a snapshot"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/server.c, src/rdb.c, src/aof.c), as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The survival guide's '900 seconds' and this page's cron job may describe different times; the lesson states both as GitLab writes them",
+          "verdict": "supported",
+          "confidence": "medium"
+        }
+      ],
+      "changes": [
+        "Simulation: the shared persistence-prefix toy replaced by vkuPersistence.ts (Persistence: none, RDB, AOF or both; appendfsync always, everysec or no; writes a second) with readouts Writes lost on power loss, Loss window, Restart time, Loaded at restart, AOF fsyncs a second, Snapshot every, Forks per hour, Commands to replay",
+        "Ideas, examples, inside views, explainers, quiz, hook, four Try it steps and walkthroughs rewritten from the Valkey persistence docs, valkey.conf and src/server.c, rdb.c and aof.c at 9.2.2",
+        "Real system: the made-up teaching page replaced by GitLab.com's Redis instances, from GitLab's published SRE runbooks",
+        "plain() KEEP set: AOF added so the part label 'AOF FILES' is not shown as 'Aof Files'"
+      ],
+      "limitations": [
+        "Writes lost is the worst case: a power cut just before the next snapshot or fsync; the snapshot's own run time and the save retry delay are ignored",
+        "everysec is counted as exactly 1 s (a slow disk can make it about 2 s) and appendfsync no as exactly 30 s, the docs' typical Linux figure",
+        "always is counted as one fsync per write; group commit, fsync latency and the throughput cost of always are not modelled",
+        "The 30 s RDB load, 200000 commands a second of AOF replay and one hour since the last AOF rewrite are this example's; AOF rewrite forks, replicas and copy-on-write memory are left out"
+      ],
+      "note": "Rebuilt 2026-12-15: the durable-prefix toy replaced by vkuPersistence.ts: with the default save points a snapshot comes every 60 s at 1000 writes a second, so a power cut loses up to 60000 writes (10000 at 50 a second, every 200 s); AOF everysec loses about 1000 and restarts in 48 s against 30 s; always loses none at 1000 fsyncs a second; with both on and appendfsync no the AOF is loaded and 30000 are lost. Real system is GitLab.com's Redis instances from GitLab's SRE runbooks."
     },
     "redis-use-replicas-and-sentinel": {
       "title": "Replicas and Sentinel",

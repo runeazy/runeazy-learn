@@ -185,6 +185,7 @@ import { vknoisyCycle, vknoisyStats, vknoisyConfig } from './scenarios/vkcNoisy'
 import { vkfailCycle, vkfailStats, vkfailConfig } from './scenarios/vkcFailover'
 import { vksettingsCycle, vksettingsStats, vksettingsConfig } from './scenarios/vkcSettings'
 import { vkreshardCycle, vkreshardStats, vkreshardConfig } from './scenarios/vkcReshard'
+import { vkpersistCycle, vkpersistStats, vkpersistConfig } from './scenarios/vkuPersistence'
 import { vkevictCycle, vkevictStats, vkevictConfig } from './scenarios/vkuEviction'
 import { vkscanCycle, vkscanStats, vkscanConfig } from './scenarios/vkuScan'
 import { vkbigCycle, vkbigStats, vkbigConfig } from './scenarios/vkuBigKeys'
@@ -257,6 +258,7 @@ const SCENARIOS: Record<string, Scenario<any>> = {
   'redis-cloud-memory-limits-that-hold': cycledScenario({ cycle: vkmemoryCycle, stats: vkmemoryStats, config: vkmemoryConfig }),
   'redis-cloud-backups-and-restore': cycledScenario({ cycle: vkbackupCycle, stats: vkbackupStats, config: vkbackupConfig }),
   'redis-cloud-labs-on-demand': cycledScenario({ cycle: vklabCycle, stats: vklabStats, config: vklabConfig }),
+  'redis-use-choosing-rdb-aof-or-both': cycledScenario({ cycle: vkpersistCycle, stats: vkpersistStats, config: vkpersistConfig }),
   'redis-use-maxmemory-and-eviction-policies': cycledScenario({ cycle: vkevictCycle, stats: vkevictStats, config: vkevictConfig }),
   'redis-use-keys-ttls-and-scan': cycledScenario({ cycle: vkscanCycle, stats: vkscanStats, config: vkscanConfig }),
   'redis-use-big-keys-and-slow-commands': cycledScenario({ cycle: vkbigCycle, stats: vkbigStats, config: vkbigConfig }),

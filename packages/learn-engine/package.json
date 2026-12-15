@@ -390,6 +390,7 @@
     "./sim/scenarios/vkuLocks": "./src/sim/scenarios/vkuLocks.ts",
     "./sim/scenarios/vkuLua": "./src/sim/scenarios/vkuLua.ts",
     "./sim/scenarios/vkuMessaging": "./src/sim/scenarios/vkuMessaging.ts",
+    "./sim/scenarios/vkuPersistence": "./src/sim/scenarios/vkuPersistence.ts",
     "./sim/scenarios/vkuPipeline": "./src/sim/scenarios/vkuPipeline.ts",
     "./sim/scenarios/vkuScan": "./src/sim/scenarios/vkuScan.ts",
     "./sim/scenarios/vkuSessions": "./src/sim/scenarios/vkuSessions.ts",
