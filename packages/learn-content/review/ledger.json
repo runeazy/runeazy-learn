@@ -46430,24 +46430,207 @@
       "title": "Pipelining",
       "folder": "290-redis-use-pipelining",
       "catalogue": "Tools / Valkey use",
-      "status": "pending",
+      "status": "corrected",
       "activities": {
-        "ideas": "pending",
-        "examples": "pending",
-        "tryIt": "pending",
-        "quiz": "pending",
-        "realSystem": "pending",
-        "inside": "pending",
-        "simulation": "pending"
+        "ideas": "corrected",
+        "examples": "corrected",
+        "tryIt": "corrected",
+        "quiz": "corrected",
+        "realSystem": "corrected",
+        "inside": "corrected",
+        "simulation": "corrected"
       },
-      "flags": [
-        "small bounded example; mechanism-specific",
-        "template wording in content.md"
-      ],
+      "flags": [],
       "sources": "2026-12-05: generic 'Primary reference' and 'Service documentation' labels replaced with each page's real title; dead or moved links replaced",
-      "claims": [],
-      "changes": [],
-      "limitations": []
+      "claims": [
+        {
+          "route": "/learn/topic/redis-use-pipelining/ideas/list",
+          "location": "old content.md > Round-trip amortisation; Worked example",
+          "claim": "Old lesson: a sequential client pays a round trip per command and a pipeline pays it once; four commands at 10 ms RTT and 1 ms each take 44 ms versus 14 ms",
+          "source": {
+            "title": "Pipelining (Valkey docs)",
+            "url": "https://valkey.io/topics/pipelining/",
+            "section": "Request/Response protocols and round-trip time; Valkey Pipelining"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/evict.c, src/networking.c, src/server.c) and valkey-py 6.2.0, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The old arithmetic was right for its toy but left out the system-call saving, the reply memory and per-command errors; replaced by the new model",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-pipelining/ideas/list",
+          "location": "old content.md > Model boundaries; realworld.json",
+          "claim": "Old lesson: template sections and a made-up real-system page ('bounded teaching example')",
+          "source": {
+            "title": "Pipelining (Valkey docs)",
+            "url": "https://valkey.io/topics/pipelining/",
+            "section": "whole page"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/evict.c, src/networking.c, src/server.c) and valkey-py 6.2.0, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Removed: no source, not a named system",
+          "verdict": "corrected: template text and made-up real system removed; replaced by LiteLLM from its own blog",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-pipelining/ideas/list",
+          "location": "content.md > Every reply costs a round trip; experiment 0",
+          "claim": "Valkey is a request/response TCP server; a client usually blocks for each reply; at 250 ms RTT even a server doing 100k requests a second serves at most four a second; loopback RTT is typically sub-millisecond but adds up, because of kernel scheduling",
+          "source": {
+            "title": "Pipelining (Valkey docs)",
+            "url": "https://valkey.io/topics/pipelining/",
+            "section": "Request/Response protocols and round-trip time (RTT); Appendix: busy loops on the loopback interface"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/evict.c, src/networking.c, src/server.c) and valkey-py 6.2.0, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-pipelining/ideas/list",
+          "location": "content.md > A pipeline pays one round trip per batch; experiment 1",
+          "claim": "The server can process new requests before the client reads old replies; replies come back in order; RTT is paid once per batch",
+          "source": {
+            "title": "Pipelining (Valkey docs)",
+            "url": "https://valkey.io/topics/pipelining/",
+            "section": "Valkey Pipelining"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/evict.c, src/networking.c, src/server.c) and valkey-py 6.2.0, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-pipelining/ideas/list",
+          "location": "content.md > Fewer system calls per command; walkthrough baseline",
+          "claim": "Without pipelining each command costs read() and write() system calls; with pipelining one read brings many commands and one write many replies; throughput rises almost linearly and levels at about 10 times the baseline",
+          "source": {
+            "title": "Pipelining (Valkey docs)",
+            "url": "https://valkey.io/topics/pipelining/",
+            "section": "It's not just a matter of RTT"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/evict.c, src/networking.c, src/server.c) and valkey-py 6.2.0, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The model's split of 1 us per GET plus 9 us per batch is this example's, chosen to give 100k a second one at a time (the docs' figure) and 10 times that pipelined",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-pipelining/ideas/list",
+          "location": "content.md > Fewer system calls per command; inside ops",
+          "claim": "valkey-benchmark -P numreq pipelines numreq requests, default 1 (no pipeline); 50 clients by default; -P 16 example gives 403063 SET and 508388 GET a second",
+          "source": {
+            "title": "The Valkey benchmarking tool (Valkey docs)",
+            "url": "https://valkey.io/topics/benchmark/",
+            "section": "Usage; Pipelining; Pitfalls and misconceptions"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/evict.c, src/networking.c, src/server.c) and valkey-py 6.2.0, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-pipelining/ideas/list",
+          "location": "content.md > Replies wait in server memory; experiment 2; walkthrough changed-setting",
+          "claim": "While a client pipelines, the server queues the replies using memory; normal clients have no output buffer limit by default (client-output-buffer-limit normal 0 0 0)",
+          "source": {
+            "title": "Client handling (Valkey docs) and valkey.conf 9.2.2",
+            "url": "https://valkey.io/topics/clients/",
+            "section": "Output Buffer Limits; valkey.conf client-output-buffer-limit"
+          },
+          "sourceDate": "9.2.2 tag (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/evict.c, src/networking.c, src/server.c) and valkey-py 6.2.0, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-pipelining/ideas/list",
+          "location": "content.md > Replies wait in server memory; quiz 1",
+          "claim": "A normal client's buffers count toward maxmemory: freeMemoryGetNotCountedMemory subtracts only replica buffers, the AOF buffer and slot export buffers; maxmemory-policy noeviction (default) refuses writes that need memory with -OOM command not allowed when used memory > 'maxmemory' and still serves reads such as GET",
+          "source": {
+            "title": "src/evict.c, src/server.c and valkey.conf (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/evict.c",
+            "section": "freeMemoryGetNotCountedMemory; getMaxmemoryState; shared.oomerr; MEMORY MANAGEMENT"
+          },
+          "sourceDate": "9.2.2 tag (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/evict.c, src/networking.c, src/server.c) and valkey-py 6.2.0, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "Every reply of a batch is counted as queued (108 bytes, no allocator overhead); kernel socket buffers are ignored",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-pipelining/ideas/list",
+          "location": "content.md > Batches of about ten thousand; experiment 3; inside evict",
+          "claim": "Batches of a reasonable number, for instance 10k, give nearly the same speed with memory for one batch of replies; maxmemory-clients defaults to 0 (off), may be bytes or a percentage of maxmemory, the docs suggest 5% to start; eviction closes the largest clients first, logs Evicting client and counts evicted_clients; the limit has a 128 KB floor",
+          "source": {
+            "title": "Client handling (Valkey docs) and src/networking.c (Valkey 9.2.2)",
+            "url": "https://github.com/valkey-io/valkey/blob/9.2.2/src/networking.c",
+            "section": "Client Eviction; getClientEvictionLimit; evictClients"
+          },
+          "sourceDate": "9.2.2 tag (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/evict.c, src/networking.c, src/server.c) and valkey-py 6.2.0, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "The job's client is evicted as soon as its own buffer passes 51.2 MB; the job is not retried",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-pipelining/ideas/list",
+          "location": "content.md > A pipeline is not a transaction; inside client",
+          "claim": "A request from another client is never served in the middle of a transaction (not promised for a pipeline); read, compute, write cannot be pipelined and suits a script; valkey-py pipeline() defaults to transaction=True (MULTI/EXEC); _execute_pipeline sends all commands then reads one reply per command and keeps ResponseErrors",
+          "source": {
+            "title": "Transactions (Valkey docs), Pipelining (Valkey docs) and valkey/client.py (valkey-py 6.2.0)",
+            "url": "https://github.com/valkey-io/valkey-py/blob/v6.2.0/valkey/client.py",
+            "section": "Transactions usage; Pipelining vs Scripting; Valkey.pipeline, Pipeline._execute_pipeline, Pipeline.execute"
+          },
+          "sourceDate": "no date shown (fetched 2026-12-15)",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/evict.c, src/networking.c, src/server.c) and valkey-py 6.2.0, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        },
+        {
+          "route": "/learn/topic/redis-use-pipelining/ideas/list",
+          "location": "realworld.json",
+          "claim": "The LiteLLM proxy cut Redis round trips per chat completion request from 22 (12 before the model call, 10 after) to 8 (5 and 3); 5 of 22 carried information a decision depended on; one batch per request per backend flushed at the first await; post-call batch with a one-second deadline, drained at shutdown; per-command replies; Redis Cluster clients keep direct calls; auth refresh 46 to 16; measured with Redis 6.0 and mock deployments",
+          "source": {
+            "title": "How we cut LiteLLM's Redis round trips per request by 64% (LiteLLM blog)",
+            "url": "https://docs.litellm.ai/blog/redis-request-pipelines",
+            "section": "whole post"
+          },
+          "sourceDate": "2026-10-01",
+          "implementationVersion": "Valkey 9.2.2 docs and source (valkey.conf, src/evict.c, src/networking.c, src/server.c) and valkey-py 6.2.0, as read 2026-12-15",
+          "verifiedOn": "2026-12-15",
+          "assumptions": "",
+          "verdict": "supported",
+          "confidence": "high"
+        }
+      ],
+      "changes": [
+        "Simulation: the shared four-command toy replaced by vkuPipeline.ts (batch size 1 to 1000000, round-trip time 0.1, 0.5 or 50 ms, maxmemory-clients 5%) with readouts Job time, Round trips, GETs a second, Waiting on the network, Server busy, Replies queued peak, Over maxmemory by, Clients evicted",
+        "Ideas, examples, inside views (valkey-py, operator commands, networking.c client eviction), explainers, quiz, hook, four Try it steps and walkthroughs rewritten from the Valkey pipelining, client handling, benchmark and transactions docs, valkey.conf and src/evict.c, src/networking.c (9.2.2) and valkey-py 6.2.0",
+        "Real system: the made-up teaching model replaced by the LiteLLM proxy's per-request Redis pipelines, from LiteLLM's engineering blog"
+      ],
+      "limitations": [
+        "The workload (1000000 GETs of 100-byte values, 960 MB of data under maxmemory 1gb), the three round-trip times and the server's 1 us per GET plus 9 us per batch are this example's",
+        "Client-side CPU, network bandwidth and transfer time are not counted; a whole batch's replies are counted as queued at 108 bytes each, ignoring kernel socket buffers and allocator overhead",
+        "The job's client is evicted exactly when its buffer passes 5% of maxmemory and is not retried; interleaving with other clients and per-command errors are described, not modelled"
+      ],
+      "note": "Rebuilt 2026-12-15: the four-command toy replaced by vkuPipeline.ts: a million GETs at 0.5 ms take 510 s one at a time (500 s on the network) and 1.05 s in batches of 10000 (100 round trips, 1.0 MB of replies queued); one batch of everything saves 0.05 s but queues 103 MB in an output buffer with no limit, which counts toward maxmemory and makes other clients' writes fail with OOM under noeviction; maxmemory-clients 5% evicts the job instead. Real system is LiteLLM's per-request Redis pipelines (22 to 8 round trips), from LiteLLM's blog."
     },
     "redis-use-multi-exec-and-watch": {
       "title": "MULTI, EXEC and WATCH",

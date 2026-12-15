@@ -10,6 +10,7 @@ import { k8scapiOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cCapi'
 import { k8spoolOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cPools'
 import { k8shostOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cHosted'
 import { k8sctlOutcome } from '@runeazy/learn-engine/sim/scenarios/k8cControl'
+import { vkpipeOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuPipeline'
 import { vklockOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuLocks'
 import { vksessOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuSessions'
 import { vkmsgOutcome } from '@runeazy/learn-engine/sim/scenarios/vkuMessaging'
@@ -201,6 +202,22 @@ describe('Redis and Valkey learning examples', () => {
     // WAIT 1 got the key to the replica first: the same deadline survives, only the stall still hurts
     expect(vklockOutcome({ ...base, fault: 'waited' })).toMatchObject({ overlap: 0, promotedAt: 31, replicaHasKey: true })
     expect(vklockOutcome({ ...base, fault: 'waited', stall: 20 })).toMatchObject({ overlap: 5 })
+  })
+  it('pays one round trip per batch, and queues a whole batch of replies against maxmemory (Valkey pipelining docs, evict.c 9.2.2)', () => {
+    const base = { batch: 1, rtt: 'zone' as const, limit: false }
+    // one GET at a time at 0.5 ms: a million round trips, 500 s waiting, 10 s of server time
+    expect(vkpipeOutcome(base)).toMatchObject({ roundTrips: 1000000, networkS: 500, serverS: 10, totalS: 510, perSecond: 1961, oom: false })
+    // batches of 10000: 100 round trips, 1.05 s, 1.0 MB of replies queued at a time
+    expect(vkpipeOutcome({ ...base, batch: 10000 })).toMatchObject({ roundTrips: 100, totalS: 1.0509, queuedMb: 1.03, overMb: 0, done: true })
+    // one batch of everything: 103 MB of replies, 960 + 103 MB is over maxmemory 1gb, other writes refused
+    expect(vkpipeOutcome({ ...base, batch: 1000000 })).toMatchObject({ roundTrips: 1, queuedMb: 103, usedPeakMb: 1063, overMb: 39, oom: true, done: true })
+    // maxmemory-clients 5% (51.2 MB) evicts the job's client instead; 100000 stays under it
+    expect(vkpipeOutcome({ ...base, batch: 1000000, limit: true })).toMatchObject({ evicted: true, done: false, queuedMb: 51.2, overMb: 0 })
+    expect(vkpipeOutcome({ ...base, batch: 100000, limit: true })).toMatchObject({ evicted: false, queuedMb: 10.3 })
+    // the round trip sets the batch size that matters: 50 ms, batches of 1000 take 51 s, one at a time almost 14 hours
+    expect(vkpipeOutcome({ ...base, rtt: 'region', batch: 1000 }).totalS).toBe(51.009)
+    expect(vkpipeOutcome({ ...base, rtt: 'region' }).totalS).toBe(50010)
+    expect(vkpipeOutcome({ ...base, rtt: 'host' }).totalS).toBe(110)
   })
   it('opens every Redis/Valkey track and the Kubernetes provisioning module', () => {
     const redis = SOFTWARE.find((product) => product.id === 'redis')!

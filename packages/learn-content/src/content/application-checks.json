@@ -6113,24 +6113,30 @@
     "hint": "How big is the buffer after 30 s at about 1 MB a second, and which limit would close the connection first?"
   },
   "redis-use-pipelining": {
-    "prompt": "Predict the reading for “Batch completion ms” at these settings.",
+    "prompt": "Predict the reading for “Job time” at these settings.",
     "inputs": [
       [
-        "Send four commands as one pipeline",
-        "Off"
+        "Batch size",
+        "1000"
       ],
       [
-        "Network round-trip time",
-        "15 ms"
+        "Round-trip time",
+        "Another region, 50 ms"
+      ],
+      [
+        "maxmemory-clients 5%",
+        "Off"
       ]
     ],
-    "format": "Enter the numerical reading.",
-    "answer": "64",
-    "explain": "The default setup reads 44. With the change to Network round-trip time, the modeled reading is 64. A sequential client repeatedly pays request-response latency.",
+    "format": "Enter the time in seconds.",
+    "answer": "51",
+    "explain": "1000000 GETs in batches of 1000 make 1000 round trips; at 50 ms each that is 50 s of waiting. The server adds 1000 batches x 9 us of system calls and 1000000 x 1 us of GETs, about 1 s. 51.0 s in all, against 50010 s one at a time.",
     "setup": {
-      "pipeline": false,
-      "rtt": 15
-    }
+      "batch": "1000",
+      "rtt": "region",
+      "limit": false
+    },
+    "hint": "Count the round trips: commands divided by the batch size. Then add the server's own time."
   },
   "redis-use-multi-exec-and-watch": {
     "prompt": "Predict the reading for “Aborted EXEC operations” at these settings.",
