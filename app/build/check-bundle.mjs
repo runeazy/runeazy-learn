@@ -26,7 +26,8 @@ if (!catalogueFile) throw new Error('The separately emitted lesson catalogue is 
 const catalogue = readFileSync(path.join(root, 'assets', catalogueFile))
 // Every page waits on the catalogue before it draws, so the page itself must start its download (see cataloguePreload).
 const page = readFileSync(path.join(root, 'index.html'), 'utf8')
-if (!new RegExp(`<link rel="preload" href="[^"]*/assets/${catalogueFile.replace(/[.]/g, '\\.')}" as="fetch"[^>]*crossorigin`).test(page)) {
+const preloads = [...page.matchAll(/<link [^>]*>/g)].map(([tag]) => tag)
+if (!preloads.some((tag) => tag.includes('rel="preload"') && tag.includes(`/assets/${catalogueFile}"`) && tag.includes('as="fetch"') && tag.includes('crossorigin'))) {
   throw new Error(`index.html does not preload the catalogue (${catalogueFile}).`)
 }
 const hooksFile = assets.find((file) => file.startsWith('lesson-hooks-') && file.endsWith('.json'))
