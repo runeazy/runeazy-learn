@@ -5,7 +5,7 @@
  * load does not flash it for a frame; a slow load is not held any longer. Later loads in the same tab (a reload, a link
  * opened again) skip the hold and the fade, so the brand is shown once, not on every page.
  */
-export const SPLASH_MIN_MS = 700
+export const SPLASH_MIN_MS = 500
 export const SPLASH_FADE_MS = 200
 const SEEN = 'runeazy-splash-seen'
 

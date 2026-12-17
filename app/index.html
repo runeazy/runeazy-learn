@@ -20,7 +20,7 @@
          as it is or update that hash with it. -->
     <script>try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark')t='dark';var d=document.documentElement;d.dataset.theme=t;d.classList.toggle('dark',t==='dark');var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f6fa')}catch(e){}</script>
     <!-- The splash, drawn before any stylesheet or script arrives: the theme's ground (so a dark visit never flashes
-         white), the mark and the name. On the first page of a visit it stays at least 0.7 s, then fades (lib/splash.ts);
+         white), the mark and the name. On the first page of a visit it stays at least 0.5 s, then fades (lib/splash.ts);
          after 0.25 s the chevrons run and the bar moves. React replaces it when the app draws. Plain CSS, no script, so the
          Content-Security-Policy is unchanged (styles may be inline there; scripts only by hash). The colours are
          theme.css's --background, --foreground and --muted-foreground, and accents.css's --accent-mark. -->
