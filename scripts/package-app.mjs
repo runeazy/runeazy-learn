@@ -13,6 +13,25 @@ const read = (...paths) => readFileSync(join(...paths), 'utf8')
 const sha256 = file => createHash('sha256').update(readFileSync(file)).digest('hex')
 const upstream = 'https://github.com/runeazy/runeazy-learn'
 
+function archiveBundle(bundle, archive) {
+  // macOS tar can write AppleDouble files and extended attributes independently.
+  // Strip both and replace the local account name and IDs on every platform.
+  const options = { env: { ...process.env, COPYFILE_DISABLE: '1', TAR_OPTIONS: '' } }
+  const tar = execFileSync('tar', ['--version'], { ...options, encoding: 'utf8' })
+  const bsd = tar.includes('bsdtar')
+  const flags = bsd
+    ? ['--no-xattrs', '--no-acls', '--no-fflags', '--no-mac-metadata',
+      '--uid', '0', '--gid', '0', '--uname', 'root', '--gname', 'root']
+    : ['--owner=0', '--group=0', '--numeric-owner']
+  execFileSync('tar', [...flags, '-czf', archive, '-C', bundle, 'artifact.json', 'site', 'source'], options)
+  // bsdtar hides AppleDouble files by default, even when listing a foreign archive.
+  const list = bsd ? ['--options', '!mac-ext'] : []
+  const members = execFileSync('tar', [...list, '-tzf', archive], {
+    ...options, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024,
+  })
+  assert.doesNotMatch(members, /(?:^|\/)\.(?:_|DS_Store)/m, 'Archive contains local filesystem metadata')
+}
+
 function verify(dir) {
   const site = join(dir, 'site')
   const source = join(dir, 'source')
@@ -90,7 +109,7 @@ Font licences are in licenses/. Dependencies retain their respective licences.
   writeFileSync(join(bundle, 'artifact.json'), JSON.stringify({ version, commit, theme: 'neutral' }, null, 2) + '\n')
   const name = `learn-app-${version}-${commit.slice(0, 12)}.tar.gz`
   const archive = join(tmp, name)
-  execFileSync('tar', ['-czf', archive, '-C', bundle, 'artifact.json', 'site', 'source'])
+  archiveBundle(bundle, archive)
   const consumer = join(tmp, 'consumer')
   mkdirSync(consumer)
   execFileSync('tar', ['-xzf', archive, '-C', consumer])
