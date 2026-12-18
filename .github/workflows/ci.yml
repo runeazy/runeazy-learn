@@ -16,14 +16,14 @@ jobs:
   # The golden path's repository checks: secrets, Markdown (the repository's own documents; lessons are content,
   # checked by the tests) and commit messages.
   checks:
-    uses: runeazy/.github/.github/workflows/checks.yml@584a2cca41effeb4b3edd5e81a3940abaeabb8ad
+    uses: runeazy/.github/.github/workflows/checks.yml@d9244fa615ab7164779efcc4e378058c2b3e0a51
     with:
       markdown-globs: '"*.md" ".github/**/*.md" "#CHANGELOG.md" "#**/CHANGELOG.md"'
   dco:
     if: github.event_name == 'pull_request'
-    uses: runeazy/.github/.github/workflows/dco.yml@584a2cca41effeb4b3edd5e81a3940abaeabb8ad
+    uses: runeazy/.github/.github/workflows/dco.yml@d9244fa615ab7164779efcc4e378058c2b3e0a51
   validation:
-    uses: runeazy/.github/.github/workflows/oss-ci.yml@584a2cca41effeb4b3edd5e81a3940abaeabb8ad
+    uses: runeazy/.github/.github/workflows/oss-ci.yml@d9244fa615ab7164779efcc4e378058c2b3e0a51
     with:
       preflight: scripts/cloud-terms.mjs
       test: test:ci
