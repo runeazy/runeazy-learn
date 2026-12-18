@@ -7,7 +7,7 @@ change and break. This repository is all of it: the app, and the engine and less
 | ------ | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
 | `app/` | The app: home, catalogue, search, every topic's screens (ideas, examples, try it, quiz, inside, the real system), the game, landing | [MPL-2.0](./LICENSE) |
 
-The engine and the lessons are packages of their own, published to npm:
+The engine and the lessons are packages in this pnpm workspace:
 
 | Package                  | What it is                                                                                                                                                                   | Licence                                                 |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
@@ -48,11 +48,23 @@ It's a development tool, not a second Learn: there's no catalogue, no progress a
 
 ## Using the packages
 
-Both packages are published to npm as TypeScript source and are meant for a Vite app:
+The packages are available as TypeScript source in this repository. Clone the repository and run
+`pnpm install` from its root. The app links the packages with `workspace:*` and the
+[playground](playground/src/host.ts) shows a minimal host.
 
-```sh
-pnpm add @runeazy/learn-engine @runeazy/learn-content
+For a new Vite app inside the workspace, add these entries to its `package.json`:
+
+```json
+{
+  "dependencies": {
+    "@runeazy/learn-engine": "workspace:*",
+    "@runeazy/learn-content": "workspace:*"
+  }
+}
 ```
+
+Include the app's folder in [pnpm-workspace.yaml](pnpm-workspace.yaml), then run `pnpm install`
+again from the root.
 
 - The engine's peer dependencies are React 19, three, `@react-three/fiber`, `@react-three/drei`, zustand and
   lucide-react.
@@ -106,8 +118,8 @@ Parts marked `"failable": true` can be taken down; the scenario reads `ctx.faile
 ## Releases
 
 Each package has its own version and changelog, managed by release-please from
-[Conventional Commits](https://www.conventionalcommits.org/). Merging a release pull request publishes that package
-to npm.
+[Conventional Commits](https://www.conventionalcommits.org/). The [release workflow](.github/workflows/release.yml)
+publishes to GitHub Packages. It also publishes to npm when `NPMJS_TRUSTED` is set to `true`.
 
 ## Licence
 
