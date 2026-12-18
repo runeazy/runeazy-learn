@@ -35,6 +35,8 @@ export function exportsOf(pkg) {
   }
   // The lessons' data, by file: `@runeazy/learn-content/lessons/roadmaps.json`.
   if (pkg === 'learn-content') {
+    // Keep the original public lab import working after removing numeric folder prefixes.
+    map['./lessons/03-load-balancer/lab'] = map['./lessons/load-balancer/lab']
     map['./lessons/*'] = './src/lessons/*'
     map['./content/*'] = './src/content/*'
   }

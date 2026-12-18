@@ -2,7 +2,7 @@ import type { Lab } from '@runeazy/learn-engine/lab/types'
 import type { LessonMeta } from '@runeazy/learn-engine/types'
 
 /**
- * Lab registry, keyed by lesson id. Any `packages/learn-content/src/lessons/NN-slug/lab.ts` that
+ * Lab registry, keyed by lesson id. Any `packages/learn-content/src/lessons/<id>/lab.ts` that
  * default-exports a Lab is picked up automatically.
  *
  * Imported by the page (to show the brief and starter code) and by both

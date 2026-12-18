@@ -13,11 +13,21 @@ Thank you for helping people learn. Fixes to lessons are as welcome as fixes to 
 For a **new topic** or a large change, open an issue first so we can agree on the shape
 before you write it.
 
+## Suggest a fix from a lesson
+
+Open the GitHub button in the lesson header on desktop or phone. **Edit on GitHub** opens
+the file for the current activity. For example, a quiz opens `quiz.json`. Use **Edit 3D scene**
+for the layout of the system. On an idea, the animation and explanation have separate links.
+
+**Report an issue** opens a draft with the topic and public lesson address filled in.
+Describe the problem and review the draft before submitting it. GitHub issues are public.
+
 ## How a lesson is built
 
-Each topic is a folder, `packages/learn-content/src/lessons/NN-slug/`: `meta.json`, `scene.json`, `content.md`,
+Each topic is a folder, `packages/learn-content/src/lessons/<id>/`: `meta.json`, `scene.json`, `content.md`,
 `quiz.json` and the other parts described in the README ("How a topic is taught" and
-"Adding a lesson"). Copy an existing topic as your starting point. A simulation's behaviour
+"Adding a lesson"). Use the `id` from `meta.json` as the folder name and keep the sequence in `order`.
+For example, DNS lives in `lessons/dns/`. Copy an existing topic as your starting point. A simulation's behaviour
 lives in `packages/learn-engine/src/sim/scenarios/`. Run `pnpm run playground` to see your change on the stage.
 
 ## The bar for content

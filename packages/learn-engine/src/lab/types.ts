@@ -2,7 +2,7 @@
  * Code labs: the learner implements an algorithm in JavaScript, runs tests,
  * then deploys it into the live simulation.
  *
- * A lesson's lab lives in `packages/learn-content/src/lessons/NN-slug/lab.ts` and default-exports a `Lab`.
+ * A lesson's lab lives in `packages/learn-content/src/lessons/<id>/lab.ts` and default-exports a `Lab`.
  */
 
 /** Assertions handed to each test. A failed assertion's message is shown to the learner. */

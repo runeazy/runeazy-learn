@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { fixtureLsn, quorumRead, replicaReplies, sessionComparison, walGap, walSamples } from '../src/ui/incidents/replicaReads'
-import questions from '@runeazy/learn-content/lessons/73-quorums/quiz.json'
+import questions from '@runeazy/learn-content/lessons/quorums/quiz.json'
 
 describe('replica read exercises', () => {
   it('keeps the quiz deadline and duplicate packet records consistent with the lab', () => {

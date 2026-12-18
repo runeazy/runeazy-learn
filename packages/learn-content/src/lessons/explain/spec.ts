@@ -1,7 +1,7 @@
 import type { StoryboardSpec } from './storyboardModel'
 
 /*
- * THE EXPLAINER FORMAT (packages/learn-content/src/lessons/<NN-topic>/explain.json): one entry per idea that gets a picture of its own.
+ * THE EXPLAINER FORMAT (packages/learn-content/src/lessons/<id>/explain.json): one entry per idea that gets a picture of its own.
  * Authors pick the kind of picture the idea needs and write its steps; the renderers in ./kinds lay everything out,
  * so no entry ever gives a position. Every step says what to look at in `say`, and shows exactly that.
  *

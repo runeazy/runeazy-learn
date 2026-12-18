@@ -156,7 +156,7 @@ the camera always fits the full set so the view doesn't jump.
 
 ### 2.5 Code labs
 
-`packages/learn-content/src/lessons/NN-slug/lab.ts` default-exports a `Lab`:
+`packages/learn-content/src/lessons/<id>/lab.ts` default-exports a `Lab`:
 
 ```ts
 interface Lab<API = any, P = any> {
@@ -192,7 +192,7 @@ interface Lab<API = any, P = any> {
 | Lab runtime | `packages/learn-engine/src/lab/*`, `tests/lab-runtime.test.ts` |
 | Tech + 3D | `packages/learn-engine/src/tech.ts`, `packages/learn-engine/src/models/*`, `Labels.tsx`, `Node.tsx`, `Edge.tsx`, `Scene.tsx` |
 | Shell UI | `src/ui/*`, `src/store/*`, `src/lib/*`, `src/styles/*`, `src/App.tsx` |
-| A lesson | `packages/learn-content/src/lessons/NN-slug/*` and its one `packages/learn-engine/src/sim/scenarios/<name>.ts` |
+| A lesson | `packages/learn-content/src/lessons/<id>/*` and its one `packages/learn-engine/src/sim/scenarios/<name>.ts` |
 
 ---
 
