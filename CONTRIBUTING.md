@@ -2,6 +2,8 @@
 
 Thank you for helping people learn. Fixes to lessons are as welcome as fixes to code.
 
+[RunEazy OSS roadmap](./ROADMAP.md) · [Local checks and CI troubleshooting](./DEVELOPMENT.md)
+
 ## What helps most
 
 - **Corrections:** a fact that's wrong, out of date or unclear. Say what's wrong and link a
@@ -43,7 +45,7 @@ lives in `packages/learn-engine/src/sim/scenarios/`. Run `pnpm run playground` t
 ## Pull requests
 
 1. Fork the repository and work on a branch.
-2. Run `pnpm test` and `pnpm run build` before you open the pull request.
+2. Run `pnpm check` before you open the pull request.
    If you added, moved or removed a module, run `node scripts/sync-exports.mjs` too.
 3. Keep each pull request to one topic or one fix.
 4. Write commit messages as [Conventional Commits](https://www.conventionalcommits.org/) in lower case
@@ -61,9 +63,8 @@ Lessons teach the clouds and may name them freely. The engine, the playground an
 provider's service only in lesson content. CI runs `pnpm run cloud-terms`, which fails when a code file gains a line
 naming Google Cloud. `scripts/check-cloud-terms.baseline.json` holds the lines already there and may only shrink.
 
-The check comes from GitHub Packages, which asks for a token even for public packages. To run it on your own machine,
-add `//npm.pkg.github.com/:_authToken=<token>` to your own `~/.npmrc` (never the repository's), using a GitHub token
-with the `read:packages` scope. Without one, leave the check to CI.
+The checker uses a pinned public Devkit revision and needs no package registry token.
+See [the development guide](./DEVELOPMENT.md) for details.
 
 ## Code of conduct
 

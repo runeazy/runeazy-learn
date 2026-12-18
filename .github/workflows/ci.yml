@@ -8,40 +8,43 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: learn-ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   # The golden path's repository checks: secrets, Markdown (the repository's own documents; lessons are content,
   # checked by the tests) and commit messages.
   checks:
-    uses: runeazy/.github/.github/workflows/checks.yml@v1
+    uses: runeazy/.github/.github/workflows/checks.yml@d9244fa615ab7164779efcc4e378058c2b3e0a51
     with:
       markdown-globs: '"*.md" ".github/**/*.md" "#CHANGELOG.md" "#**/CHANGELOG.md"'
   dco:
     if: github.event_name == 'pull_request'
-    uses: runeazy/.github/.github/workflows/dco.yml@v1
+    uses: runeazy/.github/.github/workflows/dco.yml@d9244fa615ab7164779efcc4e378058c2b3e0a51
+  validation:
+    uses: runeazy/.github/.github/workflows/oss-ci.yml@d9244fa615ab7164779efcc4e378058c2b3e0a51
+    with:
+      preflight: scripts/cloud-terms.mjs
+      test: test:ci
+      docs: |
+        README.md
+        CODE_OF_CONDUCT.md
+        CONTRIBUTING.md
+        CONTRIBUTING-APP.md
+        DEVELOPMENT.md
+        ROADMAP.md
+        SECURITY.md
+        TRADEMARK.md
+        LICENSING.md
+  # Preserve the required branch check for every PR, including documentation.
   node:
+    if: always()
+    needs: validation
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: read # @runeazy/devkit-checks from GitHub Packages
+    timeout-minutes: 2
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-      # pnpm, at the version in package.json's packageManager.
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-          registry-url: https://npm.pkg.github.com
-          scope: '@runeazy'
-      - name: Check for cloud names in code
+      - name: Require successful validation
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          BASE: ${{ github.event_name == 'pull_request' && format('--base={0}', github.event.pull_request.base.sha) || '' }}
-        run: pnpm dlx --package=@runeazy/devkit-checks@0.1.4 runeazy-check cloud-terms ${BASE:+"$BASE"}
-      - run: pnpm install --frozen-lockfile
-      - run: node scripts/sync-exports.mjs --check
-      - run: pnpm run typecheck
-      - run: pnpm test
-      - run: pnpm run build
+          RESULT: ${{ needs.validation.result }}
+        run: test "$RESULT" = success

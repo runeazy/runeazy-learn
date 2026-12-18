@@ -3,6 +3,8 @@
 Computer science you can see: [RunEazy Learn](https://learn.runeazy.com) teaches with live 3D systems you can watch,
 change and break. This repository is all of it: the app, and the engine and lessons it runs on.
 
+**RunEazy OSS** · [Choose a contribution](./ROADMAP.md) · [Run the checks](./DEVELOPMENT.md) · [Contributing](./CONTRIBUTING.md)
+
 | Part   | What it is                                                                                                                          | Licence              |
 | ------ | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
 | `app/` | The app: home, catalogue, search, every topic's screens (ideas, examples, try it, quiz, inside, the real system), the game, landing | [MPL-2.0](./LICENSE) |
@@ -24,6 +26,7 @@ You need Node 24 and pnpm (the version in `package.json`'s `packageManager`; `co
 pnpm install
 pnpm dev              # the app, at http://localhost:5180
 pnpm run playground   # the playground, at http://localhost:5181
+pnpm check            # full local validation before a pull request
 pnpm test             # the packages' tests and the app's
 pnpm run build        # type-check, then build the playground and the app
 ```

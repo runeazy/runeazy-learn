@@ -10,7 +10,10 @@
     "build": "tsc --noEmit && vite build --config playground/vite.config.ts && pnpm --filter @runeazy/learn-app build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "cloud-terms": "pnpm dlx --package=@runeazy/devkit-checks@0.1.4 runeazy-check cloud-terms"
+    "cloud-terms": "node scripts/cloud-terms.mjs",
+    "check:exports": "node scripts/sync-exports.mjs --check",
+    "check": "pnpm run cloud-terms && pnpm run test:ci && pnpm run build",
+    "test:ci": "pnpm run check:exports && pnpm test"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.5.17",
