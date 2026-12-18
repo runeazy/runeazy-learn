@@ -94,8 +94,9 @@ The engine never imports the content, and neither imports the app or the playgro
 ## Adding a lesson
 
 1. Add an entry to `packages/learn-content/src/lessons/roadmap.ts`.
-2. Create `packages/learn-content/src/lessons/NN-slug/` with `meta.json`, `scene.json`, `content.md` and `quiz.json`
-   (copy an existing one).
+2. Create `packages/learn-content/src/lessons/<id>/` with `meta.json`, `scene.json`, `content.md` and `quiz.json`
+   (copy an existing one). Match the folder name to the stable `id` in `meta.json`, for example `dns`. Set the
+   display sequence with `order` in that file. Reordering a lesson never requires renaming its folder.
 3. Write the behaviour in `packages/learn-engine/src/sim/scenarios/<name>.ts` (implement `Scenario`: `init`, `tick`,
    optional `onArrive`, `stats`) and register it in `registry.ts` under the `sim.kind` you used in `scene.json`.
 4. See it on the stage: `pnpm run playground`, then pick the lesson (or open `?lesson=<id>`), or see it in the app

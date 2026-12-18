@@ -15,9 +15,10 @@ before you write it.
 
 ## How a lesson is built
 
-Each topic is a folder, `packages/learn-content/src/lessons/NN-slug/`: `meta.json`, `scene.json`, `content.md`,
+Each topic is a folder, `packages/learn-content/src/lessons/<id>/`: `meta.json`, `scene.json`, `content.md`,
 `quiz.json` and the other parts described in the README ("How a topic is taught" and
-"Adding a lesson"). Copy an existing topic as your starting point. A simulation's behaviour
+"Adding a lesson"). Use the `id` from `meta.json` as the folder name and keep the sequence in `order`.
+For example, DNS lives in `lessons/dns/`. Copy an existing topic as your starting point. A simulation's behaviour
 lives in `packages/learn-engine/src/sim/scenarios/`. Run `pnpm run playground` to see your change on the stage.
 
 ## The bar for content

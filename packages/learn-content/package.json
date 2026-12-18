@@ -29,7 +29,6 @@
     "./course/file": "./src/course/file.ts",
     "./course/format": "./src/course/format.ts",
     "./course/link": "./src/course/link.ts",
-    "./lessons/03-load-balancer/lab": "./src/lessons/03-load-balancer/lab.ts",
     "./lessons/explain/hook": "./src/lessons/explain/hook.ts",
     "./lessons/explain/spec": "./src/lessons/explain/spec.ts",
     "./lessons/explain/storyboardModel": "./src/lessons/explain/storyboardModel.ts",
@@ -37,6 +36,7 @@
     "./lessons/index": "./src/lessons/index.ts",
     "./lessons": "./src/lessons/index.ts",
     "./lessons/labs": "./src/lessons/labs.ts",
+    "./lessons/load-balancer/lab": "./src/lessons/load-balancer/lab.ts",
     "./lessons/loader": "./src/lessons/loader.ts",
     "./lessons/roadmap": "./src/lessons/roadmap.ts",
     "./lessons/roadmaps": "./src/lessons/roadmaps.ts",
@@ -45,6 +45,7 @@
     "./lessons/workers/lab.worker": "./src/lessons/workers/lab.worker.ts",
     "./lessons/workers/sim.worker": "./src/lessons/workers/sim.worker.ts",
     "./build/lesson-data": "./build/lesson-data.ts",
+    "./lessons/03-load-balancer/lab": "./src/lessons/load-balancer/lab.ts",
     "./lessons/*": "./src/lessons/*",
     "./content/*": "./src/content/*",
     "./package.json": "./package.json"

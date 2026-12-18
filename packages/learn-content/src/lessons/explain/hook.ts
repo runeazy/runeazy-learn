@@ -2,7 +2,7 @@ import { lessonHookQuestions, loadLessonHooks } from '..'
 import type { DiagramSpec } from './spec'
 
 /*
- * A topic's hook (packages/learn-content/src/lessons/<NN-topic>/hook.json): the puzzle on its home page that makes a learner want to start.
+ * A topic's hook (packages/learn-content/src/lessons/<id>/hook.json): the puzzle on its home page that makes a learner want to start.
  * A question, and a short picture that plays it out on a loop, drawn with the explainer kinds (spec.ts):
  *
  *   {
