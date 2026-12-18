@@ -13,6 +13,15 @@ Thank you for helping people learn. Fixes to lessons are as welcome as fixes to 
 For a **new topic** or a large change, open an issue first so we can agree on the shape
 before you write it.
 
+## Suggest a fix from a lesson
+
+Open the GitHub button in the lesson header on desktop or phone. **Edit on GitHub** opens
+the file for the current activity. For example, a quiz opens `quiz.json`. Use **Edit 3D scene**
+for the layout of the system. On an idea, the animation and explanation have separate links.
+
+**Report an issue** opens a draft with the topic and public lesson address filled in.
+Describe the problem and review the draft before submitting it. GitHub issues are public.
+
 ## How a lesson is built
 
 Each topic is a folder, `packages/learn-content/src/lessons/<id>/`: `meta.json`, `scene.json`, `content.md`,
