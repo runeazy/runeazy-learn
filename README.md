@@ -44,6 +44,9 @@ through its examples on the stage, or run its live system, change its controls a
 It has its own host for the engine (`playground/src/host.ts`) and wears the engine's neutral tokens, so it shows
 exactly what a change to a lesson or to the engine draws. `?lesson=<id>` opens a lesson directly.
 
+[Engine studio](http://localhost:5181/?studio=models) opens the database model in isolation. Switch themes,
+inspect the source or report a problem without loading any lesson. See [how to add a panel](playground/src/studio/README.md).
+
 It's a development tool, not a second Learn: there's no catalogue, no progress and no landing pages.
 
 ## Using the packages

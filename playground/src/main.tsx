@@ -6,14 +6,14 @@ import '@runeazy/learn-engine/styles/margin.css'
 import '@runeazy/learn-engine/styles/parts.css'
 import '@runeazy/learn-engine/styles/phone.css'
 import './playground.css'
-// The engine's host, before anything draws the stage.
-import './host'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Playground } from './Playground'
 
+// Each entry registers its own stage host. Import only the active one, before mounting React.
+const models = new URLSearchParams(location.search).get('studio') === 'models'
+const View = models ? (await import('./studio/Models')).Models : (await import('./Playground')).Playground
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Playground />
+    <View />
   </StrictMode>,
 )

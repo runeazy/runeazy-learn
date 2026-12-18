@@ -1,0 +1,30 @@
+.studio {
+  display: grid;
+  height: 100%;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 272px;
+  color: var(--ink);
+  background: var(--paper-0);
+}
+.studio header, .studio aside { background: var(--paper-1); padding: 20px 24px; }
+.studio header { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); }
+.studio h1, .studio h2 { margin: 0; font-size: 18px; letter-spacing: -0.025em; }
+.studio h2 { font-size: 22px; }
+.studio main { min-width: 0; min-height: 0; }
+.studio aside { border-left: 1px solid var(--line); overflow: auto; }
+.studio fieldset { margin: 24px 0; padding: 0; border: none; }
+.studio legend { padding: 0; margin-bottom: 8px; color: var(--ink-3); font-size: 13px; }
+.studio-themes { display: flex; gap: 4px; }
+.studio button, .studio a { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; }
+.studio button { flex: 1; border-radius: 6px; cursor: pointer; background: var(--paper-2); border: 1px solid var(--line-2); }
+.studio button[aria-pressed='true'] { background: var(--signal); color: var(--on-signal); border-color: var(--signal); }
+.studio nav { padding-top: 12px; border-top: 1px solid var(--line); }
+.studio a { color: var(--ink-2); justify-content: start; text-decoration: none; }
+.studio a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.studio header a { margin-left: auto; }
+@media (max-width: 680px) {
+  .studio { grid-template: auto minmax(240px, 1fr) auto / 1fr; }
+  .studio header, .studio aside { padding: 10px 16px; }
+  .studio aside { border-left: 0; border-top: 1px solid var(--line); }
+  .studio fieldset { margin: 12px 0; }
+  .studio nav { padding-top: 4px; }
+}

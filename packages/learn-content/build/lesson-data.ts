@@ -106,7 +106,7 @@ export function catalogueFile(bundle: Record<string, { type: string; fileName: s
   return Object.values(bundle).find((file) => file.type === 'asset' && (file.names?.includes('lesson-catalogue.json') || file.name === 'lesson-catalogue.json'))?.fileName
 }
 
-export function lessonDataPlugin(): Plugin {
+export function lessonDataPlugin({ preloadCatalogue = true } = {}): Plugin {
   let testing = false
   let serving = false
   let base = '/'
@@ -116,7 +116,7 @@ export function lessonDataPlugin(): Plugin {
   return {
     name: 'lesson-data',
     configResolved(config) { testing = config.mode === 'test' && config.command === 'serve'; serving = config.command === 'serve'; base = config.base },
-    transformIndexHtml: {
+    transformIndexHtml: !preloadCatalogue ? undefined : {
       order: 'post',
       // Builds only: the dev server is not what visitors load.
       handler(_html, ctx) {
