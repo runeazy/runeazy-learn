@@ -50,3 +50,5 @@ svg { display: block; flex: none; }
 
 .pg-stage { position: relative; min-width: 0; overflow: hidden; background: var(--paper-0); }
 .pg-loading { padding: var(--s-5); color: var(--ink-3); }
+
+.pg-studio-link { color: var(--ink); text-underline-offset: 3px; }

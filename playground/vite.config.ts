@@ -8,7 +8,8 @@ const pkg = (name: string) => new URL(`../packages/${name}/src`, import.meta.url
 
 export default defineConfig({
   root: new URL('.', import.meta.url).pathname,
-  plugins: [react(), lessonDataPlugin()],
+  // The HTML is shared with the standalone model preview. Only the viewer needs the catalogue.
+  plugins: [react(), lessonDataPlugin({ preloadCatalogue: false })],
   resolve: {
     alias: [
       { find: /^@runeazy\/learn-engine/, replacement: pkg('learn-engine') },

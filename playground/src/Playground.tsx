@@ -38,6 +38,7 @@ export function Playground() {
     <div className="pg">
       <aside className="pg-side">
         <h1>Learn playground</h1>
+        <a className="pg-studio-link" href="?studio=models">Open engine studio →</a>
         <p className="pg-note">A development viewer for the engine and the content.</p>
 
         <label className="pg-field">
