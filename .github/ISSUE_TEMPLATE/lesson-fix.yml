@@ -3,11 +3,17 @@ description: Something in a lesson is wrong, out of date or unclear
 labels: [content]
 body:
   - type: input
+    id: topic
     attributes:
       label: Topic
       description: The topic's name or its address on learn.runeazy.com
     validations:
       required: true
+  - type: input
+    id: page
+    attributes:
+      label: Lesson page
+      description: The screen or example where you noticed the problem.
   - type: textarea
     attributes:
       label: What's wrong

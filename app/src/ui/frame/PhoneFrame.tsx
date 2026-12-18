@@ -1,6 +1,7 @@
 import { LayoutGrid } from 'lucide-react'
 import { COURSE, courseTopic } from '../../lib/course'
 import { useAppStore } from '../../store/useAppStore'
+import { GitHubLink } from '../bar/GitHubLink'
 import { SearchField } from '../bar/SearchField'
 import { BrandMark } from '../bar/Brand'
 import type { Screen } from '../screens/types'
@@ -38,6 +39,7 @@ export function PhoneTop({ teacher }: { teacher?: boolean } = {}) {
       )}
       <div className="tools">
         <SearchField compact />
+        {id && <GitHubLink compact />}
         {teacher && <TeacherButton compact />}
       </div>
     </header>

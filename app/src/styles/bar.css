@@ -269,6 +269,21 @@ kbd {
 .sheet-gh .lnk { font: var(--w-ctl) var(--t-13) / var(--lh-1) var(--f-sans); letter-spacing: 0; text-transform: none; }
 .sheet-row mark { background: var(--signal-wash); color: inherit; padding: 0; box-shadow: 0 0 0 1px var(--signal-wash); border-radius: var(--r-1); }
 
+/* A native popover keeps lesson links above the 3D stage and handles Escape and outside clicks. */
+.lesson-github.menu:not(:popover-open) { display: none; }
+.lesson-github.menu {
+  position: fixed;
+  inset: var(--bar-h) var(--s-3) auto auto;
+  margin: 0;
+  width: min(300px, 94vw);
+  min-width: 0;
+  max-height: calc(100dvh - var(--bar-h) - var(--s-3));
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.ph-top .lesson-github.menu { top: 48px; }
+.ph-top .lesson-github .menu-i { min-height: var(--tgt-touch); }
+
 @media (max-height: 800px), (max-width: 1360px) {
   .bar-nav a .ic { display: none; }
   .bar-nav a { padding: 0 var(--s-2h); }
