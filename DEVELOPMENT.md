@@ -7,8 +7,12 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [Learn](http://localhost:5180) or run `pnpm run playground` in a separate terminal for
-[the playground](http://localhost:5181). Use synthetic examples. Keep credentials out of the checkout.
+Open [Learn](http://localhost:5180). To check the playground, run `pnpm run playground` in a
+separate terminal and open [DNS](http://localhost:5181/?lesson=dns). Choose **Examples** and
+press **Next**. The counter should advance from **Overview** to **Step 1**.
+
+The Learn packages come from this workspace. You can install and run the examples without
+a GitHub Packages token. Use synthetic examples and keep credentials out of the checkout.
 
 ## Before opening a PR
 
@@ -29,11 +33,37 @@ All pushes to main use full validation. The build runs the type checker once. Th
 `node` job checks that the expected validation finished. Inspect the failing job above it.
 A newer push cancels previous CI for that PR. Maintainers approve external contributors' workflow runs before CI starts.
 
-## Fix common failures
+## If the tests run out of memory
 
-- **DCO.** Compare `git log -1 --format='%an <%ae>%n%B'` with the sign-off. Each commit needs
-  its own matching author name and email. Use `git commit -s` when committing. To repair your
-  latest unpublished commit, check your Git identity and use `git commit --amend -s`.
+Running fewer workers can reduce peak memory use. Stop the dev servers and wait for any
+other test run to finish. To run the same checks as `pnpm check` with one test worker,
+run these commands in order and stop at the first failure.
+
+```sh
+pnpm run cloud-terms
+pnpm run check:exports
+pnpm exec vitest run --maxWorkers=1
+pnpm run build
+```
+
+## If the DCO check fails
+
+Each commit needs a `Signed-off-by` line with its author's name and email. Check the
+failing commit in the DCO log. For the latest commit, compare
+`git log -1 --format='%an <%ae>%n%B'` with `git var GIT_COMMITTER_IDENT`.
+`git commit -s` adds the **committer's** identity, which can differ from the author's.
+
+If you wrote the latest commit on your own branch, make sure your local Git name and
+email match the author. Run `git commit --amend --only -s`, remove any incorrect sign-off
+of your own in the editor and check the log again. The `--only` flag keeps unrelated
+staged files out of the amendment.
+
+If you already pushed that commit, confirm the branch on your fork still points to the
+original commit before using `git push --force-with-lease`. For a shared branch, an
+earlier commit or a rejected push, ask a maintainer for help.
+
+## Other common failures
+
 - **Exports.** Run `node scripts/sync-exports.mjs`, inspect the package changes and include
   the generated maps in the PR. Verify with `pnpm run check:exports`.
 - **Portability.** Check the flagged line and keep vendor-specific examples in lesson content.
