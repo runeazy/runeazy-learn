@@ -6,7 +6,7 @@ import { trafficPresets } from '../src/lib/controls'
 import { listUnit } from '@runeazy/learn-engine/stage/PartList'
 import { shownLines } from '../src/lib/runlog'
 import { keyCompact } from '../src/ui/frame/KeyLine'
-import { selectAsMenu } from '../src/lib/controls'
+import { segFits, selectAsMenu } from '../src/lib/controls'
 
 const css = (name: string) => readFileSync(new URL(`../src/styles/${name}`, import.meta.url), 'utf8')
 /** The engine's sheet of the same name (the stage's own marks moved there). */
@@ -109,5 +109,13 @@ describe('the strip and the key line never push things out', () => {
     const c = (options: [string, string][]) => ({ key: 'k', label: 'K', type: 'select' as const, default: options[0][0], options })
     expect(selectAsMenu(c([['a', 'Round robin'], ['b', 'Least connections']]))).toBe(false)
     expect(selectAsMenu(c([['a', 'Off'], ['b', 'After the p95 wait'], ['c', 'Both copies at once']]))).toBe(true)
+  })
+
+  it('draws a choice as a menu when its card is too narrow for every option', () => {
+    // "Round robin" and "Least connections" need 235 px; in a 1211 px window their card has 194, at 1920 px it has 319.
+    expect(segFits(235, 194)).toBe(false)
+    expect(segFits(235, 319)).toBe(true)
+    expect(segFits(235, 235)).toBe(true)
+    expect(segFits(0, 0), 'before anything is measured').toBe(true)
   })
 })
