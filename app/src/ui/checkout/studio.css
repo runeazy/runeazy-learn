@@ -65,14 +65,14 @@ dl,dd { margin:0 }
 .panel-title,.notes-heading h3 { font:600 clamp(18px,1.65vw,23px)/1.2 var(--f-cond); margin:0 }
 .panel-icon { color:var(--ink-3) }
 .mini-label,.kicker { font:500 12px/1.35 var(--f-mono); letter-spacing:.045em; text-transform:uppercase; color:var(--ink-3) }
-.panel-heading .kicker { color:var(--ink-2); background:var(--paper-2); border:1px solid var(--hair); border-radius:2px; padding:3px 6px }
-.dark-canvas { background:var(--paper-sunk); color:var(--ink); border-radius:4px }
+.panel-heading .kicker { color:var(--ink-2); background:var(--paper-2); border:1px solid var(--hair); border-radius: var(--r-s); padding:3px 6px }
+.dark-canvas { background:var(--paper-sunk); color:var(--ink); border-radius: var(--r-s) }
 .counter-canvas { border:1px solid var(--line-2); padding:clamp(16px,2.2vw,32px); background-image:radial-gradient(var(--grid) 1px,transparent 1px); background-size:14px 14px }
 .chart-top,.chart-bottom,.chart-top>span,.chart-bottom>span { display:flex; align-items:center; gap:8px }
 .chart-top,.chart-bottom { justify-content:space-between }
 .chart-top { font-size:15px; font-weight:600 }
 .signal-dot { width:8px; height:8px; background:var(--ok); border-radius:50% }
-.chart-code,.caption-number { font:500 12px var(--f-mono); border:1px solid var(--line-2); background:var(--paper-2); color:var(--ink-2); border-radius:3px; padding:3px 6px }
+.chart-code,.caption-number { font:500 12px var(--f-mono); border:1px solid var(--line-2); background:var(--paper-2); color:var(--ink-2); border-radius: var(--r-s); padding:3px 6px }
 .chart-unit,.chart-axis,.chart-bottom,.dot-readout { font:12px var(--f-mono); color:var(--ink-2) }
 .chart-unit { margin:20px 0 0 }
 .counter-chart { height:clamp(135px,22vh,255px); position:relative; margin:18px 0 28px; background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(25% - 1px),var(--grid) calc(25% - 1px),var(--grid) 25%) }
@@ -128,7 +128,7 @@ dl,dd { margin:0 }
 .back-link { min-height:40px; color:var(--ink-2); font-size:14px }
 .back-link:hover { text-decoration:underline }
 .continue { min-height:40px }
-.progress-dialog { padding:0; width:min(420px,calc(100% - 28px)); max-height:85dvh; color:var(--ink); background:var(--paper-2); border:1px solid var(--line-2); border-radius:4px; box-shadow:var(--e-over) }
+.progress-dialog { padding:0; width:min(420px,calc(100% - 28px)); max-height:85dvh; color:var(--ink); background:var(--paper-2); border:1px solid var(--line-2); border-radius: var(--r-s); box-shadow:var(--e-over) }
 .progress-dialog::backdrop { background:var(--scrim) }
 .progress-dialog>div { padding:20px }
 .dialog-top,.progress-dialog li a { display:flex; align-items:center; gap:10px }

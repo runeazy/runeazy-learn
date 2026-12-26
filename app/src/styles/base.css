@@ -38,7 +38,7 @@ code, kbd, .mono { font-family: var(--f-mono); }
   -webkit-box-decoration-break: clone;
   padding: 0 0.18em;
   margin: 0 -0.18em;
-  border-radius: 1px;
+  border-radius: var(--r-s);
 }
 /* Focus, one look everywhere: a 2px ring in the focus colour for buttons and links (keyboard only), and for a
    field, while you type in it, its own border turns the focus colour and thickens. Low specificity on purpose. */

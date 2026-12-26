@@ -124,7 +124,7 @@
   padding: 0 var(--s-2) 0 var(--s-1);
   background: var(--paper-2);
   border: 1.5px solid var(--line);
-  border-radius: 13px;
+  border-radius: var(--r-full);
   font: var(--w-ctl) var(--t-14) / var(--lh-1) var(--f-mono);
   white-space: nowrap;
   box-shadow: var(--e-slip);

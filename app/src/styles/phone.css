@@ -327,7 +327,7 @@
 .scale.is-touch .knob { width: 22px; height: 26px; margin-left: calc(var(--s-2h) * -1); top: 1px; }
 .scale.is-touch .ends { top: 28px; }
 .scale.is-touch .was { top: 2px; }
-.switch.t44s { width: 56px; height: var(--tgt); border-radius: 16px; }
+.switch.t44s { width: 56px; height: var(--tgt); border-radius: var(--r-full); }
 .switch.t44s::after { width: 23px; height: 23px; top: 2.5px; left: 2.5px; }
 .switch.t44s.is-on::after { left: 27px; }
 .ph-ctl .row2 { grid-template-columns: 0.8fr 1fr; gap: var(--s-2); }

@@ -6,7 +6,7 @@
   color: var(--ink);
   border: 1px solid var(--line);
   padding: clamp(16px, 3vw, 28px);
-  border-radius: 4px;
+  border-radius: var(--r-s);
 }
 .practice-batch figcaption, .matrix-key, .matrix-key > span { display: flex; align-items: center; }
 .practice-batch figcaption { justify-content: space-between; gap: 16px; font-size: .9rem; font-weight: 650; }
@@ -29,7 +29,7 @@
 .practice-actions button { flex: none; padding-inline: 9px; }
 .practice-policy { display: flex; align-items: center; flex: 1 1 225px; min-width: 0; gap: 8px; }
 .practice-policy label { flex: none; }
-.practice-policy select { width: min(100%, 185px); min-width: 0; min-height: 34px; padding-inline: 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); font: inherit; font-size: .875rem; color: var(--ink); }
+.practice-policy select { width: min(100%, 185px); min-width: 0; min-height: 34px; padding-inline: 8px; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface); font: inherit; font-size: .875rem; color: var(--ink); }
 .practice-config .practice-actions button:disabled, .practice-work .primary-button:disabled { background: var(--paper); border: 1px dashed var(--co-muted); color: var(--co-muted); opacity: 1; box-shadow: none; cursor: default; }
 .practice-config > p { font-size: .86rem; margin: 0; line-height: 1.4; flex: 1 1 260px; }
 @media (max-width: 680px) {
@@ -47,14 +47,14 @@
 .practice-results td { font-family: var(--f-mono, monospace); font-size: .875rem; }
 .practice-results td:last-child { font-weight: 700; }
 .practice-quiz { margin-top: 20px; }
-.quiz-evidence { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.quiz-evidence { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r-s); overflow: hidden; }
 .quiz-evidence > div { padding: 16px 12px; min-width: 0; }
 .quiz-evidence > div + div { border-left: 1px solid var(--line); }
 .quiz-evidence dt { color: var(--co-muted); font-size: .8rem; }
 .quiz-evidence dd { margin-top: 6px; font-family: var(--f-mono, monospace); font-size: clamp(.875rem, 1.5vw, 1.1rem); font-weight: 650; overflow-wrap: anywhere; }
 .practice-quiz legend { font-size: clamp(1.05rem, 1.8vw, 1.3rem); font-weight: 650; line-height: 1.35; }
 .practice-choices { display: grid; gap: 8px; margin-block: 16px; }
-.practice-choice { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; cursor: pointer; font-size: .93rem; }
+.practice-choice { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r-s); cursor: pointer; font-size: .93rem; }
 .practice-choice.chosen { border-color: var(--focus, var(--ink)); box-shadow: inset 3px 0 var(--focus, var(--ink)); background: var(--tint); }
 .practice-choice input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--focus, var(--ink)); }
 .practice-choice:has(input:disabled) { cursor: default; }

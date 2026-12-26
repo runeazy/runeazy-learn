@@ -14,18 +14,18 @@
   box-shadow: var(--e-key);
   white-space: nowrap;
 }
-.btn:hover { background: var(--paper-1); }
-.btn:active, .btn.is-pressed { transform: translateY(2px); box-shadow: none; background: var(--paper-sunk); }
-.btn.is-s { padding: 0 var(--s-2h); gap: var(--s-1h); font-size: var(--t-13); box-shadow: 0 1px 0 0 var(--line); height: var(--tgt); }
-.btn.is-l { height: 48px; padding: 0 var(--s-4); font-size: var(--t-16); font-weight: var(--w-title); }
+.btn:hover { background: var(--accent); }
+.btn:active, .btn.is-pressed { transform: translateY(1px); box-shadow: none; background: var(--accent); }
+.btn.is-s { padding: 0 var(--s-2h); gap: var(--s-1h); font-size: var(--t-13); height: var(--tgt); }
+.btn.is-l { height: 48px; padding: 0 var(--s-4); font-size: var(--t-16); }
 .btn.is-next:hover { background: var(--signal-2); }
 .btn.is-next > span { display: block; min-width: 0; }
 /* Next's large line may take two lines; it is never cut. The copy rule keeps it to two (DESIGN.md section 3). */
 .btn.is-next {
   background: var(--signal);
   color: var(--on-signal);
-  border: 1px solid var(--signal-shadow);
-  box-shadow: var(--e-cta);
+  border-color: transparent;
+  box-shadow: var(--e-key);
   font-weight: var(--w-title);
   justify-content: space-between;
   text-align: left;
@@ -37,32 +37,34 @@
 .btn.is-next .t { display: block; white-space: normal; text-wrap: balance; line-height: var(--lh-tight); font-size: var(--t-16); }
 .btn.is-next .ic { flex: none; }
 .btn.is-quiet { border-color: transparent; background: transparent; box-shadow: none; color: var(--ink-2); padding: 0 var(--s-2); }
-.btn.is-quiet:hover { background: var(--paper-sunk); color: var(--ink); }
+.btn.is-quiet:hover { background: var(--accent); color: var(--ink); }
 .btn[disabled], .btn.is-off {
   background: var(--paper-1);
   color: var(--ink-off);
-  border-color: var(--line-2);
+  border-color: var(--line);
   box-shadow: none;
   cursor: default;
 }
-.btn.is-danger { color: var(--bad-ink); border-color: var(--bad); box-shadow: 0 2px 0 0 var(--bad); }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r-1); background: var(--paper-2); overflow: hidden; }
+.btn.is-danger { color: var(--bad-ink); border-color: transparent; background: var(--bad-soft); box-shadow: none; }
+/* A segmented control: a soft track, and the choice that is on is a raised slip in it. */
+.seg { display: inline-flex; gap: var(--s-h); padding: var(--s-h); border-radius: calc(var(--r-1) + 2px); background: var(--accent); }
 .seg button, .seg a {
   display: flex;
   align-items: center;
   gap: var(--s-1h);
   padding: 0 var(--s-2h);
   font-size: var(--t-13);
+  font-weight: var(--w-ctl);
   color: var(--ink-2);
-  border-left: 1px solid var(--line);
+  border: 1px solid transparent;
+  border-radius: var(--r-1);
   white-space: nowrap;
   height: var(--tgt);
 }
-.seg button:first-child, .seg a:first-child { border-left: 0; }
-/* The "on" choice of a segmented control is ink, not the highlighter (DESIGN.md section 5). */
-.seg .is-on { background: var(--ink); color: var(--paper-2); font-weight: var(--w-title); }
-.seg .is-on .ic { color: var(--paper-2); }
-.card { background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--r-1); padding: var(--s-3) var(--s-4); }
+.seg :is(button, a):not(.is-on, :disabled):hover { color: var(--ink); }
+/* The "on" choice of a segmented control is never the highlighter (DESIGN.md section 5). */
+.seg .is-on { background: var(--seg-on); border-color: var(--line); color: var(--ink); box-shadow: var(--e-key); }
+.card { background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--r-2); padding: var(--s-3) var(--s-4); }
 .card.is-on { box-shadow: 0 0 0 3px var(--signal); border-width: 1.5px; }
 .card.is-lift { box-shadow: var(--e-slip); }
 .panel { border-top: 0; padding-top: 0; }
@@ -96,7 +98,7 @@
 .y-h > span { white-space: nowrap; min-width: 0; }
 /* Focus: one look everywhere (a ring in the focus colour, base.css), adjusted where it would be clipped. */
 .btn.is-next:focus-visible { outline-offset: 3px; }
-.seg button:focus-visible, .seg a:focus-visible { outline-offset: -4px; }
+.seg button:focus-visible, .seg a:focus-visible { outline-offset: 0; }
 /* A key cap sits after the word it belongs to, inside the button, in Workbench only. One rule. */
 .btn kbd, .step kbd { margin-left: var(--s-1h); }
 /* Next while it waits for something (a guess, the numbers to settle on a phone): drawn, readable, not pressable. */
