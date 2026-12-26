@@ -62,6 +62,9 @@ export const SEG_CHARS = 36
 /** A choice whose option names are too long for a segmented control in a card: drawn as a menu (a select). */
 export const selectAsMenu = (c: SimControl) => c.type === 'select' && (c.options.length > 3 || c.options.reduce((n, [, label]) => n + label.length, 0) > SEG_CHARS)
 
+/** Whether a segmented choice this wide fits its card (1 px of slack, for rounding). One that does not is a menu too. */
+export const segFits = (need: number, room: number) => need <= room + 1
+
 /**
  * How wide a control card is in the strip, as a share of a grid row: a switch is narrow, a slider takes one share,
  * a slider with presets more (the presets sit in its head), a choice by its options. A switch with a long name wraps.

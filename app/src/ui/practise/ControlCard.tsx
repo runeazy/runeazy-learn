@@ -1,11 +1,12 @@
 import { Lock } from 'lucide-react'
 import type { SceneNode, SimConfig, SimControl } from '@runeazy/learn-engine/types'
 import { cls } from '@runeazy/learn-engine/lib/cls'
-import { selectAsMenu, trafficPresets } from '../../lib/controls'
+import { trafficPresets } from '../../lib/controls'
 import { shownValue } from '@runeazy/learn-engine/lib/loop'
 import { plain } from '@runeazy/learn-engine/lib/text'
 import { useAppStore } from '../../store/useAppStore'
-import { Chip, LogoTile, Seg } from '../parts'
+import { Chip, LogoTile } from '../parts'
+import { Choice } from './Choice'
 import { Presets } from './Presets'
 import { Slider } from './Slider'
 import { Switch } from './Switch'
@@ -66,51 +67,37 @@ export function ControlCard({ control: c, sim, nodes, task, locked, keys, preset
           </span>
         )}
       </div>
-      <div className="ctl-body">
-        {c.type === 'slider' && (
-          <>
-            <Slider control={c} value={Number(value)} onChange={(v) => setParam(c.key, v)} was={task ? c.default : undefined} locked={locked} touch={touch} />
-            {locked ? (
-              <span className="lockn">
-                <Lock className="ic is-s" aria-hidden />
-                After your guess
-              </span>
-            ) : (
-              undo
-            )}
-          </>
-        )}
-        {c.type === 'toggle' && (
-          <>
-            <Switch on={Boolean(value)} label={c.label} onChange={(on) => setParam(c.key, on)} disabled={locked} touch={touch} />
-            <span className="val">{value ? 'On' : 'Off'}</span>
-            {locked && (
-              <span className="lockn">
-                <Lock className="ic is-s" aria-hidden />
-                After your guess
-              </span>
-            )}
-          </>
-        )}
-        {c.type === 'select' && (touch || selectAsMenu(c)) && (
-          <select className={cls('sel', touch && 't44')} aria-label={c.label} value={String(value)} disabled={locked} onChange={(e) => setParam(c.key, e.target.value)}>
-            {c.options.map(([v, label]) => (
-              <option key={v} value={v}>
-                {label}
-              </option>
-            ))}
-          </select>
-        )}
-        {c.type === 'select' && !touch && !selectAsMenu(c) && (
-          <Seg
-            label={c.label}
-            className={touch ? 'is-touch' : undefined}
-            options={c.options.map(([v, label]) => ({ value: v, label }))}
-            value={String(value)}
-            onChange={(v) => !locked && setParam(c.key, v)}
-          />
-        )}
-      </div>
+      {c.type === 'select' ? (
+        <Choice key={c.options.map(([, label]) => label).join('|')} control={c} value={String(value)} locked={locked} touch={touch} />
+      ) : (
+        <div className="ctl-body">
+          {c.type === 'slider' && (
+            <>
+              <Slider control={c} value={Number(value)} onChange={(v) => setParam(c.key, v)} was={task ? c.default : undefined} locked={locked} touch={touch} />
+              {locked ? (
+                <span className="lockn">
+                  <Lock className="ic is-s" aria-hidden />
+                  After your guess
+                </span>
+              ) : (
+                undo
+              )}
+            </>
+          )}
+          {c.type === 'toggle' && (
+            <>
+              <Switch on={Boolean(value)} label={c.label} onChange={(on) => setParam(c.key, on)} disabled={locked} touch={touch} />
+              <span className="val">{value ? 'On' : 'Off'}</span>
+              {locked && (
+                <span className="lockn">
+                  <Lock className="ic is-s" aria-hidden />
+                  After your guess
+                </span>
+              )}
+            </>
+          )}
+        </div>
+      )}
     </div>
   )
 }
