@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.3.0](https://github.com/runeazy/runeazy-learn/compare/v0.2.0...v0.3.0) (2026-12-26)
+
+
+### Features
+
+* **app:** hide the studio for now ([#86](https://github.com/runeazy/runeazy-learn/issues/86)) ([bce65bc](https://github.com/runeazy/runeazy-learn/commit/bce65bc0db15205f8dabbfb334e30d2ef7382f9e))
+* **app:** hold the splash for 5 s on a visit's first page, with a bar that fills and a skip ([#70](https://github.com/runeazy/runeazy-learn/issues/70)) ([31bb4c6](https://github.com/runeazy/runeazy-learn/commit/31bb4c6fe6795f058c90c060cb3ae44471712c0d))
+* **app:** make a course from the topics in the studio at /studio/ ([#84](https://github.com/runeazy/runeazy-learn/issues/84)) ([876d010](https://github.com/runeazy/runeazy-learn/commit/876d0109a947aceeb192d0c9ae371b7d324aaa95))
+* **app:** play a course from its link at /courses/ ([#83](https://github.com/runeazy/runeazy-learn/issues/83)) ([3779d26](https://github.com/runeazy/runeazy-learn/commit/3779d26c3e3bb8017034df48d5200bb81807d332))
+* **app:** point teachers to the studio from the learn page ([#85](https://github.com/runeazy/runeazy-learn/issues/85)) ([d77c5a7](https://github.com/runeazy/runeazy-learn/commit/d77c5a7a5fdb468fa91f36f5bd2d32567b8149d4))
+* **app:** show the splash for at least 0.5 s on a visit's first page, then fade ([#69](https://github.com/runeazy/runeazy-learn/issues/69)) ([e7c3c3d](https://github.com/runeazy/runeazy-learn/commit/e7c3c3d2d690694655baf8cc15999770721fd928))
+* **content:** add the course format, carried in a link or a file ([#82](https://github.com/runeazy/runeazy-learn/issues/82)) ([8f36f73](https://github.com/runeazy/runeazy-learn/commit/8f36f7330da7d736f4e2d398b344eb3cdbe946e7))
+* **playground:** preview the database model in an isolated engine studio ([#120](https://github.com/runeazy/runeazy-learn/issues/120)) ([189109d](https://github.com/runeazy/runeazy-learn/commit/189109d47303a56f3c6dd28ab6f0490c02678293)), closes [#109](https://github.com/runeazy/runeazy-learn/issues/109)
+
+
+### Bug Fixes
+
+* **a11y:** name the search button by the label it shows ([#61](https://github.com/runeazy/runeazy-learn/issues/61)) ([c9c78ad](https://github.com/runeazy/runeazy-learn/commit/c9c78ad9972d5573506ce300733806f42cf71573))
+* **app:** fit the top bar of home and the catalogue on a phone ([#126](https://github.com/runeazy/runeazy-learn/issues/126)) ([e5e8587](https://github.com/runeazy/runeazy-learn/commit/e5e85872dca92736804113552c8a61da070aa9c3))
+* **app:** show a choice as a menu when its options do not fit the card ([#127](https://github.com/runeazy/runeazy-learn/issues/127)) ([0af22fd](https://github.com/runeazy/runeazy-learn/commit/0af22fdad787fbbe5d3ef3753212a1b63adc8617))
+
+
+### Performance Improvements
+
+* **app:** draw the first screen without react's fallback delay, with a branded splash ([#68](https://github.com/runeazy/runeazy-learn/issues/68)) ([c42556e](https://github.com/runeazy/runeazy-learn/commit/c42556ebda77e37a918a784666a8f9cc84384a88))
+* **app:** drop what no page reads from the lesson catalogue ([#67](https://github.com/runeazy/runeazy-learn/issues/67)) ([8009f1c](https://github.com/runeazy/runeazy-learn/commit/8009f1cf61da32bb204598403bcf3230efa13886))
+* **app:** inline the theme script so the first paint waits on no request ([#65](https://github.com/runeazy/runeazy-learn/issues/65)) ([e08a671](https://github.com/runeazy/runeazy-learn/commit/e08a671b41c20d11e01961c92139863506cfaf36))
+* **app:** load the software pages' data on demand, not before the learn page ([#71](https://github.com/runeazy/runeazy-learn/issues/71)) ([207f90e](https://github.com/runeazy/runeazy-learn/commit/207f90e5c0576daa14891f5b52d5c9904c9c17b3))
+* **app:** load the topic-only styles with the topic frame ([#64](https://github.com/runeazy/runeazy-learn/issues/64)) ([d3db972](https://github.com/runeazy/runeazy-learn/commit/d3db972312e9e1c9e4c1d59d24a9e8d4cd13a982))
+* **app:** start the lesson catalogue's download with the page ([#66](https://github.com/runeazy/runeazy-learn/issues/66)) ([7566be2](https://github.com/runeazy/runeazy-learn/commit/7566be27370596e5493d81c235d83074bfc095be))
+
 ## [0.2.0](https://github.com/runeazy/runeazy-learn/compare/v0.1.2...v0.2.0) (2026-12-16)
 
 
