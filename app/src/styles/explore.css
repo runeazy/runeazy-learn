@@ -151,6 +151,17 @@ a.bts-back { text-decoration: none; }
 /* One bar for the whole app: the app's own bar (Bar), then the ways in. */
 .bts-head { position: sticky; top: 0; z-index: var(--z-region); }
 .bts-head > .bar { height: var(--bar-h); }
+/* On a phone the bar is two rows: the brand, search and tools, then every section at a finger's size. */
+@media (max-width: 600px) {
+  .bts-page { scroll-padding-top: var(--s-8); } /* the second row, over what a link jumps to */
+  .bts-head > .bar { --tgt: var(--tgt-touch); flex-wrap: wrap; height: auto; gap: var(--s-1) var(--s-2); padding: var(--s-1) var(--s-3); }
+  .bts-head .bar .search { flex: 0 1 auto; height: var(--tgt); }
+  .bts-head .bar .search kbd { display: none; }
+  .bts-head .bar-tools { flex: none; gap: 0; }
+  .bts-head .bar-tools .ibtn.is-boxed { border-color: transparent; background: none; }
+  .bts-head .bar-nav { order: 1; flex: 1 0 100%; min-width: 0; margin: 0; }
+  .bts-head .bar-nav a { flex: 1 1 auto; justify-content: center; padding-inline: var(--s-1); }
+}
 .bts-logo { flex: none; display: inline-flex; align-items: center; justify-content: center; }
 .bts-logo.is-plain { color: var(--ink-2); background: var(--paper-sunk); border: 1px solid var(--line-2); }
 .bts-logo.is-plain b { font-family: var(--f-cond); font-weight: var(--w-title); color: var(--ink-2); }
