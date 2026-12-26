@@ -28,10 +28,10 @@
 
 /* How it works: three cards, each with a small working example. */
 .lc-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); }
-.lc-card { display: flex; flex-direction: column; gap: var(--s-2h); padding: var(--s-4); background: var(--paper-2); border: 1px solid var(--hair); min-width: 0; }
+.lc-card { display: flex; flex-direction: column; gap: var(--s-2h); padding: var(--s-4); background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--r-2); min-width: 0; }
 .lc-card h3 { font-size: var(--t-20); line-height: var(--lh-tight); }
 .lc-card > p { color: var(--ink-2); }
-.lc-demo { display: flex; flex-direction: column; gap: var(--s-1h); padding: var(--s-3); background: var(--paper-1); }
+.lc-demo { display: flex; flex-direction: column; gap: var(--s-1h); padding: var(--s-3); background: var(--paper-1); border-radius: var(--r-1); }
 .lc-msg { display: flex; align-items: center; gap: var(--s-1h); font: var(--w-read) var(--t-13) / var(--lh-snug) var(--f-mono); }
 .lc-msg i { width: 20px; height: 20px; flex: none; display: grid; place-items: center; border: 1.5px solid var(--ink); border-radius: 50%; font-style: normal; font-size: var(--t-12); }
 .lc-msg.is-slow { color: var(--slow-ink); }
@@ -42,18 +42,18 @@
 .lc-scale b.is-slow { background: var(--slow); }
 .lc-scale b.is-ok { background: var(--ok); }
 .lc-q { font-weight: var(--w-title); font-size: var(--t-14); }
-.lc-opt { text-align: left; min-height: 40px; padding: var(--s-1h) var(--s-2); font: var(--w-read) var(--t-14) / var(--lh-snug) var(--f-sans); color: var(--ink); background: var(--paper-2); border: 1px solid var(--hair); cursor: pointer; }
+.lc-opt { text-align: left; min-height: 40px; padding: var(--s-1h) var(--s-2); font: var(--w-read) var(--t-14) / var(--lh-snug) var(--f-sans); color: var(--ink); background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--r-1); cursor: pointer; }
 .lc-opt:hover { border-color: var(--line-2); }
 .lc-opt[aria-pressed='true'] { border-color: var(--signal-line); background: var(--signal-wash); box-shadow: inset 0 0 0 1px var(--signal-line); }
 .lc-note { min-height: 40px; font-size: var(--t-13); line-height: var(--lh-snug); color: var(--ink-2); }
 .lc-chain { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-h) var(--s-1); font: var(--w-ctl) var(--t-12) / var(--lh-1) var(--f-mono); color: var(--ink-3); }
-.lc-chain span { padding: var(--s-1) var(--s-1h); border: 1px solid var(--hair); color: var(--ink); }
+.lc-chain span { padding: var(--s-1) var(--s-1h); border: 1px solid var(--line); border-radius: var(--r-s); color: var(--ink); }
 .lc-chain span.is-down { border: 1.5px solid var(--bad); background: var(--bad-soft); color: var(--bad-ink); }
 .lc-demo .btn { align-self: flex-start; }
 
 /* The ten parts. */
 .lc-parts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-2); }
-.lc-part { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-2); padding: var(--s-2h) var(--s-3); background: var(--paper-2); border: 1px solid var(--hair); color: var(--ink); text-decoration: none; }
+.lc-part { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-2); padding: var(--s-2h) var(--s-3); background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--r-1); color: var(--ink); text-decoration: none; }
 .lc-part:hover { border-color: var(--line-2); }
 .lc-part span { font: var(--w-read) var(--t-12) / var(--lh-1) var(--f-mono); color: var(--ink-3); white-space: nowrap; }
 
@@ -79,6 +79,6 @@
 
 /* The Learn home keeps only the live system from the welcome hero. */
 .learn-animation { width: 100%; box-sizing: border-box; }
-.learn-animation .lc-stage { border: 1px solid var(--hair); background: var(--paper-2); }
+.learn-animation .lc-stage { border: 1px solid var(--line); border-radius: var(--r-2); background: var(--paper-2); }
 
 .learn-animation .lc-stage { overflow: hidden; isolation: isolate; }

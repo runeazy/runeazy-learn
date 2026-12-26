@@ -44,7 +44,7 @@
   height: 22px;
   padding: 0 var(--s-1h);
   border: 1px solid var(--line-2);
-  border-radius: 2px;
+  border-radius: var(--r-s);
   font-size: var(--t-13);
   color: var(--ink-2);
   white-space: nowrap;
@@ -90,7 +90,7 @@
   color: var(--ink);
   background: var(--paper-sunk);
   padding: var(--s-1) var(--s-1h);
-  border-radius: 2px;
+  border-radius: var(--r-s);
 }
 .tblock .btn.is-l { height: auto; min-height: 52px; }
 .lesson-nav:is(.tblock, .p-next) {

@@ -239,20 +239,20 @@ button.thumb { display: block; width: 100%; padding: 0; cursor: pointer; text-al
   min-height: var(--tgt-touch);
   padding: var(--s-1h) var(--s-2h);
   background: var(--paper-2);
-  border: 1px solid var(--line-2);
+  border: 1px solid var(--line);
   border-radius: var(--r-1);
   color: var(--ink);
   font: var(--w-read) var(--t-14) / var(--lh-text) var(--f-sans);
   text-align: left;
   cursor: pointer;
 }
-.br-opt:hover:not(:disabled) { border-color: var(--line); }
+.br-opt:hover:not(:disabled) { background: var(--accent); }
 .br-opt kbd {
   display: grid;
   place-items: center;
   width: 24px;
   height: 24px;
-  border: 1px solid var(--line-2);
+  border: 1px solid var(--line);
   border-radius: var(--r-1);
   font: var(--w-ctl) var(--t-13) / var(--lh-1) var(--f-mono);
 }
@@ -417,7 +417,7 @@ button.thumb { display: block; width: 100%; padding: 0; cursor: pointer; text-al
   gap: var(--s-1);
   padding: var(--s-1h) var(--s-2);
   border: 1.5px solid var(--line);
-  border-radius: 2px;
+  border-radius: var(--r-s);
   align-self: flex-start;
   background: var(--paper-2);
 }
@@ -524,7 +524,7 @@ button.thumb { display: block; width: 100%; padding: 0; cursor: pointer; text-al
   align-items: center;
   column-gap: var(--s-1h);
   margin: 0 calc(var(--s-1h) * -1);
-  border-radius: 2px;
+  border-radius: var(--r-s);
   grid-template-columns: 24px minmax(0, 1fr) auto 32px;
   min-height: 30px;
   padding: 0 0 0 var(--s-1h);
@@ -538,7 +538,7 @@ button.thumb { display: block; width: 100%; padding: 0; cursor: pointer; text-al
   display: grid;
   place-items: center;
   width: var(--tgt);
-  border: 1px solid var(--line-2);
+  border: 1px solid var(--line);
   border-radius: var(--r-1);
   color: var(--ink-2);
   background: var(--paper-2);
@@ -618,7 +618,7 @@ button.thumb { display: block; width: 100%; padding: 0; cursor: pointer; text-al
   white-space: nowrap;
 }
 .stops > span { display: flex; align-items: center; gap: var(--s-1); }
-.stops .is-here b { background: var(--signal); color: var(--on-signal); padding: var(--s-h) var(--s-1); font-weight: var(--w-title); }
+.stops .is-here b { background: var(--signal); color: var(--on-signal); border-radius: var(--r-s); padding: var(--s-h) var(--s-1h); font-weight: var(--w-title); }
 .you .core-m { margin: var(--s-2h) 0 0; }
 .road-l { display: flex; flex-direction: column; margin-top: var(--s-2); }
 .road-r {

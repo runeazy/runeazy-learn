@@ -29,8 +29,9 @@
 .activity-index-header > span { color: var(--ink-2); white-space: nowrap; font-size: var(--t-14); }
 .activity-index-list {
   border: 1px solid var(--line);
-  border-radius: var(--r-1);
-  background: var(--paper-1);
+  border-radius: var(--r-2);
+  overflow: hidden;
+  background: var(--card);
 }
 .activity-index-list li + li { border-top: 1px solid var(--hair); }
 .activity-index-item {
@@ -42,13 +43,13 @@
   min-height: var(--tgt-touch);
   color: var(--ink);
 }
-.activity-index-item:hover { background: var(--paper-2); }
+.activity-index-item:hover { background: var(--accent); }
 .activity-index-item:focus-visible { outline-offset: -2px; }
 .activity-index-no {
   display: grid;
   place-items: center;
   height: 1.75rem;
-  border: 1px solid var(--line-2);
+  border: 1px solid var(--line);
   border-radius: var(--r-1);
   color: var(--ink-2);
   font: var(--w-ctl) var(--t-13) / var(--lh-1) var(--f-mono);

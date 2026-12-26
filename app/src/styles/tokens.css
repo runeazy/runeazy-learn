@@ -11,7 +11,8 @@
    Rules that the tokens encode:
    - Lighter is higher, in both themes: sunk < sheet < margin < slip.
    - One signal colour, the highlighter. It is a fill behind ink, never the colour of small text on paper.
-   - Hue belongs to messages and status only: good (green), slow (orange), failed (red), background (blue).
+   - Hue belongs to messages and status only: good (green), slow (amber), failed (red), all three the theme's own
+     status colours, and background (cyan), which is Learn's.
      A request has no outcome yet, so it is drawn in ink. Each kind also has a shape of its own. */
 
 :root,
@@ -43,19 +44,20 @@
   --on-signal: var(--primary-foreground); /* text on the highlighter */
   --signal-shadow: var(--accent-signal-shadow); /* the edge of a signal fill: the highlighter, stronger */
   --focus: var(--ring); /* the focus ring and a focused field's border: one colour, 4.6:1 or more on every paper */
+  --seg-on: var(--card); /* the choice that is on in a segmented control: higher than its track */
   --signal-line: var(--accent-signal-line); /* a thin mark that must be seen on the board is ink; the highlighter sits behind it */
 
   /* Message kinds and status: fill (with an ink outline), ink for text, and a soft ground */
   --ask: #0a0b12; /* a request: ink, it has no outcome yet */
-  --ok: #1e9a52; /* an answer, a hit, healthy, right */
-  --ok-ink: #106338;
-  --ok-soft: #dcf3e5;
-  --slow: #d96c08; /* the slow path: a miss, a retry, a warning (3:1 on the white tops of parts) */
-  --slow-ink: #934606;
-  --slow-soft: #fdead6;
-  --bad: #df3340; /* failed, refused, wrong */
-  --bad-ink: #a61e29;
-  --bad-soft: #fbe0e2;
+  --ok: var(--success); /* an answer, a hit, healthy, right */
+  --ok-ink: var(--success);
+  --ok-soft: color-mix(in srgb, var(--success) 10%, var(--card)); /* the theme's status colours as text on their own tint: 4.5:1 up to 10% */
+  --slow: var(--warning); /* the slow path: a miss, a retry, a warning (3:1 on the white tops of parts) */
+  --slow-ink: var(--warning);
+  --slow-soft: color-mix(in srgb, var(--warning) 10%, var(--card));
+  --bad: var(--destructive); /* failed, refused, wrong */
+  --bad-ink: var(--destructive);
+  --bad-soft: color-mix(in srgb, var(--destructive) 10%, var(--card));
   --bg-work: #12a3c4; /* background work: fill the cache, replicate, internal (cyan, clear of the highlighter) */
   --bg-work-ink: #0a6f8c;
   --bg-work-soft: #d6f5fc;
@@ -103,18 +105,19 @@
   --on-signal: var(--primary-foreground);
   --signal-shadow: var(--accent-signal-shadow); /* the edge of a signal fill */
   --focus: var(--ring); /* the focus ring and a focused field's border */
+  --seg-on: color-mix(in srgb, var(--foreground) 12%, var(--secondary));
   --signal-line: var(--accent-signal-line); /* in the dark a lighter highlighter is bright enough to be a line by itself */
 
   --ask: #f5f6fa;
-  --ok: #45d483;
-  --ok-ink: #7fe3a8;
-  --ok-soft: #163626;
-  --slow: #ff7f50;
-  --slow-ink: #ffa684;
-  --slow-soft: #3d2418;
-  --bad: #ff5466;
-  --bad-ink: #ff8a96;
-  --bad-soft: #42191f;
+  --ok: var(--success);
+  --ok-ink: var(--success);
+  --ok-soft: color-mix(in srgb, var(--success) 14%, var(--card));
+  --slow: var(--warning);
+  --slow-ink: var(--warning);
+  --slow-soft: color-mix(in srgb, var(--warning) 14%, var(--card));
+  --bad: var(--destructive);
+  --bad-ink: var(--destructive);
+  --bad-soft: color-mix(in srgb, var(--destructive) 14%, var(--card));
   --bg-work: #3fd0ee;
   --bg-work-ink: #8be3f5;
   --bg-work-soft: #123540;

@@ -30,7 +30,9 @@
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   background: var(--paper-2);
-  border: 1px solid var(--hair);
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+  overflow: hidden;
   box-shadow: var(--e-slip);
 }
 .hm-pic {
@@ -56,7 +58,7 @@
 
 /* Next on your road: three topic cards, each one door to understand and a flask to practise. */
 .road-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2h); }
-.road-c { display: flex; align-items: stretch; background: var(--paper-2); border: 1px solid var(--hair); min-width: 0; }
+.road-c { display: flex; align-items: stretch; background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--r-2); overflow: hidden; min-width: 0; }
 .road-c:hover { border-color: var(--line-2); }
 .road-cn { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--s-2h); padding: var(--s-2h) var(--s-3); color: var(--ink); text-decoration: none; min-height: 64px; }
 .road-cn .num { font: var(--w-ctl) var(--t-13) / var(--lh-1) var(--f-mono); color: var(--ink-3); width: 24px; }

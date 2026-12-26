@@ -164,8 +164,10 @@
   --s-12: 48px;
   --s-16: 64px;
 
-  /* Radius: a drawing has square corners; controls are rounded-md, cards and panels rounded-xl, balloons are round. */
+  /* Radius: a drawing has square corners; small marks inside a control are rounded-sm, controls rounded-md, cards and
+     panels rounded-xl, tracks, switches, chips and balloons are round. */
   --r-0: 0;
+  --r-s: 4px; /* key caps, inline code, swatches, a row inside a menu */
   --r-1: 6px; /* controls, chips, rows */
   --r-2: 12px; /* cards, panels, menus, dialogs */
   --r-full: 999px;

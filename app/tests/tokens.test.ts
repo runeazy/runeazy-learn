@@ -69,6 +69,20 @@ describe('tokens.css contrast (DESIGN.md 5)', () => {
       })
     })
   }
+  // The status colours are the theme's, each on a tint of itself over the card (color-mix in tokens.css).
+  for (const [name, own, from] of [
+    ['paper', block(":root,\n[data-theme='light']"), themeBlock(':root')],
+    ['blueprint', block("[data-theme='dark'] {"), { ...themeBlock(':root'), ...themeBlock('.dark') }],
+  ] as const)
+    for (const kind of ['ok', 'slow', 'bad'])
+      it(`${name}: --${kind}-ink on --${kind}-soft is 4.5:1 or more`, () => {
+        const mix = /^color-mix\(in srgb, var\((--[\w-]+)\) (\d+)%, var\((--[\w-]+)\)\)$/.exec(own[`--${kind}-soft`])
+        if (!mix) throw new Error(`not a tint of a theme colour: ${own[`--${kind}-soft`]}`)
+        const [tint, card] = [rgb(from[mix[1]]), rgb(from[mix[3]])]
+        const part = Number(mix[2]) / 100
+        const soft = `#${tint.map((c, i) => Math.round(c * part + card[i] * (1 - part)).toString(16).padStart(2, '0')).join('')}`
+        expect(ratio(resolved(own, from)[`--${kind}-ink`], soft)).toBeGreaterThanOrEqual(4.5)
+      })
   it('the blueprint stage faces stand 1.3:1 or more off the sheet', () => {
     const t = SHEETS.blueprint
     for (const face of ['--stage-top', '--stage-left', '--stage-right']) expect(ratio(t[face], t['--paper-0']), face).toBeGreaterThanOrEqual(1.3)

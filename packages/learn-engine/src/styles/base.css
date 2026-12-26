@@ -9,7 +9,7 @@
   place-items: center;
   width: 20px;
   height: 20px;
-  border-radius: 3px;
+  border-radius: var(--r-s);
   background: var(--tile);
   box-shadow: inset 0 0 0 1px var(--hair);
   flex: none;

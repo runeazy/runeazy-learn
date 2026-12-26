@@ -120,7 +120,7 @@
   width: 24px;
   height: 24px;
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: var(--r-s);
   font: var(--w-title) var(--t-13) / var(--lh-1) var(--f-mono);
   background: var(--paper-1);
 }
@@ -134,7 +134,7 @@
   height: 18px;
   margin: 0 var(--s-1) 0 var(--s-h);
   border: 1px solid var(--line-2);
-  border-radius: 2px;
+  border-radius: var(--r-s);
   font: var(--w-ctl) var(--t-13) / var(--lh-1) var(--f-mono);
   background: var(--paper-2);
   color: var(--ink-2);
@@ -161,7 +161,7 @@
 .seq.is-steps .seq-i.is-num::after { left: 26px; right: 4px; }
 .seq.is-steps .seq-i.is-wide { flex: 1; }
 .narr-say.is-long { font-size: var(--t-16); line-height: var(--lh-read); font-weight: var(--w-read); max-width: 60ch; }
-.narr-say code { font-size: 0.9em; background: var(--paper-sunk); padding: var(--s-h) var(--s-1); border-radius: 2px; }
+.narr-say code { font-size: 0.9em; background: var(--paper-sunk); padding: var(--s-h) var(--s-1); border-radius: var(--r-s); }
 .narr-route > b { font-size: var(--t-16); }
 .touches { display: flex; align-items: baseline; gap: var(--s-4); font-size: var(--t-13); color: var(--ink-2); white-space: nowrap; }
 .touches b { font: var(--w-title) var(--t-14) / var(--lh-1) var(--f-sans); color: var(--ink); }

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 /**
  * The literal ban of DESIGN.md 12.2 over the app's own style sheets (src/styles/*.css, the region files; not
- * tokens.css): no colour, font size, weight, line height, z-index or space
+ * tokens.css): no colour, font size, weight, line height, z-index, corner radius or space
  * literal outside the tokens (fonts.css, the @font-face rules, sits with them); px for geometry is allowed. And one laptop block per file, last.
  */
 const dir = new URL('../src/styles/', import.meta.url)
@@ -39,6 +39,7 @@ export function problems(source: string): string[] {
     if (p === 'font-weight' && !v.startsWith('var(--w-') && v !== 'inherit' && v !== 'normal') out.push(`weight: ${v}`)
     if (p === 'line-height' && !v.startsWith('var(--lh-') && v !== 'inherit') out.push(`line height: ${v}`)
     if (p === 'z-index' && !v.startsWith('var(--z-')) out.push(`z-index: ${v}`)
+    if (/^border(-[a-z]+)*-radius$/.test(p) && /\dpx/.test(v.replace(/calc\([^;]*var\(--r-[^;]*\)/g, ''))) out.push(`radius: ${v}`)
     if (SPACE.test(p) && !OK_SPACE.test(v)) out.push(`space: ${p}: ${v}`)
   }
   const laptops = s.split(LAPTOP).length - 1
@@ -71,6 +72,8 @@ describe('the literal ban (DESIGN.md 12.2)', () => {
   it('catches what it is meant to catch', () => {
     expect(problems('.a { color: #fff; padding: 3px; z-index: 4; }')).toHaveLength(3)
     expect(problems('.a { color: white; }')).toHaveLength(1)
+    expect(problems('.a { border-radius: 2px; }')).toHaveLength(1)
+    expect(problems('.a { border-radius: calc(var(--r-1) + 2px); }')).toEqual([])
     expect(problems('.a { padding: var(--s-2); color: var(--ink); }')).toEqual([])
     expect(problems(`${LAPTOP} { .a { color: var(--ink); } } .b { color: var(--ink); }`)).toEqual(['the laptop block is not last'])
   })

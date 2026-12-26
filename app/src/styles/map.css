@@ -269,7 +269,7 @@
 .fp-tb-key > span { display: inline-flex; align-items: center; gap: var(--s-1); white-space: nowrap; }
 .fp-tb-key b { color: var(--ink); font-weight: var(--w-title); }
 .fp-ok.is-key { position: static; box-shadow: none; }
-.fp-sw { display: inline-block; width: 22px; height: 14px; border-radius: 2px; }
+.fp-sw { display: inline-block; width: 22px; height: 14px; border-radius: var(--r-s); }
 .fp-sw.is-here { background: var(--signal); box-shadow: 0 0 0 1.5px var(--on-signal); }
 .fp-sw.is-next { background: var(--paper-2); box-shadow: 0 0 0 2px var(--line); }
 .fp-key-go line { stroke: var(--ink); stroke-width: 1.75; }

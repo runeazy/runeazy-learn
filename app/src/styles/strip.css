@@ -73,7 +73,7 @@
   overflow: auto;
   padding: var(--s-1h) var(--s-2h);
   background: var(--paper-sunk);
-  border: 1px solid var(--line-2);
+  border: 1px solid var(--line);
   border-radius: var(--r-1);
 }
 .term-out pre {
@@ -195,11 +195,11 @@
   right: 0;
   top: 9px;
   height: 6px;
-  background: var(--paper-sunk);
+  background: var(--accent);
   border: 1px solid var(--line);
-  border-radius: 1px;
+  border-radius: var(--r-full);
 }
-.scale .fill { position: absolute; left: 0; top: 9px; height: 6px; width: var(--v); background: var(--ink); border-radius: 1px 0 0 1px; }
+.scale .fill { position: absolute; left: 0; top: 9px; height: 6px; width: var(--v); background: var(--primary); border-radius: var(--r-full); }
 .scale .ticks {
   position: absolute;
   left: 0;
@@ -217,20 +217,10 @@
   width: 14px;
   height: 20px;
   margin-left: calc(var(--s-1h) * -1);
-  background: var(--paper-2);
-  border: 1.5px solid var(--line);
-  border-radius: 2px;
+  background: var(--tile);
+  border: 1px solid var(--primary);
+  border-radius: var(--r-full);
   box-shadow: var(--e-key);
-}
-.scale .knob::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 4px;
-  bottom: 4px;
-  width: 1.5px;
-  margin-left: calc(var(--s-h) * -1);
-  background: var(--line);
 }
 .ctl.is-task .knob { background: var(--signal); }
 .scale .was {
@@ -263,7 +253,7 @@
   width: var(--tgt);
   height: var(--tgt);
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: var(--r-s);
   background: var(--paper-2);
   flex: none;
 }
@@ -273,7 +263,7 @@
   width: 46px;
   height: 24px;
   border: 1.5px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-full);
   background: var(--paper-sunk);
   flex: none;
 }
@@ -288,8 +278,8 @@
   background: var(--paper-2);
   border: 1.5px solid var(--line);
 }
-.switch.is-on { background: var(--ink); }
-.switch.is-on::after { left: 24px; background: var(--paper-2); border-color: var(--ink); }
+.switch.is-on { background: var(--primary); border-color: var(--primary); }
+.switch.is-on::after { left: 24px; background: var(--primary-foreground); border-color: transparent; }
 .swl { font-size: var(--t-13); color: var(--ink-3); white-space: nowrap; }
 .scale .stop {
   position: absolute;
@@ -315,12 +305,12 @@
   background: var(--paper-2);
   white-space: nowrap;
 }
-.presets button:first-child { border-radius: 2px 0 0 2px; margin-left: 0; }
-.presets button:last-child { border-radius: 0 2px 2px 0; }
+.presets button:first-child { border-radius: var(--r-1) 0 0 var(--r-1); margin-left: 0; }
+.presets button:last-child { border-radius: 0 var(--r-1) var(--r-1) 0; }
 .presets button.is-on {
-  background: var(--ink);
-  color: var(--paper-2);
-  border-color: var(--ink);
+  background: var(--accent);
+  color: var(--ink);
+  border-color: var(--line-2);
   position: relative;
   font-weight: var(--w-title);
 }
@@ -353,7 +343,7 @@
 .mc {
   padding: var(--s-1h) var(--s-2h) var(--s-2);
   background: var(--paper-2);
-  border: 1px solid var(--line-2);
+  border: 1px solid var(--line);
   border-radius: var(--r-1);
   min-width: 0;
   overflow: hidden;
