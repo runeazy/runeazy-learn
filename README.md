@@ -36,9 +36,10 @@ pnpm run build        # type-check, then build the playground and the app
 `pnpm dev` runs Learn at <http://localhost:5180>, with every topic. It keeps a learner's progress in the browser. Its
 look (the colours of `app/src/theme/`) is a neutral grey; a site gives it its own by replacing that folder.
 
-A site can also add to it through the slots in `app/src/slots/extensions.ts`: where progress is kept, and a voice for
-the teacher. On its own the app has progress in the browser and no voice: the teacher shows each caption for as long as
-it takes to read. `app/docs/` holds the app's design notes (`DESIGN.md`, `FRAME.md`, `LANDING.md`).
+A site can also add to it through the slots in `app/src/slots/extensions.ts`: where progress is kept, a voice for the
+teacher, and a link to its privacy policy. On its own the app has progress in the browser, no voice and no such link:
+the teacher shows each caption for as long as it takes to read. `app/docs/` holds the app's design notes (`DESIGN.md`,
+`FRAME.md`, `LANDING.md`).
 
 ## The playground
 

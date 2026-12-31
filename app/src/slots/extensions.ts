@@ -1,5 +1,5 @@
 // What a build can add to Learn, as slots the app defines. The app runs with `noExtensions`: progress kept in this
-// browser and no voice. A build that adds more provides its own at start, before the app's store is created (its entry
+// browser, no voice and no link to a privacy policy. A build that adds more provides its own at start, before the app's store is created (its entry
 // imports it before bootstrap.tsx).
 import { loadProgress, saveProgress, type Progress } from '../lib/progress'
 
@@ -46,6 +46,8 @@ export interface Assistant {
 export interface Extensions {
   progress: ProgressStore
   assistant?: Assistant
+  /** The address of the site's privacy policy, linked from the foot of the home pages and the top of a course. */
+  privacyPolicy?: string
 }
 
 /** Progress in this browser's storage: the app's own, and what an extended build starts from. */

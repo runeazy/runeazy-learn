@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { STUDIO_OPEN, STUDIO_PATH } from '../../lib/coursesPath'
 import { answerQuestion, courseAnswers, forgetCourse, saveCourse, savedCourses, type CourseAnswers, type SavedCourse } from '../../lib/courses'
 import { extensions } from '../../slots/extensions'
+import { PrivacyLink } from '../parts/PrivacyLink'
 import { CourseView } from './CourseView'
 
 /** /courses/: the course in the link's fragment, or the learner's saved courses when there is none. */
@@ -33,6 +34,7 @@ export default function CoursePage() {
         <span className="flex gap-4">
           <a href="/courses/" className="text-muted-foreground hover:text-foreground">Your courses</a>
           {STUDIO_OPEN && <a href={STUDIO_PATH} className="text-muted-foreground hover:text-foreground">Make a course</a>}
+          <PrivacyLink className="text-muted-foreground hover:text-foreground" />
         </span>
       </nav>
       <main>{hash.length <= 1 ? <Saved /> : !read ? <p className="mx-auto max-w-3xl text-muted-foreground">Opening the course…</p> : read.ok ? <Opened read={read} fragment={hash.slice(1)} /> : <Broken />}</main>

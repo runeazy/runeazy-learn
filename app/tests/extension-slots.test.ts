@@ -1,9 +1,12 @@
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cue } from '../src/lib/teacherCues'
 import { canSpeak, presentTeacherCue, startTeacher, stopTeacher, teacherVoice, useTeacher } from '../src/lib/teacher'
 import { browserProgress, extensions, noExtensions, provideExtensions, type Extensions, type TeacherVoice } from '../src/slots/extensions'
 import { emptyProgress } from '../src/lib/progress'
 import { useAppStore } from '../src/store/useAppStore'
+import { PrivacyLink } from '../src/ui/parts/PrivacyLink'
 
 /**
  * A build can add to Learn through the slots in src/slots/extensions.ts. On its own the app has progress in this browser
@@ -35,6 +38,13 @@ describe('the app on its own', () => {
 })
 
 describe('what a build provides', () => {
+  it('a privacy policy is linked only where the site has one', () => {
+    const drawn = () => renderToStaticMarkup(createElement(PrivacyLink))
+    expect(drawn()).toBe('')
+    provideExtensions({ ...noExtensions, privacyPolicy: 'https://example.com/privacy' })
+    expect(drawn()).toContain('href="https://example.com/privacy"')
+  })
+
   it('the teacher says each sentence with the provided voice, in order', async () => {
     const said: string[] = []
     const voice: TeacherVoice = {

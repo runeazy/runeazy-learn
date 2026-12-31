@@ -290,3 +290,9 @@ button.bts-item.is-coming { cursor: pointer; }
 .bts-cloud-sub svg { color: var(--focus); }
 .bts-teach { margin: var(--s-2) 0 0; font: var(--w-read) var(--t-13) / var(--lh-text) var(--f-sans); color: var(--ink-2); }
 .bts-teach a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+
+/* The foot of the home pages: the site's privacy policy, where it has one. */
+.bts-foot { max-width: 1240px; margin: 0 auto; padding: 0 var(--s-8) var(--s-5); font: var(--w-read) var(--t-13) / var(--lh-text) var(--f-sans); }
+.bts-foot a { display: inline-flex; align-items: center; min-height: var(--tgt-touch); color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; }
+.bts-foot a:hover { color: var(--ink); }
+@media (max-width: 900px) { .bts-foot { padding-inline: var(--s-4); } }

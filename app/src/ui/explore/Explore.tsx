@@ -24,6 +24,8 @@ import { HOOK_QUESTIONS } from '@runeazy/learn-content/lessons/explain/hook'
 import { useHooks } from '../explain/useHooks'
 import { HookPlayer } from '../explain/HookPlayer'
 import { Bar } from '../bar/Bar'
+import { PrivacyLink } from '../parts/PrivacyLink'
+import { extensions } from '../../slots/extensions'
 import { hasLogo, Logo } from './Logo'
 import { KindView } from '../explain/kinds'
 import '../../styles/explore.css'
@@ -607,6 +609,11 @@ export default function Explore() {
         </>
       )}
 
+      {extensions().privacyPolicy && (
+        <footer className="bts-foot">
+          <PrivacyLink />
+        </footer>
+      )}
     </div>
   )
 }
