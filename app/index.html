@@ -50,6 +50,9 @@
   </head>
   <body>
     <div id="root"><div class="boot" role="status"><svg class="boot-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#18181b"/><path d="M19.2 20.8 30.4 32 19.2 43.2" fill="none" stroke="#fff" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M33.6 20.8 44.8 32 33.6 43.2" fill="none" stroke="#fff" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/></svg><p class="boot-name"><b>RunEazy</b> <span>Learn</span></p><p class="boot-line">Computer science you can see</p><span class="boot-bar" aria-hidden="true"></span><p class="boot-skip" aria-hidden="true">Tap or press any key to skip</p><span class="boot-sr">Loading RunEazy Learn…</span></div></div>
+    <!-- Loads the page again if a release leaves it without a file. After the splash, which then waits on no request;
+         still in time, as the app's own scripts run (or fail) only once the whole page is read. -->
+    <script src="%BASE_URL%reload.js"></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
