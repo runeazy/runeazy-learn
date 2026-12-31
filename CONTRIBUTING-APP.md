@@ -56,6 +56,8 @@ executable extensions at runtime.
   synchronous `load()` and `save(progress)` methods to replace it.
 - **Voice.** The default teacher uses captions. Implement the optional
   `assistant.voice` interface, including playback, cancellation and status.
+- **Privacy policy.** Set `privacyPolicy` to the address of your own policy and
+  the home and course pages link to it. Without it there is no link.
 - **Registration.** Import `provideExtensions` from
   `app/src/slots/extensions.ts` in the source copy and call it once before
   the store or bootstrap module loads. Keep the contract in that file.
